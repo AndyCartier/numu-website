@@ -1,3 +1,4 @@
+import { readJsonObject, enforceRateLimit, requestErrorResponse } from '@/lib/requestSecurity'
 import { NextResponse } from 'next/server'
 import { readGuideToken } from '@/lib/guideLink'
 import { growLeadExists } from '@/lib/leads'
@@ -24,11 +25,17 @@ function isAllowedOrigin(req: Request) {
   }
 }
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
   if (!isAllowedOrigin(req)) return json({ error: 'Forbidden' }, 403)
-  const body = await req.json().catch(() => null)
+  const quota = await enforceRateLimit(req, 'grow-access', 20)
+  if (quota) return quota
+  const body = await readJsonObject(req, 2048)
   const email = readGuideToken(typeof body?.token === 'string' ? body.token : '')
   if (!email) return json({ error: 'Invalid link' }, 400)
   if (!(await growLeadExists(email))) return json({ error: 'Unknown subscriber' }, 404)
   return json({ ok: true, email })
+}
+
+export async function POST(req: Request) {
+  try { return await handlePost(req) } catch (error) { return requestErrorResponse(error) }
 }

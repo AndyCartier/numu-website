@@ -84,10 +84,10 @@ export default function PartnershipsPage() {
             </div>
             <div className="space-y-5">
               <p className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: 0.66 }}>
-                NUMU has signed an MOU with Titans Space Industries as its Bio-Materials and ISRU Composites Partner. The collaboration explores how mycelium material logic applies when local resource use is not just efficient, but necessary.
+                NUMU has signed a non-binding MoU with Titans Space Industries for exploratory bio-materials and ISRU composites research. The collaboration explores how mycelium material logic applies when local resource use is not just efficient, but necessary.
               </p>
               <p className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: 0.58 }}>
-                Making materials in the GCC and making materials beyond Earth share the same foundation: you build with what is available in place, rather than shipping in every material dependency. That is why TSI sits here as an exploratory research partnership. Other collaborations, including Biomyc on packaging, are described on the pages they relate to as they mature.
+                Making materials in the GCC and making materials beyond Earth share the same foundation: you build with what is available in place, rather than shipping in every material dependency. That is why TSI sits here as an exploratory research partnership. Explore the material development pages for application-specific readiness and project enquiries.
               </p>
               <Link
                 href="/partnerships/titans-space"

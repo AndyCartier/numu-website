@@ -1,3 +1,4 @@
+import { readJsonObject, enforceRateLimit, requestErrorResponse } from '@/lib/requestSecurity'
 import { randomUUID } from 'crypto'
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
@@ -45,22 +46,6 @@ const LEAD_SOURCE: Record<keyof typeof REQUEST_META, LeadSource> = {
   grow_test: 'website-grow-test',
 }
 
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
-const RATE_LIMIT_MAX_REQUESTS = 5
-const MAX_CONTENT_LENGTH = 8_192
-
-type RateBucket = {
-  count: number
-  resetAt: number
-}
-
-const globalRateLimitStore = globalThis as typeof globalThis & {
-  __numuContactRateLimit?: Map<string, RateBucket>
-}
-
-const contactRateLimit = globalRateLimitStore.__numuContactRateLimit ?? new Map<string, RateBucket>()
-globalRateLimitStore.__numuContactRateLimit = contactRateLimit
-
 function getResend() {
   return new Resend(process.env.RESEND_API_KEY)
 }
@@ -73,12 +58,6 @@ function json(body: Record<string, unknown>, status = 200) {
       'X-Robots-Tag': 'noindex, nofollow',
     },
   })
-}
-
-function getClientIp(req: Request) {
-  const forwardedFor = req.headers.get('x-forwarded-for')
-  if (forwardedFor) return forwardedFor.split(',')[0]?.trim() || 'unknown'
-  return req.headers.get('x-real-ip') || 'unknown'
 }
 
 function extractRequestHost(req: Request) {
@@ -98,23 +77,6 @@ function isAllowedSubmissionOrigin(req: Request) {
   if (originHost === requestHost) return true
   if (isLocalDevelopmentHost(originHost) && isLocalDevelopmentHost(requestHost)) return true
   return getAllowedOriginHosts().has(originHost)
-}
-
-function takeRateLimit(key: string) {
-  const now = Date.now()
-  for (const [storedKey, bucket] of contactRateLimit) {
-    if (bucket.resetAt <= now) contactRateLimit.delete(storedKey)
-  }
-  const current = contactRateLimit.get(key)
-  if (!current) {
-    const next = { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS }
-    contactRateLimit.set(key, next)
-    return { allowed: true, resetAt: next.resetAt }
-  }
-  if (current.count >= RATE_LIMIT_MAX_REQUESTS) return { allowed: false, resetAt: current.resetAt }
-  current.count += 1
-  contactRateLimit.set(key, current)
-  return { allowed: true, resetAt: current.resetAt }
 }
 
 function sanitizeSourceTag(source?: string) {
@@ -200,37 +162,16 @@ async function handleGrowSignup(email: string, source: string) {
   }
 }
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
   if (!isAllowedSubmissionOrigin(req)) return json({ error: 'Forbidden' }, 403)
 
-  const contentLength = Number(req.headers.get('content-length') ?? '0')
-  const contentType = req.headers.get('content-type') ?? ''
+  const quota = await enforceRateLimit(req, 'contact', 5)
+  if (quota) return quota
+  const body = await readJsonObject(req)
 
-  if (contentLength > MAX_CONTENT_LENGTH || !contentType.includes('application/json')) {
-    return json({ error: 'Invalid request' }, 400)
+  for (const field of ['email', 'website', 'requestType', 'source']) {
+    if (body[field] !== undefined && typeof body[field] !== 'string') return json({ error: 'Invalid request' }, 400)
   }
-
-  const rateLimitKey = `${getClientIp(req)}:${req.headers.get('user-agent') ?? 'unknown'}`
-  const rateLimit = takeRateLimit(rateLimitKey)
-
-  if (!rateLimit.allowed) {
-    const retryAfterSeconds = Math.max(1, Math.ceil((rateLimit.resetAt - Date.now()) / 1000))
-    return NextResponse.json(
-      { error: 'Too many requests' },
-      {
-        status: 429,
-        headers: {
-          'Cache-Control': 'no-store',
-          'Retry-After': String(retryAfterSeconds),
-          'X-Robots-Tag': 'noindex, nofollow',
-        },
-      },
-    )
-  }
-
-  const body = await req.json().catch(() => null)
-  if (!body || typeof body !== 'object') return json({ error: 'Invalid request' }, 400)
-
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
   const website = typeof body.website === 'string' ? body.website.trim() : ''
   const requestType = typeof body.requestType === 'string' ? body.requestType : 'project'
@@ -314,4 +255,8 @@ export async function POST(req: Request) {
   } catch {
     return json({ error: 'Failed to send' }, 500)
   }
+}
+
+export async function POST(req: Request) {
+  try { return await handlePost(req) } catch (error) { return requestErrorResponse(error) }
 }

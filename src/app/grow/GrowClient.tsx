@@ -547,8 +547,11 @@ export default function GrowClient() {
   // Existing subscribers open the guide from the emailed link, on any device.
   // This only reads: no new signup, no email sent, no sequence restarted.
   useEffect(() => {
-    const linkToken = new URLSearchParams(window.location.search).get('guide')
+    const url = new URL(window.location.href)
+    const linkToken = url.searchParams.get('guide')
     if (!linkToken) return
+    url.searchParams.delete('guide')
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
     fetch('/api/grow-access', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -564,7 +567,7 @@ export default function GrowClient() {
       })
       .catch(() => {
         setStatus('error')
-        setErrorText('This guide link is not valid. Enter your email to get a new one.')
+        setErrorText('This guide link is invalid or has expired. Enter your email to reopen the guide.')
       })
   }, [])
 
@@ -614,7 +617,7 @@ export default function GrowClient() {
   function applySignupResult(data: { token?: string; returning?: boolean; emailSent?: boolean }) {
     if (data.token) {
       setToken(data.token)
-      window.history.replaceState(null, '', `?guide=${encodeURIComponent(data.token)}`)
+      // Keep the access token in memory; never add it to browser history.
     }
     if (data.emailSent === false) {
       setResendStatus('idle')

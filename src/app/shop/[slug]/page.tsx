@@ -16,8 +16,9 @@ const KIND_LABEL: Record<NonNullable<ProductImage['kind']>, string> = { photogra
 
 export function generateStaticParams() { return publicProducts.map((product) => ({ slug: product.slug })) }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const product = getProduct(params.slug)
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const product = getProduct(slug)
   if (!product || ['draft', 'archived'].includes(product.status)) return {}
   const image = product.images[0]?.src
   return {
@@ -46,8 +47,9 @@ function GalleryImage({ image, productName }: { image: ProductImage; productName
   )
 }
 
-export default function ProductPage({ params }: { params: { slug: string } }) {
-  const product = getProduct(params.slug)
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const product = getProduct(slug)
   if (!product || product.status === 'draft' || product.status === 'archived') notFound()
   const physical = isPhysical(product)
   // Experiences without a live Cal.com link fall back to a booking request through the same form.

@@ -208,7 +208,7 @@ export const seoPages: SeoPageData[] = [
     kicker: 'Mycelium packaging UAE',
     heading: 'Protective packaging, grown from biology.',
     intro:
-      'NUMU is developing molded protective packaging for businesses that want an alternative to petroleum foams without moving back to weak paper-only solutions. The opportunity is regional production, real protective performance, and a clearer end-of-life story.',
+      'NUMU is developing molded protective packaging for businesses that want an alternative to petroleum foams for product-specific protection requirements. The opportunity is regional production, real protective performance, and a clearer end-of-life story.',
     image: {
       src: '/images/applications/packaging01.jpg',
       alt: 'Protective mycelium packaging form developed from agricultural fibre',
@@ -222,7 +222,7 @@ export const seoPages: SeoPageData[] = [
     ],
     highlights: [
       { label: 'Format', value: 'Protective molded packaging' },
-      { label: 'Pathway', value: 'Biomyc inbound licensing' },
+      { label: 'Pathway', value: 'Pilot development' },
       { label: 'Buyer', value: 'Brands + logistics-sensitive products' },
       { label: 'Position', value: 'Alternative to EPS foam' },
     ],
@@ -254,8 +254,8 @@ export const seoPages: SeoPageData[] = [
       {
         title: 'How NUMU is developing packaging',
         paragraphs: [
-          'NUMU is not claiming packaging at scale from day one. The line is being developed through technology access with Biomyc, regional production in Dubai, and pilot runs with early partners.',
-          'Brands and logistics partners can start with a defined product, a sample insert and a small batch, before any decision on volume.',
+          'Protective packaging is in development. Technology access, process validation and production requirements must be agreed before a pilot or volume commitment.',
+          'Brands and logistics partners can discuss a defined product and its protection requirements to assess whether a pilot is feasible.',
         ],
       },
       {
@@ -274,7 +274,7 @@ export const seoPages: SeoPageData[] = [
       {
         question: 'Is NUMU packaging live already?',
         answer:
-          'NUMU presents packaging as an active pathway with inbound technology licensing and phased development, not as a fully scaled production line today.',
+          'Packaging is in development. Contact NUMU to review your product, protection requirements and pilot feasibility. Timing and volume are confirmed after that review.',
       },
       {
         question: 'Why would UAE brands look at mycelium packaging?',
@@ -303,7 +303,7 @@ export const seoPages: SeoPageData[] = [
     path: '/palmyco',
     title: 'PALMYCO™ Mycelium and Palm-Fibre Material Platform | NUMU',
     description:
-      'PALMYCO™ is NUMU’s mycelium-and-palm-fibre material platform for acoustic, thermal, packaging, and specification-grade bio-composite applications in the UAE and GCC.',
+      'PALMYCO™ is NUMU’s mycelium-and-palm-fibre material platform, developed through surface prototypes and research into thermal and packaging applications.',
     kicker: 'Material platform',
     heading: 'PALMYCO™, grown from the region’s palm fibre.',
     intro:
@@ -322,7 +322,7 @@ export const seoPages: SeoPageData[] = [
     highlights: [
       { label: 'Used for', value: 'Surfaces, lighting, furniture' },
       { label: 'Feedstock', value: 'Mycelium + regional palm fibre' },
-      { label: 'Climate', value: 'Built for hot-arid conditions' },
+      { label: 'Climate', value: 'Developed in Dubai; suitability reviewed per project' },
       { label: 'Origin', value: 'Developed in Dubai' },
     ],
     applications: [
@@ -354,7 +354,7 @@ export const seoPages: SeoPageData[] = [
         title: 'One material, many products',
         paragraphs: [
           'PALMYCO™ is the base of everything NUMU makes: acoustic panels, wall surfaces, lighting, furniture and artworks. Moulds, growing know-how and finishing improve with every product and carry across to the next.',
-          'For a client, that means a material with a track record across applications, and a team that can take a new form from sample to production in the same Dubai lab.',
+          'Clients can explore an application through material samples and a feasibility review. Production, installation and performance requirements are confirmed for each project.',
         ],
       },
       {
@@ -407,10 +407,10 @@ export const seoPages: SeoPageData[] = [
     kicker: 'Projects',
     heading: 'Proof matters. This is what exists today.',
     intro:
-      'NUMU is early, but not imaginary. The company has a completed installation in the Netherlands, full-scale prototypes grown in Dubai, a live production base, and technical work that grounds the larger platform story in execution.',
+      'See NUMU’s full-scale Dubai prototypes and development work, alongside an earlier collaborative installation involving founder Andy Cartier. The historical installation predates NUMU.',
     image: {
       src: '/images/projects/Beyond01.jpg',
-      alt: 'NUMU mycelium installation case study image from Beyond Chrysant',
+      alt: 'Beyond Chrysant, an earlier Colllective installation involving Andy Cartier',
     },
     keywords: [
       'NUMU case studies',
@@ -420,7 +420,7 @@ export const seoPages: SeoPageData[] = [
       'mycelium architecture projects',
     ],
     highlights: [
-      { label: 'Built installation', value: 'Netherlands, 2022' },
+      { label: 'Earlier collaborative work', value: 'Netherlands, 2020' },
       { label: 'Recognition', value: 'BASE39 2026, winning finalist' },
       { label: 'Design partner', value: 'NYXO Design Studio' },
       { label: 'Base', value: 'Operational lab in Dubai' },
@@ -429,32 +429,32 @@ export const seoPages: SeoPageData[] = [
       {
         title: 'Beyond Chrysant',
         description:
-          'Completed architectural installation in the Netherlands showing real-world material deployment beyond lab samples.',
+          'Experimental wall completed in 2020 by Colllective — Andy Cartier, Nehis Osagie and Dominik Einfalt — with SIGN and Beyond Chrysant. Earlier collaborative work, completed before NUMU was founded.',
       },
       {
         title: 'FOLD prototypes, Dubai',
         description:
-          'Full-scale FOLD acoustic panels grown and finished in the Dubai lab. Acoustic and fire testing is in progress; published performance figures remain design targets.',
+          'Full-scale FOLD acoustic panels grown and finished in the Dubai lab. Acoustic and fire ratings are not yet independently verified; published performance figures remain design targets.',
       },
       {
         title: 'Mushroomiya, BASE39 2026',
         description:
-          'The grown pendant dome developed during the BASE39 Creative Accelerator, where it was a winning finalist. Made to order by commission.',
+          'Pendant design developed during the BASE39 Creative Accelerator, where it was a winning finalist. In development; project enquiries welcome.',
       },
     ],
     sections: [
       {
         title: 'What these projects show',
         paragraphs: [
-          'NUMU has built a grown installation, produced full-scale prototypes, worked with design partners, and runs a real production line in Dubai.',
-          'For architects and clients, that matters more than any render: the material has been grown, finished and installed, and the team knows where it performs and where it still needs testing.',
+          'NUMU produces full-scale prototypes in its Dubai lab and works with design partners. The earlier Netherlands installation documents founder experience, not a NUMU contract.',
+          'Physical prototypes support material and finish discussions. Installation suitability and performance evidence must be assessed for the intended application.',
         ],
       },
       {
         title: 'Experience behind the work',
         paragraphs: [
-          'Two Belgian patent families from prior work, acoustic and fire testing under way, paid mycelium masterclasses, and seven years of growing at production scale in Europe and the Gulf.',
-          'Together they mean a client works with a team that has already solved most of the problems a grown material can throw up.',
+          'Andy Cartier brings earlier collaborative materials work to NUMU’s Dubai development programme. FOLD’s acoustic and fire figures remain design targets until independently verified.',
+          'Each new project still requires a review of its environment, geometry, finish and performance requirements.',
         ],
       },
       {
@@ -468,12 +468,12 @@ export const seoPages: SeoPageData[] = [
       {
         question: 'Has NUMU completed real installations?',
         answer:
-          'Yes. Beyond Chrysant, a grown acoustic installation in the Netherlands, was completed in 2022. In Dubai, NUMU grows full-scale FOLD panel prototypes and other material work in its own lab; these are presented as prototypes, not client installations.',
+          'NUMU grows full-scale FOLD prototypes in Dubai. Beyond Chrysant is a 2020 Colllective project involving Andy Cartier, SIGN and Beyond Chrysant, completed before NUMU was founded; it is shown as earlier experience, not a NUMU client installation.',
       },
       {
         question: 'Is NUMU only a concept-stage company?',
         answer:
-          'No. NUMU operates a Dubai lab, has a completed installation in the Netherlands, partner activity underway, and active certification work.',
+          'NUMU operates a Dubai lab and grows physical material samples and full-scale FOLD prototypes. Readiness differs by application; design targets are not certified product ratings.',
       },
       {
         question: 'How do case studies help with specification?',

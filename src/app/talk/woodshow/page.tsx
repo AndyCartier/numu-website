@@ -10,18 +10,19 @@ export const metadata: Metadata = {
 }
 
 type PageProps = {
-  searchParams?: {
+  searchParams?: Promise<{
     slide?: string | string[]
     singleSlide?: string | string[]
     snapshot?: string | string[]
-  }
+  }>
 }
 
-export default function WoodshowTalkPage({ searchParams }: PageProps) {
+export default async function WoodshowTalkPage({ searchParams }: PageProps) {
+  const query = await searchParams
   const rawSlide =
-    (Array.isArray(searchParams?.slide) ? searchParams?.slide[0] : searchParams?.slide) ??
-    (Array.isArray(searchParams?.singleSlide) ? searchParams?.singleSlide[0] : searchParams?.singleSlide)
-  const rawSnapshot = Array.isArray(searchParams?.snapshot) ? searchParams?.snapshot[0] : searchParams?.snapshot
+    (Array.isArray(query?.slide) ? query?.slide[0] : query?.slide) ??
+    (Array.isArray(query?.singleSlide) ? query?.singleSlide[0] : query?.singleSlide)
+  const rawSnapshot = Array.isArray(query?.snapshot) ? query?.snapshot[0] : query?.snapshot
   const slideNumber = Number(rawSlide)
   const singleSlide = Number.isFinite(slideNumber) && slideNumber >= 1 && slideNumber <= WOODSHOW_SLIDE_COUNT ? slideNumber : undefined
   const snapshot = rawSnapshot === '1'
