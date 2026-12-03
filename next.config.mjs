@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 /** @type {import('next').NextConfig} */
 const scriptSrc = process.env.NODE_ENV === 'production'
   ? "script-src 'self' 'unsafe-inline'"
@@ -19,6 +21,7 @@ const contentSecurityPolicy = [
 ].join('; ')
 
 const nextConfig = {
+  turbopack: { root: fileURLToPath(new URL('.', import.meta.url)) },
   images: {
     // Keep the vulnerable built-in optimizer disabled until Next.js is upgraded.
     unoptimized: true,

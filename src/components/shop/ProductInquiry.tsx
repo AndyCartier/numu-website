@@ -5,6 +5,7 @@ import type { ProductInquiry as InquiryConfig, ProductVariant } from '@/lib/comm
 import { NUMU_NAP } from '@/lib/siteFacts'
 
 type Props = {
+  general?: boolean
   productId: string
   productName: string
   slug: string
@@ -15,12 +16,12 @@ type Props = {
 
 const PROJECT_TYPES = ['Hospitality', 'Residential', 'Workplace', 'Retail', 'Cultural / gallery', 'Event', 'Private collection', 'Other']
 
-const field = 'block w-full bg-transparent border-b mt-2 py-3 font-sans'
+const field = 'numu-inquiry-field block w-full bg-transparent border-b mt-2 py-3 font-sans'
 const labelStyle = { fontSize: '.75rem' } as const
 
 // Product-specific inquiry. Posts to the existing Resend-backed /api/shop/inquiry route; if that is
 // unavailable the visitor is offered a prefilled email instead. Success is shown only on a 2xx.
-export default function ProductInquiry({ productId, productName, slug, variants, inquiry, booking }: Props) {
+export default function ProductInquiry({ productId, productName, slug, variants, inquiry, booking, general = false }: Props) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [error, setError] = useState('')
   const [fallback, setFallback] = useState('')
@@ -34,7 +35,8 @@ export default function ProductInquiry({ productId, productName, slug, variants,
     const payload = Object.fromEntries(form.entries()) as Record<string, string>
     const productUrl = window.location.origin + window.location.pathname
     const summary = [
-      `Product: ${productName}`,
+      `Interest: ${general ? payload.productName : productName}`,
+      `Reply to: ${payload.email || ''}`,
       payload.variant ? `Option: ${payload.variant}` : '',
       payload.quantityOrArea ? `${inquiry?.quantityLabel || 'Quantity'}: ${payload.quantityOrArea}` : '',
       payload.projectType ? `Project type: ${payload.projectType}` : '',
@@ -47,7 +49,7 @@ export default function ProductInquiry({ productId, productName, slug, variants,
       const response = await fetch('/api/shop/inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, kind: 'product', productId, productName, slug, sourcePage: productUrl }),
+        body: JSON.stringify({ ...payload, kind: general ? 'project' : 'product', productId, productName: general ? payload.productName : productName, slug, sourcePage: productUrl }),
       })
       if (response.ok) { setStatus('sent'); return }
       const result = await response.json().catch(() => ({}))
@@ -62,7 +64,7 @@ export default function ProductInquiry({ productId, productName, slug, variants,
   if (status === 'sent') {
     return (
       <div role="status" className="py-6">
-        <p className="font-display" style={{ fontSize: 'clamp(1.8rem,3vw,2.4rem)', lineHeight: 1.1 }}>Thank you. Your inquiry about {productName} has reached NUMU.</p>
+        <p className="font-display" style={{ fontSize: 'clamp(1.8rem,3vw,2.4rem)', lineHeight: 1.1 }}>{general ? 'Thank you. Your project enquiry has reached NUMU.' : `Thank you. Your inquiry about ${productName} has reached NUMU.`}</p>
         <p className="font-sans mt-4 leading-[1.7]" style={{ fontSize: '.9rem', opacity: .66 }}>The team in Dubai will reply to the email address you provided.</p>
       </div>
     )
@@ -70,11 +72,16 @@ export default function ProductInquiry({ productId, productName, slug, variants,
 
   return (
     <form onSubmit={submit} aria-busy={status === 'sending'} className="grid gap-6" aria-describedby={`${id}-note`}>
-      <p className="font-sans uppercase tracking-[.14em]" style={{ fontSize: '.625rem', opacity: .6 }}>{booking === 'session' ? 'Booking request for' : booking === 'interest' ? 'Registering interest in' : 'Inquiry for'} <strong style={{ fontWeight: 600 }}>{productName}</strong></p>
+      {!general && <p className="font-sans uppercase tracking-[.14em]" style={{ fontSize: '.625rem', opacity: .6 }}>{booking === 'session' ? 'Booking request for' : booking === 'interest' ? 'Registering interest in' : 'Inquiry for'} <strong style={{ fontWeight: 600 }}>{productName}</strong></p>}
       <div className="grid sm:grid-cols-2 gap-6">
         <label className="font-sans" style={labelStyle}>Name<input required name="name" autoComplete="name" maxLength={120} className={field} /></label>
         <label className="font-sans" style={labelStyle}>Email<input required type="email" name="email" autoComplete="email" maxLength={254} className={field} /></label>
       </div>
+      {general && <label className="font-sans" style={labelStyle}>What are you interested in?
+        <select name="productName" className={field} defaultValue="Not sure yet">
+          {['FOLD surfaces', 'Material samples', 'Lighting', 'Objects and furniture', 'Bespoke commission', 'Not sure yet'].map(interest => <option key={interest}>{interest}</option>)}
+        </select>
+      </label>}
       {realVariants.length > 1 && (
         <label className="font-sans" style={labelStyle}>Option
           <select name="variant" className={`${field} p-0`} defaultValue={realVariants[0].name}>
@@ -83,13 +90,13 @@ export default function ProductInquiry({ productId, productName, slug, variants,
         </label>
       )}
       <div className="grid sm:grid-cols-2 gap-6">
-        <label className="font-sans" style={labelStyle}>{inquiry?.quantityLabel || 'Quantity'} <span style={{ opacity: .5 }}>(optional)</span><input name="quantityOrArea" maxLength={120} className={field} /></label>
+        <label className="font-sans" style={labelStyle}>{inquiry?.quantityLabel || 'Quantity'} <span style={{ color: '#62584d' }}>(optional)</span><input name="quantityOrArea" maxLength={120} className={field} /></label>
         {inquiry?.projectFields
-          ? <label className="font-sans" style={labelStyle}>Project location <span style={{ opacity: .5 }}>(optional)</span><input name="projectLocation" autoComplete="address-level2" maxLength={120} className={field} /></label>
-          : <label className="font-sans" style={labelStyle}>Country <span style={{ opacity: .5 }}>(optional)</span><input name="country" autoComplete="country-name" maxLength={120} className={field} /></label>}
+          ? <label className="font-sans" style={labelStyle}>Project location <span style={{ color: '#62584d' }}>(optional)</span><input name="projectLocation" autoComplete="address-level2" maxLength={120} className={field} /></label>
+          : <label className="font-sans" style={labelStyle}>Country <span style={{ color: '#62584d' }}>(optional)</span><input name="country" autoComplete="country-name" maxLength={120} className={field} /></label>}
       </div>
-      {inquiry?.projectFields && (
-        <label className="font-sans" style={labelStyle}>Project type <span style={{ opacity: .5 }}>(optional)</span>
+      {inquiry?.projectFields && !general && (
+        <label className="font-sans" style={labelStyle}>Project type <span style={{ color: '#62584d' }}>(optional)</span>
           <select name="projectType" className={`${field} p-0`} defaultValue="">
             <option value="">Select</option>
             {PROJECT_TYPES.map(type => <option key={type}>{type}</option>)}
@@ -100,15 +107,16 @@ export default function ProductInquiry({ productId, productName, slug, variants,
       <input tabIndex={-1} autoComplete="off" name="website" className="hidden" aria-hidden="true" />
       <div>
         <button className="shop-cta" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : `${inquiry?.cta || 'Send inquiry'} →`}</button>
-        <p id={`${id}-note`} className="font-sans mt-4 leading-[1.6]" style={{ fontSize: '.72rem', opacity: .56 }}>
-          {booking === 'session' ? 'Your request goes directly to the NUMU team. We reply with a booking link and the session fee.' : booking === 'interest' ? 'We will only use your email to tell you about upcoming sessions.' : 'Price on request. Your inquiry goes directly to the NUMU team with this product and page attached.'}
+        <p id={`${id}-note`} className="font-sans mt-4 leading-[1.6]" style={{ fontSize: general ? '.875rem' : '.72rem', opacity: general ? 1 : .56, color: general ? '#62584d' : undefined }}>
+          {general ? 'Tell us what you have in mind. We will review your brief and reply about suitability, samples and next steps. Your details are used to respond to this enquiry.' : booking === 'session' ? 'Your request goes directly to the NUMU team. We reply with a booking link and the session fee.' : booking === 'interest' ? 'We will only use your email to tell you about upcoming sessions.' : 'Price on request. Your inquiry goes directly to the NUMU team with this product and page attached.'}
         </p>
+        {general && <p className="font-sans mt-3" style={{ fontSize: '.8125rem', color: '#62584d' }}>Read our <a href="/privacy" className="underline underline-offset-4">privacy policy</a>.</p>}
       </div>
       {status === 'error' && (
         <div role="alert" className="p-5" style={{ border: '1px solid rgba(128,128,128,.3)' }}>
           <p className="font-sans" style={{ fontSize: '.85rem' }}>{error}</p>
           <p className="font-sans mt-2 leading-[1.6]" style={{ fontSize: '.8rem', opacity: .72 }}>
-            Nothing was sent. You can email us directly; your details are already filled in:{' '}
+            We could not confirm delivery. You can email us directly; your details are already filled in:{' '}
             <a href={fallback} style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>email {NUMU_NAP.email}</a>
           </p>
         </div>

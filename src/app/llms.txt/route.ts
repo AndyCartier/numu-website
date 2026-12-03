@@ -10,7 +10,7 @@ const keyPages = [
   ['/acoustic-panels-dubai', 'Acoustic panels in Dubai', 'Information for architects, interior designers and fit-out teams.'],
   ['/case-studies', 'Case studies', 'NUMU projects and installations.'],
   ['/shop', 'Objects & Surfaces', 'Inquiry-only catalogue featuring FOLD, PALMYCO Surfaces, Mushroomiya, Fungal Art Series and commissions. Physical products are priced on request.'],
-  ['/mushroomiya', 'Mushroomiya pendant', 'Made to order. Product images are visualisations.'],
+  ['/mushroomiya', 'Mushroomiya pendant', 'Pendant design in development. Project enquiries welcome; product images are visualisations.'],
   ['/partnerships/titans-space', 'Titans Space Industries', 'Exploratory research partnership under a non-binding MoU signed 28 May 2026.'],
   ['/connect', 'Contact NUMU', 'Project, sample and specification inquiries.'],
 ] as const

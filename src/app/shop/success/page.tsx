@@ -9,8 +9,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/shop/success' }, robots: { index: false, follow: false },
 }
 
-export default async function ShopSuccessPage({ searchParams }: { searchParams: { session_id?: string | string[] } }) {
-  const state = await checkoutConfirmation(typeof searchParams.session_id === 'string' ? searchParams.session_id : undefined)
+export default async function ShopSuccessPage({ searchParams }: { searchParams: Promise<{ session_id?: string | string[] }> }) {
+  const query = await searchParams
+  const state = await checkoutConfirmation(typeof query.session_id === 'string' ? query.session_id : undefined)
   const heading = state === 'paid' ? 'Order confirmed.' : state === 'pending' ? 'Payment pending.' : 'Your order status.'
   const message = state === 'paid'
     ? 'Payment has been received. Made-to-order lead times and delivery or collection details will be confirmed with your order acknowledgement.'

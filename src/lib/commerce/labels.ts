@@ -16,6 +16,6 @@ export type SpecEvidence = 'confirmed' | 'internal' | 'target' | 'on_request'
 export const EVIDENCE_LABEL: Record<SpecEvidence, string> = {
   confirmed: 'Confirmed',
   internal: 'Internal data',
-  target: 'Design target, testing in progress',
+  target: 'Design target, not a verified rating',
   on_request: 'Confirmed per project',
 }

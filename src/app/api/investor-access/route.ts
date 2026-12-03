@@ -1,3 +1,4 @@
+import { readJsonObject, enforceRateLimit, requestErrorResponse } from '@/lib/requestSecurity'
 import { NextRequest, NextResponse } from 'next/server'
 import {
   createInvestorAccessToken,
@@ -10,10 +11,6 @@ import {
 import { isLocalDevelopmentHost, shouldSecureCookies, SITE_HOST } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
-
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_ATTEMPTS = 10
-const attempts = new Map<string, { count: number; expires: number }>()
 
 function allowedOrigin(request: NextRequest) {
   const origin = request.headers.get('origin')
@@ -34,25 +31,13 @@ function json(body: Record<string, unknown>, status: number, headers: Record<str
   return NextResponse.json(body, { status, headers })
 }
 
-export async function POST(request: NextRequest) {
+async function handlePost(request: NextRequest) {
   if (!allowedOrigin(request)) return json({ error: 'Forbidden' }, 403)
   if (!hasInvestorAccessConfigured()) return json({ error: 'Investor access is temporarily unavailable.' }, 503)
 
-  const now = Date.now()
-  for (const [key, value] of attempts) if (value.expires <= now) attempts.delete(key)
-  const ip = request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim() || 'unknown'
-  const bucket = attempts.get(ip) ?? { count: 0, expires: now + WINDOW_MS }
-  if (bucket.count >= MAX_ATTEMPTS) {
-    return json({ error: 'Too many attempts. Please try again shortly.' }, 429, {
-      ...investorPrivateHeaders,
-      'Retry-After': String(Math.ceil((bucket.expires - now) / 1000)),
-    })
-  }
-
-  bucket.count++
-  attempts.set(ip, bucket)
-  if (Number(request.headers.get('content-length')) > 2048) return json({ error: 'Invalid request' }, 400)
-  const body = await request.json().catch(() => null)
+  const quota = await enforceRateLimit(request, 'investor-access', 10)
+  if (quota) return quota
+  const body = await readJsonObject(request, 2048)
   const code = typeof body?.code === 'string' ? body.code : ''
   if (!code || code.length > 256 || !isValidInvestorCode(code)) {
     return json({ error: 'Code not recognised.' }, 401)
@@ -60,7 +45,6 @@ export async function POST(request: NextRequest) {
 
   const token = createInvestorAccessToken()
   if (!token) return json({ error: 'Investor access is temporarily unavailable.' }, 503)
-  attempts.delete(ip)
   const response = json({ ok: true }, 200)
   response.cookies.set({
     name: INVESTOR_ACCESS_COOKIE,
@@ -72,4 +56,8 @@ export async function POST(request: NextRequest) {
     maxAge: INVESTOR_SESSION_SECONDS,
   })
   return response
+}
+
+export async function POST(request: NextRequest) {
+  try { return await handlePost(request) } catch (error) { return requestErrorResponse(error) }
 }

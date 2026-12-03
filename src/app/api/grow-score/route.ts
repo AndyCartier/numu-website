@@ -1,3 +1,4 @@
+import { readJsonObject, enforceRateLimit, requestErrorResponse } from '@/lib/requestSecurity'
 import { NextResponse } from 'next/server'
 import { readGuideToken } from '@/lib/guideLink'
 import { recordGrowScore } from '@/lib/leads'
@@ -26,19 +27,22 @@ function isAllowedOrigin(req: Request) {
   }
 }
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
   if (!isAllowedOrigin(req)) return json({ error: 'Forbidden' }, 403)
 
-  const body = await req.json().catch(() => null)
+  const quota = await enforceRateLimit(req, 'grow-score', 20)
+  if (quota) return quota
+  const body = await readJsonObject(req, 2048)
   // The score is saved only for the subscriber named in the signed guide link.
   const email = readGuideToken(typeof body?.token === 'string' ? body.token : '') ?? ''
-  const score = Number(body?.score)
-  const product = typeof body?.product === 'string' ? body.product.trim().slice(0, 120) : ''
-  const answers = Array.isArray(body?.answers) ? body.answers.slice(0, 10) : []
+  const product = typeof body.product === 'string' ? body.product.trim() : ''
+  if ((body.product !== undefined && typeof body.product !== 'string') || product.length > 120) return json({ error: 'Invalid product' }, 400)
+  const answers = Array.isArray(body?.answers) ? body.answers : []
 
   if (!email) return json({ error: 'Invalid link' }, 400)
-  if (!Number.isInteger(score) || score < 0 || score > 10) return json({ error: 'Invalid score' }, 400)
   if (answers.length !== 10 || !answers.every((a: unknown) => typeof a === 'boolean')) return json({ error: 'Invalid answers' }, 400)
+
+  const score = answers.filter(answer => answer === true).length
 
   // No foam or plastic insert today means there is nothing to compare: never "ready".
   const label = answers[0] === false
@@ -54,4 +58,8 @@ export async function POST(req: Request) {
 
   const ok = await recordGrowScore(email, summary)
   return ok ? json({ ok: true, label }) : json({ error: 'Could not save' }, 500)
+}
+
+export async function POST(req: Request) {
+  try { return await handlePost(req) } catch (error) { return requestErrorResponse(error) }
 }

@@ -24,3 +24,6 @@ pipeline/__pycache__/
 
 .quarantine
 .taste-skill/
+
+# Supabase CLI local project metadata
+supabase/.temp/
