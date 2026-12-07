@@ -1,6 +1,8 @@
 'use client'
 
 import Image from '@/components/SafariSafeImage'
+import InvestorFinancials, { InvestorFundingChart } from '@/components/InvestorFinancials'
+import InvestorVisuals, { VISUAL_SECTIONS } from '@/components/InvestorVisuals'
 import type { InvestorStory } from '@/lib/investorStory'
 import { animate, motion, useInView, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
@@ -69,7 +71,10 @@ export default function InvestorView({ story, onExit }: { story: InvestorStory; 
                 {section.stats.map(stat => <CountUp key={stat.label} {...stat} />)}
               </div>
             )}
-            {section.cards && (
+            {section.id === 'financials' && story.financialModel ? <InvestorFinancials model={story.financialModel} /> : VISUAL_SECTIONS.includes(section.id) && <InvestorVisuals section={section} story={story} />}
+            {section.id === 'ask' && story.financialModel && <InvestorFundingChart model={story.financialModel} />}
+            {section.cards && !['market', 'roadmap', 'ask'].includes(section.id) && (
+              <details className="iv-evidence"><summary>Evidence &amp; detail</summary>
               <div className="mt-9 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
                 {section.cards.map(card => (
                   <div key={card.title} className="border-t border-white/15 pt-5">
@@ -78,8 +83,9 @@ export default function InvestorView({ story, onExit }: { story: InvestorStory; 
                   </div>
                 ))}
               </div>
+              </details>
             )}
-            {photos[section.id] && (
+            {!VISUAL_SECTIONS.includes(section.id) && photos[section.id] && (
               <div className="mt-9 grid grid-cols-2 gap-3">
                 {photos[section.id].map(photo => (
                   <div key={photo.src} className="relative aspect-[4/3] overflow-hidden bg-white/5 md:aspect-[16/9]">
