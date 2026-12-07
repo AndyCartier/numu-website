@@ -23,6 +23,7 @@ import MobileNav from '@/components/MobileNav'
 import ImageDialog from '@/components/ImageDialog'
 import { DESIGN } from '@/lib/design'
 import HomeHero from '@/components/HomeHero'
+import HomeWelcome from '@/components/HomeWelcome'
 import ProductInquiry from '@/components/shop/ProductInquiry'
 import { CHAPTERS, type Chapter } from '@/lib/chapters'
 
@@ -203,7 +204,7 @@ function DirectContactForm({
           Request sent.
         </p>
         <p className="font-sans text-sm mt-2" style={{ opacity: secondaryTextOpacity, lineHeight: 1.6 }}>
-          We&apos;ll review it and reply directly if there&apos;s a fit.
+          We&apos;ll review your request and follow up by email.
         </p>
       </div>
     )
@@ -239,8 +240,9 @@ function DirectContactForm({
           disabled={status === 'loading'}
           className="numu-contact-email font-sans flex-1 px-5 py-4 bg-transparent outline-none"
           style={{
-            border,
-            fontSize: '0.875rem',
+            border: dark ? border : '1px solid #b8ad9d',
+            backgroundColor: dark ? 'transparent' : '#fbf8f2',
+            fontSize: '1rem',
             color: inputColor,
             opacity: status === 'loading' ? 0.5 : 0.88,
           }}
@@ -1619,7 +1621,7 @@ export function FoldDetail() {
         </div>
 
         {/* FOLD Technical Specifications */}
-        <div className="mt-16 pt-14" style={{ borderTop: BORDER }}>
+        <div id="fold-specifications" className="mt-16 pt-14 scroll-mt-28" style={{ borderTop: BORDER }}>
           <p className="font-sans uppercase tracking-[0.18em] mb-10" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
             Technical specifications
           </p>
@@ -1975,18 +1977,21 @@ function VisitorView({
     <>
       {CHAPTERS.filter(chapter => ['material', 'objects', 'projects'].includes(chapter.id)).map((chapter, i) => <ChapterGlimpse key={chapter.id} chapter={chapter} index={i} />)}
 
-      {/* 07 Contact */}
+      {/* Project enquiries: a clear brief and a human next step. */}
       <VSection id="contact">
-
-        <h2 className="font-display mb-10" style={{ fontSize: 'clamp(2.5rem, 5.5vw, 6.5rem)', lineHeight: '0.92', letterSpacing: '-0.04em' }}>
-          {v.contact.heading}
-        </h2>
-        <p className="font-sans mb-12 max-w-md" style={{ fontSize: '0.9375rem', lineHeight: 1.75, opacity: 0.84 }}>
-          Based in Dubai. Samples, project consultation, and specification support for architects, interior designers, and fit-out teams.
-        </p>
-        <div className="mb-14">
-          <div className="max-w-2xl">
-            <ProductInquiry general productId="" productName="your project" slug="" inquiry={{ cta: 'Send project enquiry', projectFields: true, quantityLabel: 'Approximate quantity or area' }} />
+        <div className="numu-project-contact">
+          <div className="numu-project-contact-intro">
+            <h2 className="font-display">What would you<br />like to grow?</h2>
+            <p className="font-sans">A tactile wall, a lighting piece, or something we haven’t made yet. Tell us about the space and what you have in mind.</p>
+            <div className="numu-project-next font-sans">
+              <h3>From your brief to a first conversation</h3>
+              <p>We review the application, discuss material samples where useful, and confirm feasibility before preparing a quote.</p>
+            </div>
+            <a className="numu-project-email font-sans" href="mailto:andy@numu.bio">andy@numu.bio <span aria-hidden>↗</span></a>
+            <p className="numu-project-location font-sans">Dubai, UAE · Project enquiries</p>
+          </div>
+          <div className="numu-project-contact-form">
+            <ProductInquiry general productId="" productName="your project" slug="" inquiry={{ cta: 'Send your brief', projectFields: true, quantityLabel: 'Approximate quantity or area' }} />
           </div>
         </div>
         <div className="mb-4">
@@ -2341,6 +2346,7 @@ export default function PageClient({
               </Link>
             ))}
           </div>
+          {!investorMode && <a href="#contact" className="hidden xl:inline-flex font-sans uppercase tracking-[0.14em] numu-nav-link" style={{ fontSize: '.75rem' }}>Contact</a>}
           <div className="flex items-center" style={{ border: BORDER, borderRadius: 999, padding: 3 }}>
             {[
               { id: 'explore', label: 'Explore', active: !investorMode, onClick: () => { if (investorMode) switchToVisitor() } },
@@ -2360,7 +2366,7 @@ export default function PageClient({
       </nav>
 
       <main id="main-content">
-      {!investorMode && <HomeHero />}
+      {!investorMode && <><HomeWelcome /><HomeHero /></>}
 
       {/* Protected investor opening stays separate from the public product journey. */}
       {investorMode && <section

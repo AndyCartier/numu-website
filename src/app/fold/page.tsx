@@ -3,6 +3,8 @@ import { FoldDetail } from '@/app/PageClient'
 import ChapterNav from '@/components/ChapterNav'
 import Image from '@/components/SafariSafeImage'
 import Link from 'next/link'
+import ProductInquiry from '@/components/shop/ProductInquiry'
+import { getProduct } from '@/lib/commerce/catalogue'
 import { SubpageNav } from '@/components/SubpageNav'
 import { buildAbsoluteUrl, SITE_URL } from '@/lib/site'
 
@@ -86,22 +88,27 @@ export default function FoldPage() {
               FOLD
             </h1>
             <p className="font-sans leading-[1.8] mb-5" style={{ fontSize: '1.05rem', opacity: 0.66 }}>
-              FOLD is NUMU’s acoustic wall panel system, the first architectural expression of the PALMYCO™ platform. It turns grown material into a tactile, performance-led surface for interiors.
+              FOLD is a modular wall-panel system grown from PALMYCO™, NUMU’s mycelium composite. Made in Dubai for interior spaces.
             </p>
             <p className="font-sans leading-[1.8]" style={{ fontSize: '0.98rem', opacity: 0.58 }}>
-              Full-scale prototypes are grown in the Dubai lab. Acoustic and fire figures are design targets, not certified ratings. Contact us to discuss samples and project suitability.
+              Full-scale prototypes can be reviewed for your project. Acoustic and fire figures are design targets, not certified ratings.
             </p>
+            <div className="flex flex-wrap gap-3 mt-7">
+              <a href="#fold-enquiry" className="numu-button">Discuss FOLD &amp; samples <span aria-hidden>↓</span></a>
+              <a href="#fold-specifications" className="review-link py-3">Dimensions &amp; testing ↓</a>
+            </div>
           </div>
 
-          <figure>
-            <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 5', maxHeight: '75vh', backgroundColor: '#080907' }}>
+          <figure className="numu-fold-hero-figure">
+            <div className="relative overflow-hidden" style={{ backgroundColor: 'transparent' }}>
             <Image
               src={heroImage}
               alt="FOLD panel on moss, showing its grown texture and sculptural relief"
               data-lightbox-caption="FOLD — grown relief on moss."
-              fill
+              width={1122}
+              height={1402}
               priority
-              className="object-contain object-center"
+              style={{ width: '100%', height: 'auto', display: 'block' }}
               sizes="(max-width: 1024px) 100vw, 54vw"
             />
             </div>
@@ -183,7 +190,7 @@ export default function FoldPage() {
           <div className="pt-10">
             <div className="flex flex-wrap gap-x-8 gap-y-4">
               <Link
-                href="/shop/fold"
+                href="#fold-enquiry"
                 className="font-sans uppercase tracking-[0.14em] inline-block"
                 style={{ fontSize: '0.75rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.8)', paddingBottom: 6 }}
               >
@@ -197,17 +204,27 @@ export default function FoldPage() {
                 View hospitality & workplace studies →
               </Link>
               <Link
-                href="/acoustic-panels-dubai"
+                href="#fold-specifications"
                 className="font-sans uppercase tracking-[0.14em] inline-block"
                 style={{ fontSize: '0.75rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.34)', paddingBottom: 6 }}
               >
-                View the acoustic product page →
+                Review dimensions &amp; testing →
               </Link>
             </div>
           </div>
         </div>
       </section>
       <FoldDetail />
+      <section id="fold-enquiry" className="px-6 md:px-12 py-16 md:py-24 scroll-mt-28" style={{ borderTop: BORDER }}>
+        <div className="max-w-[1440px] mx-auto grid lg:grid-cols-[.8fr_1.2fr] gap-10 lg:gap-20">
+          <div>
+            <h2 className="font-display text-4xl md:text-5xl leading-tight">Bring FOLD into your project.</h2>
+            <p className="font-sans mt-6 leading-relaxed" style={{ color: '#534a40' }}>Tell us about the space, quantity and timing. We will discuss samples and project suitability before preparing a quote.</p>
+            <a href="#fold-specifications" className="review-link inline-block mt-6">Review dimensions &amp; testing ↑</a>
+          </div>
+          <ProductInquiry productId="fold" productName="FOLD" slug="fold" variants={getProduct('fold')?.variants} inquiry={{ cta: 'Send FOLD enquiry', projectFields: true, quantityLabel: 'Approximate area (m²) or module count' }} />
+        </div>
+      </section>
       <ChapterNav current="fold" />
       <div className="mx-auto max-w-[1440px] px-6 md:px-12 pb-16">
         <Link href="/faq" className="font-sans underline underline-offset-4">FOLD testing, lead times and pricing FAQ</Link>

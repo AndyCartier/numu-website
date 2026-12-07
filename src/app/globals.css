@@ -544,3 +544,73 @@ svg text[font-family*="fraunces"] { font-family: var(--font-fraunces), Georgia, 
 
 .numu-inquiry-field::placeholder, .numu-contact-email::placeholder { color:#62584d; opacity:1; }
 .numu-inquiry-field:focus-visible { outline:2px solid #62513d; outline-offset:4px; }
+
+/* The bilingual welcome is part of NUMU's identity, before the first product. */
+.numu-brand-welcome { min-height:100svh; padding:120px 32px 56px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; }
+.numu-welcome-lockup { display:flex; align-items:center; justify-content:center; gap:clamp(24px,5vw,80px); }
+.numu-welcome-wordmark { font-size:clamp(6rem,17vw,16rem); line-height:1; letter-spacing:-.04em; }
+.numu-welcome-lockup .numu-name--welcome { margin:0; position:relative; }
+.numu-welcome-lockup .numu-name-ar { color:#1a1714; font-size:clamp(4rem,10vw,9rem); }
+.numu-welcome-lockup .numu-name-meaning { position:absolute; top:100%; left:50%; transform:translateX(-50%); white-space:nowrap; }
+.numu-welcome-origin { margin-top:40px; font-size:.875rem; letter-spacing:.14em; text-transform:uppercase; color:#62584d; }
+.numu-welcome-line { margin-top:14px; font-size:1rem; color:#62584d; }
+.numu-welcome-loading { width:120px; height:1px; background:#d8cfbf; margin-top:32px; overflow:hidden; transition:opacity .4s; }
+.numu-welcome-loading span { display:block; width:45%; height:100%; background:#62584d; animation:numu-welcome-pulse 1s ease-in-out infinite alternate; }
+.numu-welcome-loading[data-ready] { opacity:0; }
+.numu-welcome-loading[data-ready] span { animation:none; }
+.numu-welcome-enter { margin-top:32px; padding:14px 20px; display:inline-flex; gap:20px; align-items:center; font-size:.875rem; text-decoration:underline; text-underline-offset:6px; }
+@keyframes numu-welcome-pulse { from { transform:translateX(-100%); } to { transform:translateX(230%); } }
+#fold-introduction { scroll-margin-top:80px; }
+.numu-project-contact { display:grid; grid-template-columns:.85fr 1.15fr; gap:clamp(48px,7vw,112px); align-items:start; padding-bottom:64px; }
+.numu-project-contact-intro h2 { font-size:clamp(2.75rem,4.5vw,5rem); line-height:1.02; letter-spacing:-.035em; }
+.numu-project-contact-intro > p { max-width:36ch; margin-top:24px; line-height:1.75; font-size:1rem; color:#534a40; }
+.numu-project-next { margin-top:44px; max-width:36ch; border-top:1px solid #c8bdad; padding-top:24px; color:#534a40; }
+.numu-project-next h3 { font-size:.9375rem; font-weight:600; }
+.numu-project-next p { margin-top:12px; font-size:.9375rem; line-height:1.7; }
+.numu-project-email { display:inline-flex; gap:24px; margin-top:36px; text-decoration:underline; text-underline-offset:6px; font-size:1.125rem; }
+.numu-project-contact-intro .numu-project-location { font-size:.8125rem; margin-top:16px; color:#62584d; }
+.numu-project-contact-form { padding-top:8px; }
+.numu-project-form label { font-size:.875rem!important; color:#3d352c; }
+.numu-project-form .numu-inquiry-field { border:1px solid #b8ad9d; padding:13px 14px; min-height:48px; background:#fbf8f2; font-size:1rem; line-height:1.5; border-radius:0; }
+.numu-project-form textarea { min-height:152px; resize:vertical; }
+.numu-project-form .shop-cta { background:#1a1714; color:#f5f1e8; border:1px solid #1a1714; min-height:50px; padding:16px 24px; font-size:.8125rem; }
+@media(max-width:767px) {
+  .numu-welcome-lockup { flex-direction:column; gap:20px; }
+  .numu-welcome-wordmark { font-size:clamp(6rem,26vw,10rem); }
+  .numu-welcome-lockup .numu-name-ar { font-size:4.5rem; }
+  .numu-welcome-origin { margin-top:40px; }
+  .numu-project-contact { grid-template-columns:1fr; gap:40px; padding-bottom:40px; }
+  .numu-project-next { margin-top:28px; }
+  .numu-project-form .shop-cta { width:100%; }
+}
+@media(prefers-reduced-motion:reduce) { .numu-welcome-loading { display:none; } }
+
+/* Preserve the moss photo's natural proportions: no black containment frame. */
+.numu-home-hero-media { width:100%; max-width:calc(72svh * 1122 / 1402); justify-self:end; }
+.numu-home-hero-image { aspect-ratio:auto; max-height:none; background:transparent; }
+@media(max-width:900px) { .numu-home-hero-media { max-width:100%; } .numu-home-hero-image { max-height:none; } }
+
+.numu-fold-hero-figure { width:100%; max-width:calc(72svh * 1122 / 1402); justify-self:end; }
+.numu-welcome-enter:focus-visible { outline:2px solid #62513d; outline-offset:5px; }
+.numu-welcome-lockup .numu-name-ar:hover + .numu-name-meaning, .numu-welcome-lockup .numu-name-ar:focus-visible + .numu-name-meaning, .numu-welcome-lockup .numu-name-meaning[data-open] { transform:translateX(-50%); }
+@media(max-width:1023px) { .numu-fold-hero-figure { max-width:100%; } }
+@media(prefers-reduced-motion:no-preference) {
+  .numu-welcome-lockup { animation:numu-brand-arrive 1s cubic-bezier(.2,.7,.2,1); }
+  @keyframes numu-brand-arrive { from { opacity:.25; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+}
+
+/* Product identity and a useful action precede the full photograph on small screens. */
+@media(max-width:1023px) {
+  .numu-product-hero-grid { grid-template-areas:"category" "title" "subtitle" "action" "media" "description" "stage"; gap:16px; }
+  .numu-product-summary { display:contents; }
+  .numu-product-summary > p:first-child { grid-area:category; }
+  .numu-product-summary h1 { grid-area:title; margin:0!important; }
+  .numu-product-subtitle { grid-area:subtitle; margin:0!important; }
+  .numu-product-action { grid-area:action; margin:4px 0 12px!important; padding:0!important; border-top:0!important; }
+  .numu-product-action > p { font-size:1rem!important; }
+  .numu-product-action > div { margin-top:12px!important; }
+  .numu-product-hero-media { grid-area:media; }
+  .numu-product-description { grid-area:description; margin-top:16px!important; }
+  .numu-product-stage { grid-area:stage; margin-top:0!important; }
+}
+.numu-project-form .numu-inquiry-field { scroll-margin-top:112px; }

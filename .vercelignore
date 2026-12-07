@@ -37,3 +37,5 @@ numu-exhibition-leaflet
 **/*.tsbuildinfo
 /supabase/
 /scripts/security-regression.cjs
+
+/scripts/check-enquiry-draft.mjs
