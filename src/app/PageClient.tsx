@@ -1935,6 +1935,7 @@ function InsideNumu() {
 
 function ChapterGlimpse({ chapter: c, index }: { chapter: Chapter; index: number }) {
   const flip = index % 2 === 1
+  const next = CHAPTERS[index + 1]
   return (
     <section id={`chapter-${c.id}`} data-chapter={c.id} className={`numu-glimpse${flip ? ' numu-glimpse--flip' : ''}`} aria-labelledby={`chapter-${c.id}-title`}>
       <div className="numu-glimpse-inner">
@@ -1945,6 +1946,7 @@ function ChapterGlimpse({ chapter: c, index }: { chapter: Chapter; index: number
             {c.facts.map(f => <li key={f}>{f}</li>)}
           </ul>
           <Link href={c.href} className="numu-button" data-reveal>{c.enter} <span aria-hidden>→</span></Link>
+          <a href={next ? `#chapter-${next.id}` : '#contact'} className="numu-chapter-continue">{next ? `Continue to ${next.name}` : 'Discuss your project'} <span aria-hidden>↓</span></a>
         </div>
         <figure className="numu-glimpse-media" data-reveal>
           {c.id === 'material' ? (
@@ -1975,7 +1977,7 @@ function VisitorView({
 }) {
   return (
     <>
-      {CHAPTERS.filter(chapter => ['material', 'objects', 'projects'].includes(chapter.id)).map((chapter, i) => <ChapterGlimpse key={chapter.id} chapter={chapter} index={i} />)}
+      {CHAPTERS.map((chapter, i) => <ChapterGlimpse key={chapter.id} chapter={chapter} index={i} />)}
 
       {/* Project enquiries: a clear brief and a human next step. */}
       <VSection id="contact">
@@ -2325,11 +2327,11 @@ export default function PageClient({
         />
         </Link>
         <div className="flex items-center gap-2 md:gap-4">
-          {!investorMode && <MobileNav />}
+          {!investorMode && <MobileNav home /> }
           <div className="hidden xl:flex items-center gap-4">
             {(investorMode
               ? [{ id: 'traction', href: '#traction', label: 'Traction' }, { id: 'roadmap', href: '#roadmap', label: 'Operating plan' }, { id: 'ask', href: '#ask', label: 'Seed round' }]
-              : PRIMARY_NAV_LINKS).map(link => (
+              : PRIMARY_NAV_LINKS.map(link => ({ ...link, href: `#chapter-${link.id}` }))).map(link => (
               <Link
                 key={link.href}
                 href={link.href}

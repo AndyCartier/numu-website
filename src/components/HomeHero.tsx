@@ -8,7 +8,7 @@ export default function HomeHero() {
         <h1 id="home-heading" className="font-display">Grown materials.<br />Made in Dubai.</h1>
         <p className="font-sans numu-home-hero-intro">NUMU develops mycelium-based surfaces, lighting and objects from regional agricultural fibres.</p>
         <div className="numu-home-hero-actions">
-          <Link href="/shop" className="numu-button numu-home-primary">Explore products <span aria-hidden>↗</span></Link>
+          <a href="#chapter-objects" className="numu-button numu-home-primary">Explore products <span aria-hidden>↓</span></a>
           <a href="#contact" className="numu-button">Discuss a project <span aria-hidden>↓</span></a>
         </div>
         <p className="font-sans numu-home-hero-note">Physical prototypes, material samples and bespoke project enquiries.</p>
