@@ -7,7 +7,7 @@ import { buildAbsoluteUrl, SITE_URL } from '@/lib/site'
 
 const pageTitle = 'Mushroomiya Lamp | Grown Mycelium Mashrabiya Lighting Object by NUMU'
 const pageDescription =
-  'Mushroomiya is a grown mycelium light sculpture by NUMU, emerging from The Mushroomiya Threshold research with Dalia Hamati of studioDA and Mathieu Andries, then adapted by Andy Cartier into a monumental statement lamp.'
+  'Mushroomiya is a pendant design in development at NUMU, emerging from The Mushroomiya Threshold research with Dalia Hamati of studioDA and Mathieu Andries, then adapted by Andy Cartier into a monumental statement lamp.'
 const heroImage = '/images/mushroomiya/base39-lamp-01.jpg'
 const makingImage = '/images/mushroomiya/material-02.jpg'
 const installedInteriorImage = '/images/mushroomiya/base39-lamp-03.jpg'
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
         url: heroImage,
         width: 1200,
         height: 900,
-        alt: 'Mushroomiya lamp installed in an architectural interior',
+        alt: 'Visualisation of the Mushroomiya pendant design in an architectural interior',
       },
     ],
   },
@@ -135,14 +135,15 @@ export default function MushroomiyaPage() {
               Mushroomiya
             </h1>
             <p className="font-sans leading-[1.8] mb-5" style={{ fontSize: '1.05rem', opacity: 0.66 }}>
-              Mushroomiya is a grown light sculpture, a monumental pendant dome that reinterprets the mashrabiya through living matter. Its open-cell shell is grown from mycelium on palm-derived fibre and adapts an earlier research language into a statement lamp shade rather than a conventional fixture.
+              Mushroomiya is a monumental pendant design in development, reinterpreting the mashrabiya through mycelium on palm-derived fibre. The proposed open-cell shell adapts an earlier research language into a sculptural lamp shade.
             </p>
             <p className="font-sans leading-[1.8]" style={{ fontSize: '0.98rem', opacity: 0.58 }}>
-              When illuminated, it projects a dramatic landscape of shadows across walls, ceiling, and floor. It is a mashrabiya grown rather than carved, patterned through the logic of mycelial roots underground.
+              The design explores patterned light and shadow through an open lattice. The images illustrate the intended effect; they do not document a completed installation.
             </p>
           </div>
 
-          <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 3', backgroundColor: 'rgba(26,23,20,0.04)' }}>
+          <figure>
+            <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 3', backgroundColor: 'rgba(26,23,20,0.04)' }}>
             <Image
               src={heroImage}
               alt="Mushroomiya pendant dome in an architectural interior (visualisation)"
@@ -154,11 +155,13 @@ export default function MushroomiyaPage() {
               style={{ objectPosition: 'center top' }}
               sizes="(max-width: 1024px) 100vw, 54vw"
             />
-          </div>
+            </div>
+            <figcaption className="font-sans mt-3" style={{ fontSize: '.875rem', color: '#62584d' }}>Visualisation · pendant design in development.</figcaption>
+          </figure>
         </div>
       </header>
 
-      <aside className="review-container lamp-gallery-link"><p>Mushroomiya is made to order by commission, Ø 1200 mm, grown in Dubai.</p><Link className="review-link" href="/shop/mushroomiya">View commissioning options ↗</Link></aside>
+      <aside className="review-container lamp-gallery-link"><p>Mushroomiya is a Ø 1200 mm pendant design in development. Project enquiries are welcome; feasibility, production and electrical requirements are reviewed before any delivery commitment.</p><Link className="review-link" href="/shop/mushroomiya">Discuss the design ↗</Link></aside>
       <section className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-start">
           <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 5', backgroundColor: 'rgba(26,23,20,0.04)' }}>
@@ -305,9 +308,9 @@ export default function MushroomiyaPage() {
               {[
                 ['Category', 'Lighting'],
                 ['Type', 'Monumental ceiling lamp'],
-                ['Dimensions', 'Ø 1200 mm'],
+                ['Design diameter', 'Ø 1200 mm'],
                 ['Structure', 'Half-sphere open-cell dome'],
-                ['Light source', 'Warm white 2700K, dimmable; electrical specification per project'],
+                ['Proposed light source', 'Warm white 2700K; dimming and electrical specification subject to project review'],
                 ['Material system', 'Mycelium on palm-tree fibre waste'],
               ].map(([label, value]) => (
                 <div key={label} className="px-5 py-6" style={{ backgroundColor: 'rgba(26,23,20,0.025)' }}>
@@ -330,7 +333,7 @@ export default function MushroomiyaPage() {
               style={{ border: '1px solid rgba(26,23,20,0.4)', color: 'inherit', textDecoration: 'none', backgroundColor: 'rgba(26,23,20,0.05)' }}
             >
               <p className="font-display mb-3" style={{ fontSize: '1.7rem', lineHeight: 1.04, letterSpacing: '-0.03em' }}>Enquire about Mushroomiya</p>
-              <p className="font-sans leading-[1.8]" style={{ fontSize: '0.95rem', opacity: 0.62 }}>Made to order by commission. Price on request; size and light confirmed per project.</p>
+              <p className="font-sans leading-[1.8]" style={{ fontSize: '0.95rem', opacity: 0.62 }}>Development enquiries welcome. Size, suspension, electrical specification and production feasibility require project review.</p>
             </Link>
             <Link
               href="/palmyco"

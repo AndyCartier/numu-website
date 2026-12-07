@@ -1,0 +1,3 @@
+{
+  "installCommand": "PUPPETEER_SKIP_DOWNLOAD=true npm ci"
+}

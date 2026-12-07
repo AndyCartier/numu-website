@@ -2,7 +2,7 @@
 .next
 .DS_Store
 tmp
-catalogue
+/catalogue/
 assets
 docs
 .vendor
@@ -29,3 +29,13 @@ Codex Image*
 _references
 numu-exhibition-leaflet
 .venv-leaflet
+
+# Release hygiene: these local documents and generated caches are not app inputs.
+/NUMU_DESIGN.md
+/CLAUDE_CODE_VISUAL_RICHNESS_PROMPT.md
+/skills-lock.json
+**/*.tsbuildinfo
+/supabase/
+/scripts/security-regression.cjs
+
+/scripts/check-enquiry-draft.mjs

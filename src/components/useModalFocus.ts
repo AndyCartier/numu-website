@@ -1,9 +1,9 @@
 'use client'
 import { useEffect, useRef, type RefObject } from 'react'
 
-export function useModalFocus<T extends HTMLElement>(ref: RefObject<T>, onClose: () => void) {
+export function useModalFocus<T extends HTMLElement>(ref: RefObject<T | null>, onClose: () => void) {
   const close = useRef(onClose)
-  close.current = onClose
+  useEffect(() => { close.current = onClose }, [onClose])
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
     const overflow = document.body.style.overflow

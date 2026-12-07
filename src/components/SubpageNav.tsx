@@ -12,7 +12,7 @@ function isActive(href: string, currentPath: string) {
 
 export function SubpageNav({ currentPath }: { currentPath: string }) {
   return (
-    <nav aria-label="Primary navigation" className="px-6 md:px-12 h-16 md:h-20 flex items-center justify-between" style={{ borderBottom: BORDER }}>
+    <nav aria-label="Primary navigation" className="numu-subpage-nav sticky top-0 z-50 px-6 md:px-12 h-16 md:h-20 flex items-center justify-between" style={{ borderBottom: BORDER, backgroundColor: '#f5f1e8' }}>
       <Link href="/" aria-label="Back to NUMU homepage" style={{ display: 'inline-flex', alignItems: 'center' }}>
         <Image
           src="/branding/logo-black-numu.png"
@@ -36,7 +36,7 @@ export function SubpageNav({ currentPath }: { currentPath: string }) {
                 style={{
                   fontSize: '0.75rem',
                   color: 'inherit',
-                  opacity: active ? 0.92 : 0.58,
+                  opacity: active ? 0.92 : 0.66,
                   textDecoration: 'none',
                 }}
               >

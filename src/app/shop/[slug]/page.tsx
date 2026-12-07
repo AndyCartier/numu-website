@@ -16,8 +16,9 @@ const KIND_LABEL: Record<NonNullable<ProductImage['kind']>, string> = { photogra
 
 export function generateStaticParams() { return publicProducts.map((product) => ({ slug: product.slug })) }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const product = getProduct(params.slug)
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const product = getProduct(slug)
   if (!product || ['draft', 'archived'].includes(product.status)) return {}
   const image = product.images[0]?.src
   return {
@@ -46,8 +47,9 @@ function GalleryImage({ image, productName }: { image: ProductImage; productName
   )
 }
 
-export default function ProductPage({ params }: { params: { slug: string } }) {
-  const product = getProduct(params.slug)
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const product = getProduct(slug)
   if (!product || product.status === 'draft' || product.status === 'archived') notFound()
   const physical = isPhysical(product)
   // Experiences without a live Cal.com link fall back to a booking request through the same form.
@@ -93,18 +95,18 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
         <Link href="/shop" style={{ color: 'inherit' }}>Objects &amp; Surfaces</Link><span aria-hidden>/</span>
         <Link href={`/shop?family=${encodeURIComponent(product.category)}`} style={{ color: 'inherit' }}>{product.category}</Link>
       </nav>
-      <div className="max-w-[1440px] mx-auto mt-8 grid lg:grid-cols-[1.25fr_.75fr] gap-10 lg:gap-16 items-start">
-        <div className="relative overflow-hidden" style={{ aspectRatio: heroAspect, maxHeight: '86vh', width: '100%', background: 'rgba(26,23,20,.05)', ...heroFrame.frameStyle }}>
+      <div className="numu-product-hero-grid max-w-[1440px] mx-auto mt-8 grid lg:grid-cols-[1.25fr_.75fr] gap-10 lg:gap-16 items-start">
+        <div className="numu-product-hero-media relative overflow-hidden" style={{ aspectRatio: heroAspect, maxHeight: '86vh', width: '100%', background: 'rgba(26,23,20,.05)', ...heroFrame.frameStyle }}>
           {hero && <Image src={hero.src} alt={hero.alt} data-lightbox-caption={`${product.name} — ${hero.caption || hero.alt}${hero.kind && hero.kind !== 'photograph' ? ` ${KIND_LABEL[hero.kind]}. Indicative only.` : ''}`} fill priority className="object-cover" style={heroFrame.imgStyle} sizes="(max-width:1024px) 100vw, 60vw" />}
           {hero?.kind && <span className="catalogue-badge">{KIND_LABEL[hero.kind]}</span>}
         </div>
-        <aside className="lg:sticky lg:top-24">
+        <aside className="numu-product-summary lg:sticky lg:top-24">
           <Label>{product.category} · {stage}</Label>
           <h1 className="font-display mt-5" style={{ fontSize: longestWord > 10 ? 'clamp(2.4rem,4.2vw,4.6rem)' : 'clamp(3rem,6vw,6.5rem)', lineHeight: 1, letterSpacing: '-.03em', overflowWrap: 'break-word', hyphens: 'manual' }}>{product.name}</h1>
-          <p className="font-sans mt-4" style={{ fontSize: '.95rem', opacity: .62 }}>{product.subtitle}</p>
-          <p className="font-sans mt-8 leading-[1.8]" style={{ fontSize: '1rem', opacity: .74 }}>{product.description}</p>
-          {product.stageNote && <p className="font-sans mt-6 p-4 leading-[1.65]" style={{ fontSize: '.8rem', border: BORDER, background: 'rgba(26,23,20,.025)', opacity: .82 }}>{product.stageNote}</p>}
-          <div className="mt-8 pt-7" style={{ borderTop: BORDER }}>
+          <p className="numu-product-subtitle font-sans mt-4" style={{ fontSize: '.95rem', opacity: .62 }}>{product.subtitle}</p>
+          <p className="numu-product-description font-sans mt-8 leading-[1.8]" style={{ fontSize: '1rem', opacity: .74 }}>{product.description}</p>
+          {product.stageNote && <p className="numu-product-stage font-sans mt-6 p-4 leading-[1.65]" style={{ fontSize: '.8rem', border: BORDER, background: 'rgba(26,23,20,.025)', opacity: .82 }}>{product.stageNote}</p>}
+          <div className="numu-product-action mt-8 pt-7" style={{ borderTop: BORDER }}>
             <p className="font-display" style={{ fontSize: '1.9rem' }}>{productPriceLabel(product)}</p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-4 items-center">
               {physical

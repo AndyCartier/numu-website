@@ -8,15 +8,15 @@ export const NUMU_NAP = {
 export const FAQ_ITEMS = [
   {
     question: 'What is PALMYCO?',
-    answer: "PALMYCO is NUMU's proprietary bio-composite material system — mycelium grown on regional agricultural fibre, forming a rigid, breathable, home-compostable material. FOLD, our first product, is built on this material.",
+    answer: "PALMYCO is NUMU's proprietary bio-composite material system — mycelium grown on regional agricultural fibre, forming a grown material for surfaces and objects. End-of-life options depend on the formulation and finish. FOLD, our first product, is built on this material.",
   },
   {
     question: 'Is FOLD fire rated?',
-    answer: "Fire performance testing is in progress with an independent engineer in Dubai. Based on existing mycelium acoustic panel literature and preliminary results, we're targeting Class B (ASTM E84). Formal certification is pending.",
+    answer: "FOLD is not currently presented as fire rated. ASTM E84 Class B is a design target, not a certified result. Project suitability must be reviewed against the applicable requirements before specification.",
   },
   {
     question: "What's the acoustic performance?",
-    answer: 'FOLD targets an NRC in the 0.72-0.80 range, consistent with published data on mycelium acoustic panels. Formal certification is in progress.',
+    answer: 'FOLD has an NRC design target of 0.72–0.80. This is not a verified product rating; a third-party acoustic report is not yet published. Contact NUMU to review the evidence available for your project.',
   },
   {
     question: "What's the lead time?",
@@ -24,7 +24,7 @@ export const FAQ_ITEMS = [
   },
   {
     question: 'How does PALMYCO perform in humidity?',
-    answer: "Mycelium develops a natural hydrophobic surface layer as it grows, which holds up under normal humidity exposure. It only becomes an issue under prolonged exposure above roughly 90% humidity, or direct submersion in water. The material is also breathable — moisture-vapour permeable — so it doesn't trap humidity the way sealed synthetic materials can.",
+    answer: "Humidity suitability depends on the formulation, finish and installation. NUMU does not currently publish a verified humidity limit for PALMYCO. Contact us to assess your intended environment; do not assume suitability for wet areas or outdoor exposure.",
   },
   {
     question: 'How is pricing determined?',

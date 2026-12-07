@@ -22,7 +22,9 @@ import CollectionFeatures, { HomeIntroduction } from '@/components/CollectionFea
 import MobileNav from '@/components/MobileNav'
 import ImageDialog from '@/components/ImageDialog'
 import { DESIGN } from '@/lib/design'
-import NumuName from '@/components/eggs/NumuName'
+import HomeHero from '@/components/HomeHero'
+import HomeWelcome from '@/components/HomeWelcome'
+import ProductInquiry from '@/components/shop/ProductInquiry'
 import { CHAPTERS, type Chapter } from '@/lib/chapters'
 
 
@@ -202,7 +204,7 @@ function DirectContactForm({
           Request sent.
         </p>
         <p className="font-sans text-sm mt-2" style={{ opacity: secondaryTextOpacity, lineHeight: 1.6 }}>
-          We&apos;ll review it and reply directly if there&apos;s a fit.
+          We&apos;ll review your request and follow up by email.
         </p>
       </div>
     )
@@ -236,10 +238,11 @@ function DirectContactForm({
           onChange={e => setEmail(e.target.value)}
           placeholder="your@email.com"
           disabled={status === 'loading'}
-          className="font-sans flex-1 px-5 py-4 bg-transparent outline-none"
+          className="numu-contact-email font-sans flex-1 px-5 py-4 bg-transparent outline-none"
           style={{
-            border,
-            fontSize: '0.875rem',
+            border: dark ? border : '1px solid #b8ad9d',
+            backgroundColor: dark ? 'transparent' : '#fbf8f2',
+            fontSize: '1rem',
             color: inputColor,
             opacity: status === 'loading' ? 0.5 : 0.88,
           }}
@@ -1338,7 +1341,7 @@ export function ExploreCTA() {
 
 const PARTNERS = [
   { name: 'NYXO Design Studio', note: 'Design partner', href: 'https://www.nyxostudio.com/' },
-  { name: 'Biomyc', note: 'Packaging — LOI', href: 'https://new.biomyc.eu/' },
+
   { name: 'Base39', note: 'Creative accelerator — winning finalist 2026', href: 'https://base39.com/' },
   { name: 'De Montfort University', note: 'Academic' },
   { name: 'American University of Sharjah', note: 'Academic' },
@@ -1366,7 +1369,7 @@ function PartnersStrip() {
                 {p.name}
               </a>
             ) : (
-              <p className="font-sans" style={{ fontSize: '0.8125rem', opacity: 0.55 }}>{p.name}</p>
+              <p className="font-sans" style={{ fontSize: '0.8125rem', opacity: 0.75 }}>{p.name}</p>
             )}
             <p className="font-sans uppercase tracking-[0.14em] mt-0.5" style={{ fontSize: '0.75rem', opacity: 0.68 }}>{p.note}</p>
           </div>
@@ -1483,7 +1486,7 @@ export function MaterialDetail() {
                 PALMYCO™ — the material.
               </h2>
               <p className="font-sans leading-[1.75] mb-5" style={{ fontSize: '1rem', opacity: 0.84 }}>
-                PALMYCO™ is NUMU&apos;s proprietary grown mycelium foam — a bio-composite cultivated from regional agricultural fibres bound by a living mycelium network. Rigid, breathable, sound-absorbent, and home-compostable. No binders. No petroleum. No synthetic residue. Trademark pending. Grown in Dubai.
+                PALMYCO™ is NUMU&apos;s proprietary grown mycelium foam — a bio-composite cultivated from regional agricultural fibres bound by a living mycelium network. Developed for surfaces, lighting and objects. Performance and end-of-life suitability depend on the formulation, finish and application. Trademark pending. Grown in Dubai.
               </p>
               <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.84 }}>
                 PALMYCO™ properties are tuned through the growth cycle itself. Alongside it, NUMU presses composite boards from spent mushroom substrate — a separate material, a separate waste stream, a separate product line, made on the same Dubai production base.
@@ -1575,7 +1578,7 @@ export function FoldDetail() {
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 lg:pb-2">
             <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.84 }}>
-              FOLD is NUMU&apos;s first product — a modular acoustic panel system grown from bio-based material and designed for interior architecture. It translates the material platform into a real, specification-ready object: tactile, scalable, and visually distinctive.
+              FOLD is NUMU&apos;s first product — a modular acoustic panel system grown from bio-based material and designed for interior architecture. Full-scale prototypes demonstrate the grown relief and tactile surface. Project enquiries are welcome; performance ratings remain design targets.
             </p>
             <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.44 }}>
               Fold takes its name from the forces that shape it — the movement of fabric, the softness of drapery, the way wind carves form into sand and dunes. Each panel surface carries that memory: a topography grown into material rather than cut from it.
@@ -1618,7 +1621,7 @@ export function FoldDetail() {
         </div>
 
         {/* FOLD Technical Specifications */}
-        <div className="mt-16 pt-14" style={{ borderTop: BORDER }}>
+        <div id="fold-specifications" className="mt-16 pt-14 scroll-mt-28" style={{ borderTop: BORDER }}>
           <p className="font-sans uppercase tracking-[0.18em] mb-10" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
             Technical specifications
           </p>
@@ -1626,8 +1629,8 @@ export function FoldDetail() {
             {[
               { field: 'Panel dimensions', value: '400 × 400 mm module, 60 mm nominal (provisional)' },
               { field: 'Weight', value: 'Confirmed with samples' },
-              { field: 'Acoustic performance', value: 'NRC 0.72–0.80 — design target, testing in progress' },
-              { field: 'Fire performance', value: 'ASTM E84 Class B — design target, testing in progress' },
+              { field: 'Acoustic performance', value: 'NRC 0.72–0.80 — design target, not a verified rating' },
+              { field: 'Fire performance', value: 'ASTM E84 Class B — design target, not certified' },
               { field: 'Installation', value: 'Concealed adhesive mount or mechanical fixing' },
               { field: 'Finish', value: 'Natural PALMYCO™ surface, raw or sealed' },
               { field: 'Lead time', value: 'Quoted per project' },
@@ -1654,15 +1657,15 @@ export function BuiltWorkDetail() {
         <VLabel text="Built work" />
         <VHeading text="Built, grown, documented." />
         <p className="font-sans leading-[1.75] max-w-2xl" style={{ fontSize: '1rem', opacity: 0.84 }}>
-          A completed installation in the Netherlands, and full-scale material work grown in NUMU&apos;s Dubai lab. Prototypes are shown as prototypes; visualisations elsewhere on this site are labelled as such.
+          Full-scale prototypes grown in NUMU&apos;s Dubai lab, alongside an earlier collaborative installation involving Andy Cartier. The earlier work predates NUMU; prototypes and visualisations are identified separately.
         </p>
         <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-start">
           <div className="h-full p-4 md:p-5" style={{ border: BORDER, backgroundColor: 'rgba(26,23,20,0.02)' }}>
             <BeyondSlideshow />
-            <VLabel text="Netherlands — 2022 · Completed" />
+            <VLabel text="Netherlands — 2020 · Earlier collaborative work" />
             <p className="font-display text-xl md:text-2xl mt-1">Beyond Chrysant</p>
             <p className="font-sans mt-3 leading-[1.7]" style={{ fontSize: '1rem', opacity: 0.84 }}>
-              Prototype installation demonstrating the folded acoustic language in a built exhibition context.
+              Experimental mycelium wall by Colllective: Andy Cartier, Nehis Osagie and Dominik Einfalt, with SIGN and Beyond Chrysant. Earlier work using horticultural residues, completed before NUMU was founded.
             </p>
           </div>
           <div className="h-full p-4 md:p-5" style={{ border: BORDER, backgroundColor: 'rgba(26,23,20,0.02)' }}>
@@ -1672,7 +1675,7 @@ export function BuiltWorkDetail() {
             <VLabel text="Dubai, UAE — 2026 · Prototype" />
             <p className="font-display text-xl md:text-2xl mt-1">FOLD panels</p>
             <p className="font-sans mt-3 leading-[1.7]" style={{ fontSize: '1rem', opacity: 0.84 }}>
-              Full-scale FOLD panels grown and finished in the Dubai lab. Acoustic and fire testing is in progress; performance figures remain design targets until reports are issued.
+              Full-scale FOLD panels grown and finished in the Dubai lab. Acoustic and fire ratings are not yet independently verified; performance figures remain design targets until reports are issued.
             </p>
           </div>
           <div className="h-full p-4 md:p-5" style={{ border: BORDER, backgroundColor: 'rgba(26,23,20,0.02)' }}>
@@ -1746,18 +1749,18 @@ export function ApplicationsDetail() {
         <VLabel text="Applications" />
         <VHeading text="What the material does today, and what comes next." />
         <p className="font-sans leading-[1.75] mb-3 max-w-2xl" style={{ fontSize: '1rem', opacity: 0.84 }}>
-          Grown acoustic surfaces and pressed boards are in production today. Thermal insulation and protective packaging are in development on the same material system and the same Dubai production base.
+          NUMU grows full-scale surface prototypes in Dubai and is developing pressed boards through R&D trials. Thermal insulation and protective packaging remain in development.
         </p>
         <p className="font-sans leading-[1.75] mb-14 max-w-2xl" style={{ fontSize: '1rem', opacity: 0.84 }}>
-          PALMYCO™, the grown material, is used for acoustic panels, wall surfaces, lighting and furniture. The pressed board, made from spent mushroom substrate, serves events, brand activations and non-structural interiors.
+          PALMYCO™ is explored through surfaces, lighting and furniture. Pressed boards made from spent mushroom substrate are being investigated for events and non-structural interiors; suitability and production arrangements require review.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {[
             {
               title: 'Acoustic — Grown',
               href: '/shop/fold',
-              tagline: 'Decorative and specification-grade mycelium panels for interior architecture. First product: FOLD.',
-              status: 'Active',
+              tagline: 'Grown surface prototypes for interior architecture. First product: FOLD; performance targets require verification.',
+              status: 'Prototype enquiries',
               active: true,
               image: '/images/materials/acoustic_render_05.png',
               imageAlt: 'NUMU grown acoustic panels — FOLD product line, interior architecture',
@@ -1765,9 +1768,9 @@ export function ApplicationsDetail() {
             {
               title: 'Boards — Pressed',
               href: '/shop/bespoke-commissions',
-              tagline: 'Heat-pressed mycelium composite boards for events, brand activations, and temporary architecture.',
-              status: 'Active',
-              active: true,
+              tagline: 'R&D trials with pressed mushroom-substrate boards for potential non-structural applications.',
+              status: 'R&D trials',
+              active: false,
               image: '/images/applications/event_board.jpg',
               imageAlt: 'NUMU pressed mycelium composite board — event and temporary architecture application',
             },
@@ -1783,7 +1786,7 @@ export function ApplicationsDetail() {
             {
               title: 'Packaging',
               href: '/mycelium-packaging-uae',
-              tagline: 'Molded protective forms, compostable alternative to petroleum-based foams.',
+              tagline: 'Protective moulded forms in development; performance and end-of-life routes require validation.',
               status: 'In Development',
               active: false,
               image: '/images/applications/packaging_protective.png',
@@ -1816,9 +1819,9 @@ export function ApplicationsDetail() {
             <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.84 }}>
               Research into bio-based foam and composite-core materials for surfboards and other shaped products, exploring where naturally grown alternatives could replace selected synthetic components. Research stage: no surf product is offered yet.
             </p>
-            <a href="/#contact" className="font-sans uppercase tracking-[0.14em] inline-block mt-5" style={{ fontSize: '0.75rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.34)', paddingBottom: 4 }}>
+            <Link href="/#contact" className="font-sans uppercase tracking-[0.14em] inline-block mt-5" style={{ fontSize: '0.75rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.34)', paddingBottom: 4 }}>
               Talk to us about surf research →
-            </a>
+            </Link>
           </div>
         </div>
       </VSection>
@@ -1932,6 +1935,7 @@ function InsideNumu() {
 
 function ChapterGlimpse({ chapter: c, index }: { chapter: Chapter; index: number }) {
   const flip = index % 2 === 1
+  const next = CHAPTERS[index + 1]
   return (
     <section id={`chapter-${c.id}`} data-chapter={c.id} className={`numu-glimpse${flip ? ' numu-glimpse--flip' : ''}`} aria-labelledby={`chapter-${c.id}-title`}>
       <div className="numu-glimpse-inner">
@@ -1942,6 +1946,7 @@ function ChapterGlimpse({ chapter: c, index }: { chapter: Chapter; index: number
             {c.facts.map(f => <li key={f}>{f}</li>)}
           </ul>
           <Link href={c.href} className="numu-button" data-reveal>{c.enter} <span aria-hidden>→</span></Link>
+          <a href={next ? `#chapter-${next.id}` : '#contact'} className="numu-chapter-continue">{next ? `Continue to ${next.name}` : 'Discuss your project'} <span aria-hidden>↓</span></a>
         </div>
         <figure className="numu-glimpse-media" data-reveal>
           {c.id === 'material' ? (
@@ -1972,24 +1977,24 @@ function VisitorView({
 }) {
   return (
     <>
-      <InsideNumu />
       {CHAPTERS.map((chapter, i) => <ChapterGlimpse key={chapter.id} chapter={chapter} index={i} />)}
 
-      {/* 07 Contact */}
+      {/* Project enquiries: a clear brief and a human next step. */}
       <VSection id="contact">
-        <VLabel text={v.contact.label} />
-        <h2 className="font-display mb-10" style={{ fontSize: 'clamp(2.5rem, 5.5vw, 6.5rem)', lineHeight: '0.92', letterSpacing: '-0.04em' }}>
-          {v.contact.heading}
-        </h2>
-        <p className="font-sans mb-12 max-w-md" style={{ fontSize: '0.9375rem', lineHeight: 1.75, opacity: 0.84 }}>
-          Based in Dubai. Samples, project consultation, and specification support for architects, interior designers, and fit-out teams.
-        </p>
-        <div className="mb-14">
-          <DirectContactForm
-            requestType="project"
-            source="public-contact"
-            submitLabel="Send project inquiry →"
-          />
+        <div className="numu-project-contact">
+          <div className="numu-project-contact-intro">
+            <h2 className="font-display">What would you<br />like to grow?</h2>
+            <p className="font-sans">A tactile wall, a lighting piece, or something we haven’t made yet. Tell us about the space and what you have in mind.</p>
+            <div className="numu-project-next font-sans">
+              <h3>From your brief to a first conversation</h3>
+              <p>We review the application, discuss material samples where useful, and confirm feasibility before preparing a quote.</p>
+            </div>
+            <a className="numu-project-email font-sans" href="mailto:andy@numu.bio">andy@numu.bio <span aria-hidden>↗</span></a>
+            <p className="numu-project-location font-sans">Dubai, UAE · Project enquiries</p>
+          </div>
+          <div className="numu-project-contact-form">
+            <ProductInquiry general productId="" productName="your project" slug="" inquiry={{ cta: 'Send your brief', projectFields: true, quantityLabel: 'Approximate quantity or area' }} />
+          </div>
         </div>
         <div className="mb-4">
           <SocialLinks />
@@ -2322,11 +2327,11 @@ export default function PageClient({
         />
         </Link>
         <div className="flex items-center gap-2 md:gap-4">
-          {!investorMode && <MobileNav />}
+          {!investorMode && <MobileNav home /> }
           <div className="hidden xl:flex items-center gap-4">
             {(investorMode
               ? [{ id: 'traction', href: '#traction', label: 'Traction' }, { id: 'roadmap', href: '#roadmap', label: 'Operating plan' }, { id: 'ask', href: '#ask', label: 'Seed round' }]
-              : PRIMARY_NAV_LINKS).map(link => (
+              : PRIMARY_NAV_LINKS.map(link => ({ ...link, href: `#chapter-${link.id}` }))).map(link => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -2343,6 +2348,7 @@ export default function PageClient({
               </Link>
             ))}
           </div>
+          {!investorMode && <a href="#contact" className="hidden xl:inline-flex font-sans uppercase tracking-[0.14em] numu-nav-link" style={{ fontSize: '.75rem' }}>Contact</a>}
           <div className="flex items-center" style={{ border: BORDER, borderRadius: 999, padding: 3 }}>
             {[
               { id: 'explore', label: 'Explore', active: !investorMode, onClick: () => { if (investorMode) switchToVisitor() } },
@@ -2362,51 +2368,10 @@ export default function PageClient({
       </nav>
 
       <main id="main-content">
-      {/* Hero 1 — identity. A slow welcome: the name, then its meaning, then what NUMU is. */}
-      {!investorMode && <section className="flex flex-col items-center justify-center text-center px-6" style={{ height: '100vh', minHeight: 600, position: 'relative' }}>
-        <motion.p
-          className="font-display numu-welcome-word"
-          initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.4, ease: [0.2, 0.7, 0.2, 1] }}
-          style={{ fontSize: 'var(--hero-size)', lineHeight: 'var(--hero-lh)', letterSpacing: '-0.04em', margin: 0 }}
-        >NUMU</motion.p>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 1.6 }}>
-          <NumuName variant="welcome" />
-        </motion.div>
-        <motion.p
-          className="font-sans mt-6 uppercase tracking-[0.18em]"
-          initial={{ opacity: 0 }} animate={{ opacity: 0.68 }} transition={{ delay: 1.8, duration: 1.2 }}
-          style={{ fontSize: 'clamp(0.75rem, 1.1vw, 0.82rem)' }}
-        >
-          UAE — Bio-composites platform
-        </motion.p>
-        <motion.p
-          className="font-sans mt-5"
-          initial={{ opacity: 0 }} animate={{ opacity: 0.78 }} transition={{ delay: 2.4, duration: 1.2 }}
-          style={{ fontSize: 'clamp(1rem, 1.2vw, 1.1rem)', letterSpacing: '0.02em', lineHeight: 1.7 }}
-        >
-          Grown, not manufactured.
-        </motion.p>
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.34 }}
-          transition={{ delay: 3.2, duration: 1.0 }}
-          style={{ position: 'absolute', bottom: 32, left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}
-        >
-          <p className="font-sans uppercase tracking-[0.2em]" style={{ fontSize: 12 }}>Scroll</p>
-          <motion.div
-            animate={{ y: [0, 4, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.3 }}
-          >
-            <svg width="10" height="14" viewBox="0 0 10 14" fill="none">
-              <path d="M5 0v10M1 7l4 4 4-4" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </motion.div>
-        </motion.div>
-      </section>}
+      {!investorMode && <><HomeWelcome /><HomeHero /></>}
 
-      {/* Hero 2 — product visual */}
-      <section
+      {/* Protected investor opening stays separate from the public product journey. */}
+      {investorMode && <section
         className="relative flex flex-col items-center justify-center px-6 text-center"
         style={{
           height: '100vh',
@@ -2528,9 +2493,7 @@ export default function PageClient({
             )}
           </div>
         </div>
-      </section>
-
-      {!investorMode && <HomeIntroduction />}
+      </section>}
 
       {/* Page content */}
       <div style={{ opacity: transitioning ? 0 : 1, transition: 'opacity 0.35s cubic-bezier(0.25,0,0.2,1)' }}>

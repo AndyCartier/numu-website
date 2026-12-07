@@ -1,3 +1,5 @@
+import { recordLead } from '@/lib/leads'
+import { readJsonObject, enforceRateLimit, requestErrorResponse } from '@/lib/requestSecurity'
 import { normalizeCart } from '@/lib/commerce/cart'
 import { getProduct } from '@/lib/commerce/catalogue'
 import { randomUUID } from 'crypto'
@@ -6,25 +8,9 @@ import { Resend } from 'resend'
 import { buildAbsoluteUrl, getAllowedOriginHosts, isLocalDevelopmentHost } from '@/lib/site'
 import { NOTIFY_FROM, logEmailError, notificationHeaders, notificationHtml } from '@/lib/email'
 
-const MAX = 8_192
 const KINDS = ['international', 'project', 'product'] as const
 type Kind = typeof KINDS[number]
 const SUBJECT: Record<Kind, string> = { international: 'International order inquiry', project: 'Project inquiry', product: 'Product inquiry' }
-
-// Same lightweight per-instance limit as /api/contact.
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_REQUESTS = 5
-const store = globalThis as typeof globalThis & { __numuInquiryRateLimit?: Map<string, { count: number; resetAt: number }> }
-const buckets = store.__numuInquiryRateLimit ?? new Map<string, { count: number; resetAt: number }>()
-store.__numuInquiryRateLimit = buckets
-function limited(req: Request) {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'unknown'
-  const now = Date.now()
-  const bucket = buckets.get(ip)
-  if (!bucket || bucket.resetAt < now) { buckets.set(ip, { count: 1, resetAt: now + WINDOW_MS }); return false }
-  bucket.count += 1
-  return bucket.count > MAX_REQUESTS
-}
 
 function allowed(req: Request) {
   const origin = req.headers.get('origin')
@@ -39,18 +25,21 @@ function allowed(req: Request) {
 const value = (input: unknown, limit = 500) => typeof input === 'string' ? input.trim().slice(0, limit) : ''
 const json = (body: Record<string, unknown>, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } })
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
   if (!allowed(req)) return json({ error: 'Forbidden' }, 403)
-  if (Number(req.headers.get('content-length') || 0) > MAX) return json({ error: 'Invalid request' }, 400)
-  const body = await req.json().catch(() => null)
-  if (!body || body.website || !KINDS.includes(body.kind)) return json({ error: 'Invalid request' }, 400)
+  const quota = await enforceRateLimit(req, 'inquiry', 5)
+  if (quota) return quota
+  const body = await readJsonObject(req)
+  if (!body || body.website || !KINDS.some(kind => kind === body.kind)) return json({ error: 'Invalid request' }, 400)
+  const fieldLimits: Record<string, number> = { name: 120, email: 254, country: 120, message: 2000, variant: 120, company: 500, projectType: 60, projectLocation: 500, quantityOrArea: 500, targetDate: 500, productId: 500, productName: 500, slug: 500, sourcePage: 1000 }
+  for (const [field, max] of Object.entries(fieldLimits)) {
+    if (body[field] !== undefined && (typeof body[field] !== 'string' || body[field].length > max)) return json({ error: 'Invalid request' }, 400)
+  }
   const kind = body.kind as Kind
   const name = value(body.name, 120), email = value(body.email, 254), country = value(body.country, 120), message = value(body.message, 2000)
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: 'Please provide your name and a valid email address.' }, 400)
   if (kind === 'international' && !country) return json({ error: 'Please provide a name, email, and country.' }, 400)
-  if (kind === 'product' && !message) return json({ error: 'Please add a short message so we can answer properly.' }, 400)
-  if (limited(req)) return json({ error: 'Too many requests. Please try again shortly.' }, 429)
-  if (!process.env.RESEND_API_KEY) return json({ error: 'Email service unavailable' }, 503)
+  if ((kind === 'product' || kind === 'project') && !message) return json({ error: 'Please add a short message so we can answer properly.' }, 400)
 
   // Product identity is resolved from the catalogue, not trusted from the browser.
   const product = getProduct(value(body.slug) || value(body.productId))
@@ -66,6 +55,8 @@ export async function POST(req: Request) {
     ['Submitted from', value(body.sourcePage, 1000)], ['Time', new Date().toUTCString()],
   ].filter(([, v]) => v) as [string, string][]
   const fields = rows.map(([k, v]) => `${k}: ${v}`).join('\n')
+  const recorded = kind === 'project' && await recordLead({ email, source: 'website-project', notes: fields })
+  if (!process.env.RESEND_API_KEY) return recorded ? json({ ok: true }) : json({ error: 'Email service unavailable' }, 503)
   const subjectKind = product?.category === 'Experiences' ? (product.status === 'coming_soon' ? 'Interest registration' : 'Session booking request') : SUBJECT[kind]
 
   try {
@@ -82,4 +73,8 @@ export async function POST(req: Request) {
     if (result.error) { logEmailError('shop inquiry', result.error); return json({ error: 'Failed to send' }, 502) }
     return json({ ok: true })
   } catch (error) { logEmailError('shop inquiry', error); return json({ error: 'Failed to send' }, 500) }
+}
+
+export async function POST(req: Request) {
+  try { return await handlePost(req) } catch (error) { return requestErrorResponse(error) }
 }

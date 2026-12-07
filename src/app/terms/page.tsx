@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function TermsPage() {
   return (
     <main style={{ minHeight: '100vh', backgroundColor: '#f5f1e8', color: '#1a1714' }}>
       <div style={{ maxWidth: 920, margin: '0 auto', padding: '6rem 1.5rem 5rem' }}>
-        <a
+        <Link
           href="/"
           style={{
             ...sectionTitleStyle,
@@ -33,7 +34,7 @@ export default function TermsPage() {
           }}
         >
           NUMU / Back Home
-        </a>
+        </Link>
 
         <p style={sectionTitleStyle}>Terms of Use</p>
         <h1

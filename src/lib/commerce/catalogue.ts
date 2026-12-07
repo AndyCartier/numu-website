@@ -37,7 +37,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 'fold', slug: 'fold', name: 'FOLD', subtitle: 'Grown acoustic panel system', category: 'Acoustic & Architectural Surfaces',
     transactionMode: 'inquiry', status: 'available', priceType: 'on_request', stage: 'prototype',
-    stageNote: 'Full-scale panels are grown in the Dubai lab. Acoustic and fire testing is in progress; ratings below are design targets until reports are issued.',
+    stageNote: 'Full-scale panels are grown in the Dubai lab. Acoustic and fire ratings are not yet independently verified; ratings below are design targets, not certified results.',
     description: 'A modular wall and ceiling relief grown from PALMYCO™, designed for interiors that need softer sound and a warmer surface.',
     story: 'A topography grown into the material, not cut from it.',
     storyParagraphs: [
@@ -70,6 +70,7 @@ export const PRODUCTS: Product[] = [
       { title: 'Screens and display', text: 'Panels held in a slim steel frame on a plinth, as a freestanding screen or display piece (design study).' },
     ],
     images: [
+      { src: '/images/catalogue/fold/fold-moss-hero.jpg', alt: 'FOLD panel on moss, showing its grown texture and sculptural relief', caption: 'FOLD — grown relief on moss.' },
       { src: '/images/user/fold-panel-studio.jpg', alt: 'A grown FOLD acoustic panel prototype standing in the NUMU studio', kind: 'photograph', caption: 'FOLD prototype panel in the NUMU studio, Dubai.' },
       { src: '/images/catalogue/fold/fold-drying-rack.jpg', alt: 'Freshly grown FOLD panels drying on a rack in the NUMU lab', kind: 'photograph', caption: 'FOLD panels drying after growth in the Dubai lab.' },
       { src: '/images/catalogue/fold/fold-surface-closeup.jpg', alt: 'Low sunlight across the grown relief of FOLD panels, showing the palm-fibre texture', kind: 'photograph' },
@@ -135,18 +136,18 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: 'mushroomiya', slug: 'mushroomiya', name: 'Mushroomiya', subtitle: 'Grown pendant dome', category: 'Lighting',
-    transactionMode: 'inquiry', status: 'made_to_order', priceType: 'on_request', stage: 'made_to_order',
-    stageNote: 'Made to order by commission. The production mould is being fabricated; images on this page are visualisations.',
+    transactionMode: 'inquiry', status: 'available', priceType: 'on_request', stage: 'concept',
+    stageNote: 'Pendant design in development. Production readiness, suspension and electrical specification require review before a delivery commitment. Images are visualisations.',
     description: 'A large open-cell pendant that reinterprets the mashrabiya through grown matter. BASE39 Creative Accelerator 2026, winning finalist.',
     story: 'The mashrabiya, grown rather than carved.',
     storyParagraphs: [
       'Mushroomiya translates the screened light of the mashrabiya into a half-sphere lattice grown from mycelium on palm-derived fibre. Its open cells hold light and shadow in equal measure, so the lamp works as much on the room as on the table beneath it.',
-      'The form was developed during the BASE39 Creative Accelerator in 2026, where it was a winning finalist. Commissioned domes are grown as a single shell in a mould, stabilised, and fitted with their light source in Dubai.',
-      'The dome measures 1200 mm across. Light source and suspension are confirmed for each commission, so the lamp can be specified for a residence, a lobby or a restaurant.',
+      'The form was developed during the BASE39 Creative Accelerator in 2026, where it was a winning finalist. The proposed production route is a single grown shell, stabilised and fitted with a project-specific light source; this requires prototype validation.',
+      'The design diameter is 1200 mm. Light source, suspension and suitability are reviewed for each proposed application before specification.',
     ],
     specs: [
-      { label: 'Form', value: 'Half-sphere open-cell dome, single grown shell', evidence: 'confirmed' },
-      { label: 'Diameter', value: 'Ø 1200 mm', evidence: 'confirmed' },
+      { label: 'Form', value: 'Half-sphere open-cell dome, proposed single grown shell', evidence: 'target' },
+      { label: 'Diameter', value: 'Ø 1200 mm design diameter', evidence: 'target' },
       { label: 'Light', value: 'Warm white (2700K), dimmable; electrical specification per project', evidence: 'on_request' },
       { label: 'Material', value: 'PALMYCO™ grown on date-palm fibre', evidence: 'confirmed' },
       { label: 'Mounting', value: 'Ceiling pendant; suspension detail agreed for each site', evidence: 'on_request' },
@@ -172,7 +173,7 @@ export const PRODUCTS: Product[] = [
     inquiry: { cta: 'Enquire about Mushroomiya', projectFields: true, quantityLabel: 'Number of pendants' },
     origin: 'Dubai, UAE', material: 'PALMYCO™ mycelium composite', dimensions: 'Ø 1200 mm',
     shippingClass: 'oversize_fragile', internationalInquiryEligible: true,
-    seo: { title: 'Mushroomiya Grown Mycelium Pendant Light | NUMU', description: 'Mushroomiya is a mycelium-grown open-cell pendant dome inspired by the mashrabiya, Ø 1200 mm, made to order in Dubai. BASE39 Creative Accelerator 2026 winning finalist. Price on request.' },
+    seo: { title: 'Mushroomiya Grown Mycelium Pendant Light | NUMU', description: 'Mushroomiya is a mycelium-grown open-cell pendant dome inspired by the mashrabiya, Ø 1200 mm design, in development in Dubai. Project enquiries welcome. BASE39 Creative Accelerator 2026 winning finalist. Price on request.' },
   },
   {
     id: 'fungal-art-series', slug: 'fungal-art-series', name: 'Fungal Art Series®', subtitle: 'Original grown works by Andy Cartier', category: 'Fungal Art',
