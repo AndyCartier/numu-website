@@ -35,7 +35,7 @@ export default function ChapterNav({ current }: { current: string }) {
         )}
         <div className="numu-chapters-links">
           {prev && <Link href={prev.href}>← {prev.name}</Link>}
-          <Link href="/#inside">All chapters, on the overview ↑</Link>
+          <Link href="/#chapter-material">All chapters, on the homepage ↑</Link>
         </div>
       </div>
     </nav>
