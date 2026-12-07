@@ -2021,6 +2021,7 @@ function InvestorGate({
 }) {
   const [code, setCode] = useState('')
   const [shaking, setShaking] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const inputRef = useRef<HTMLInputElement>(null)
@@ -2041,7 +2042,6 @@ function InvestorGate({
     setError(message)
     setStatus('error')
     setShaking(true)
-    setCode('')
     setTimeout(() => setShaking(false), 700)
   }
 
@@ -2055,7 +2055,7 @@ function InvestorGate({
       transition={{ duration: 0.4 }}
       style={{
         position: 'fixed', inset: 0, zIndex: 200,
-        backgroundColor: '#080808',
+        backgroundColor: '#080808', color: '#f5f1e8', overflowY: 'auto', paddingBlock: 32,
         display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center',
       }}
@@ -2090,8 +2090,10 @@ function InvestorGate({
 
         {/* Label */}
         <p className="font-sans uppercase tracking-[0.3em]" style={{ fontSize: '0.6875rem', color: ACCENT, marginBottom: 44, opacity: 0.85, letterSpacing: '0.32em' }}>
-          Investor Access
+          Investor overview
         </p>
+
+        <p className="font-sans text-base leading-relaxed mb-7" style={{ color: '#d5cfc4' }}>Use the access password shared by NUMU to review the business, milestones and funding priorities.</p>
 
         {/* Form */}
         <form onSubmit={handleSubmit} style={{ width: '100%' }}>
@@ -2103,26 +2105,29 @@ function InvestorGate({
           >
             <input
               ref={inputRef}
-              type="password"
-              aria-label="Investor access code"
+              type={showPassword ? 'text' : 'password'}
+              aria-label="Investor access password"
+              aria-describedby="investor-access-status"
+              aria-invalid={status === 'error' || undefined}
+              disabled={status === 'loading'}
               value={code}
               onChange={e => {
                 setCode(e.target.value)
-                if (status === 'error') setStatus('idle')
+                if (status === 'error') { setStatus('idle'); setError('') }
               }}
               autoComplete="current-password"
               maxLength={256}
               autoCorrect="off"
               autoCapitalize="off"
               spellCheck={false}
-              placeholder="— — — — — —"
-              className="font-mono"
+              placeholder="Access password"
+              className="font-mono focus-visible:ring-1 focus-visible:ring-[#d3bc98]"
               style={{
                 width: '100%',
                 textAlign: 'center',
-                fontSize: 'clamp(1.625rem, 5vw, 2.75rem)',
-                letterSpacing: '0.22em',
-                color: status === 'error' ? 'rgba(210,65,50,0.9)' : '#f5f1e8',
+                fontSize: 'clamp(1.125rem, 4vw, 1.625rem)',
+                letterSpacing: '0.08em',
+                color: status === 'error' ? '#ffb4a9' : '#f5f1e8',
                 background: 'none',
                 border: 'none',
                 borderBottom: status === 'error'
@@ -2136,6 +2141,8 @@ function InvestorGate({
               }}
             />
           </motion.div>
+
+          <button type="button" aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} className="font-sans text-sm underline underline-offset-4 min-h-11">{showPassword ? 'Hide password' : 'Show password'}</button>
 
           {/* Fill line */}
           <div style={{ width: '100%', height: 1, backgroundColor: 'transparent', marginBottom: 32, position: 'relative' }}>
@@ -2152,29 +2159,29 @@ function InvestorGate({
           </div>
 
           {/* Status hint */}
-          <p aria-live="polite" className="font-sans uppercase tracking-[0.22em]" style={{
+          <p id="investor-access-status" aria-live="polite" className="font-sans uppercase tracking-[0.22em]" style={{
             fontSize: '0.6875rem',
-            color: status === 'error' ? 'rgba(210,65,50,0.8)' : ACCENT,
-            opacity: status === 'loading' ? 0.4 : code.length > 0 ? 0.85 : 0.28,
+            color: status === 'error' ? '#ffb4a9' : ACCENT,
+            opacity: status === 'loading' ? 0.75 : 1,
             transition: 'opacity 0.2s, color 0.2s',
             marginBottom: 0,
             letterSpacing: '0.24em',
           }}>
-            {status === 'loading' ? 'Verifying…' : status === 'error' ? error : code.length > 0 ? 'Press ↵ Enter' : 'Type your access code'}
+            {status === 'loading' ? 'Verifying…' : status === 'error' ? error : code.length > 0 ? 'Press ↵ Enter' : 'Enter your access password'}
           </p>
 
-          <button type="submit" disabled={status === 'loading' || !code} className="mt-5 px-6 py-3 border border-white/25 font-sans text-sm disabled:opacity-40">Unlock overview</button>
+          <button type="submit" disabled={status === 'loading' || !code} className="mt-5 w-full px-6 py-4 border border-white/40 font-sans text-base disabled:opacity-40">{status === 'loading' ? 'Opening overview…' : 'Open investor overview'}</button>
         </form>
 
         <a href="#investor-request" onClick={onCancel} className="block mt-6 font-sans text-sm underline underline-offset-4">
-          Request access
+          Need access? Request it from NUMU
         </a>
 
         {/* Back */}
         <button
           onClick={onCancel}
           className="font-sans uppercase tracking-[0.2em]"
-          style={{ marginTop: 18, fontSize: '0.5625rem', color: '#f5f1e8', opacity: 0.72, minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', transition: 'opacity 0.2s', letterSpacing: '0.22em' }}
+          style={{ marginTop: 18, fontSize: '0.75rem', color: '#f5f1e8', opacity: 0.72, minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', transition: 'opacity 0.2s', letterSpacing: '0.08em' }}
           onMouseEnter={e => (e.currentTarget.style.opacity = '0.5')}
           onMouseLeave={e => (e.currentTarget.style.opacity = '0.18')}
         >
@@ -2183,6 +2190,13 @@ function InvestorGate({
       </motion.div>
     </motion.div>
   )
+}
+
+function clearInvestorQuery() {
+  const url = new URL(window.location.href)
+  if (!url.searchParams.has('mode')) return
+  url.searchParams.delete('mode')
+  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
 }
 
 export default function PageClient({
@@ -2219,7 +2233,7 @@ export default function PageClient({
   function switchToInvestor() {
     setTransitioning(true)
     window.scrollTo({ top: 0, behavior: 'instant' })
-    setTimeout(() => { setIsInvestor(true); setTransitioning(false) }, 320)
+    setTimeout(() => { setIsInvestor(true); setTransitioning(false); clearInvestorQuery() }, 320)
   }
 
   function switchToVisitor() {
@@ -2245,7 +2259,7 @@ export default function PageClient({
         signal: request.signal,
       })
       if (!access.ok) {
-        if (access.status === 401) return 'Code not recognised.'
+        if (access.status === 401) return 'Password not recognised. Check it or request access below.'
         if (access.status === 429) return 'Too many attempts. Please try again shortly.'
         return 'Investor access is temporarily unavailable.'
       }
@@ -2269,6 +2283,7 @@ export default function PageClient({
   }
 
   function closeInvestorGate() {
+    clearInvestorQuery()
     unlockRequest.current?.abort()
     setShowGate(false)
   }
@@ -2330,7 +2345,7 @@ export default function PageClient({
           {!investorMode && <MobileNav home /> }
           <div className="hidden xl:flex items-center gap-4">
             {(investorMode
-              ? [{ id: 'traction', href: '#traction', label: 'Traction' }, { id: 'roadmap', href: '#roadmap', label: 'Operating plan' }, { id: 'ask', href: '#ask', label: 'Seed round' }]
+              ? (investor?.sections.filter(section => ['traction', 'roadmap', 'financials', 'ask'].includes(section.id)).map(section => ({ id: section.id, href: `#${section.id}`, label: ({ traction: 'Traction', roadmap: 'Operating plan', financials: 'Economics', ask: 'Seed round' } as Record<string, string>)[section.id] })) ?? [])
               : PRIMARY_NAV_LINKS.map(link => ({ ...link, href: `#chapter-${link.id}` }))).map(link => (
               <Link
                 key={link.href}
@@ -2472,7 +2487,7 @@ export default function PageClient({
               {investorMode && investor ? investor.hero.meta : visitor.hero.meta}
             </p>
             <a
-              href={investorMode && investor ? '#opportunity' : visitor.hero.cta.href}
+              href={investorMode && investor ? `#${investor.sections[0].id}` : visitor.hero.cta.href}
               className="font-sans text-label uppercase tracking-[0.14em] px-7 py-4 border inline-block"
               style={{ borderColor: 'rgba(128,128,128,0.4)', transition: 'border-color 0.2s' }}
               onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = investorMode ? 'rgba(245,241,232,0.7)' : 'rgba(26,23,20,0.6)' }}
@@ -2482,7 +2497,7 @@ export default function PageClient({
             </a>
             {!investorMode && <EventNotice />}
             {investorMode && (
-              <div className="mt-10 grid grid-cols-3 gap-px overflow-hidden rounded-sm" style={{ backgroundColor: 'rgba(245,241,232,0.2)', maxWidth: 700, width: '100%' }}>
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-px overflow-hidden rounded-sm" style={{ backgroundColor: 'rgba(245,241,232,0.2)', maxWidth: 700, width: '100%' }}>
                 {investor?.hero.stats.map(stat => (
                   <div key={stat.label} className="px-4 py-4 md:px-5 md:py-5" style={{ backgroundColor: 'rgba(14,14,14,0.86)' }}>
                     <p className="font-display" style={{ fontSize: 'clamp(1rem, 1.8vw, 1.35rem)', letterSpacing: '-0.02em', lineHeight: 1.1, color: ACCENT }}>{stat.value}</p>
@@ -2497,7 +2512,7 @@ export default function PageClient({
 
       {/* Page content */}
       <div style={{ opacity: transitioning ? 0 : 1, transition: 'opacity 0.35s cubic-bezier(0.25,0,0.2,1)' }}>
-        {investorMode && investor ? <InvestorView story={investor} /> : <VisitorView v={visitor} />}
+        {investorMode && investor ? <InvestorView story={investor} onExit={switchToVisitor} /> : <VisitorView v={visitor} />}
       </div>
 
       </main>
