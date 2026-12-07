@@ -184,15 +184,18 @@ export default function ProcessDiagram({
   activeIndex = 2,
 }: ProcessDiagramProps) {
   const reducedMotion = useReducedMotion()
-  const animate = animateRequested && !reducedMotion
-  const [activeStep, setActiveStep] = useState(animate ? -1 : activeIndex)
+  // Start with the same static diagram on the server and the first client render.
+  const animationAllowed = animateRequested && !reducedMotion
+  const [animate, setAnimate] = useState(false)
+  const [activeStep, setActiveStep] = useState(activeIndex)
   const dotRef = useRef<SVGGElement>(null)
   const rafRef = useRef<number>(0)
   const startRef = useRef<number | null>(null)
   const lastStepRef = useRef(-1)
 
   useEffect(() => {
-    if (!animate) {
+    setAnimate(animationAllowed)
+    if (!animationAllowed) {
       setActiveStep(activeIndex)
       return
     }
@@ -231,7 +234,7 @@ export default function ProcessDiagram({
     }
     rafRef.current = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafRef.current)
-  }, [activeIndex, animate])
+  }, [activeIndex, animationAllowed])
 
   return (
     <div className="w-full select-none process-diagram">
