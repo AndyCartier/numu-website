@@ -65,7 +65,7 @@ const foldProductJsonLd = {
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-sans uppercase tracking-[0.18em]" style={{ fontSize: '0.75rem', opacity: 0.52 }}>
+    <p className="font-sans uppercase tracking-[0.18em]" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
       {children}
     </p>
   )
@@ -90,7 +90,7 @@ export default function FoldPage() {
             <p className="font-sans leading-[1.8] mb-5" style={{ fontSize: '1.05rem', opacity: 0.66 }}>
               FOLD is a modular wall-panel system grown from PALMYCO™, NUMU’s mycelium composite. Made in Dubai for interior spaces.
             </p>
-            <p className="font-sans leading-[1.8]" style={{ fontSize: '0.98rem', opacity: 0.58 }}>
+            <p className="font-sans leading-[1.8]" style={{ fontSize: '0.98rem', opacity: 0.66 }}>
               Full-scale prototypes can be reviewed for your project. Acoustic and fire figures are design targets, not certified ratings.
             </p>
             <div className="flex flex-wrap gap-3 mt-7">

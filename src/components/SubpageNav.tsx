@@ -36,7 +36,7 @@ export function SubpageNav({ currentPath }: { currentPath: string }) {
                 style={{
                   fontSize: '0.75rem',
                   color: 'inherit',
-                  opacity: active ? 0.92 : 0.58,
+                  opacity: active ? 0.92 : 0.66,
                   textDecoration: 'none',
                 }}
               >
