@@ -11,6 +11,19 @@ function load(file, { env = {}, fetch: fetchMock, imports = {} } = {}) {
 }
 const request = body => new Request('http://127.0.0.1/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body })
 async function run() {
+  const investorEnv = { INVESTOR_PASSWORD: 'synthetic-test-password', INVESTOR_ACCESS_SECRET: 'synthetic-test-signing-secret-at-least-32-characters' }
+  const investor = load('src/lib/investorAccess.ts', { env: investorEnv })
+  assert(investor.hasInvestorAccessConfigured())
+  assert(investor.isValidInvestorCode(investorEnv.INVESTOR_PASSWORD))
+  assert(!investor.isValidInvestorCode('incorrect'))
+  const issuedAt = Date.now(), access = investor.createInvestorAccessToken(issuedAt)
+  assert(investor.hasValidInvestorAccessToken(access, issuedAt))
+  assert(!investor.hasValidInvestorAccessToken(access + '0', issuedAt))
+  assert(!investor.hasValidInvestorAccessToken(access, issuedAt + 8 * 60 * 60 * 1000))
+  assert(!investor.hasValidInvestorAccessToken('legacy-token', issuedAt))
+  assert(!load('src/lib/investorAccess.ts').hasInvestorAccessConfigured())
+  assert(!load('src/lib/investorAccess.ts', { env: { ...investorEnv, INVESTOR_ACCESS_SECRET: 'short' } }).hasInvestorAccessConfigured())
+  assert(!load('src/lib/investorAccess.ts', { env: { ...investorEnv, INVESTOR_PASSWORD: investorEnv.INVESTOR_ACCESS_SECRET } }).hasInvestorAccessConfigured())
   const security = load('src/lib/requestSecurity.ts')
   assert.equal((await security.readJsonObject(request('{"ok":true}'))).ok, true)
   for (const body of ['[]', 'null', '{']) await assert.rejects(security.readJsonObject(request(body)), e => e.status === 400)
@@ -63,6 +76,6 @@ async function run() {
   assert.equal(result.status, 200); assert.match(summary, /0\/10/)
   assert.equal((await submit({ token, answers: Array(11).fill(true) })).status, 400)
   assert.equal((await submit({ token, answers: Array(10).fill('yes') })).status, 400)
-  console.log('PASS: bounded JSON, invalid objects/types, local quota, shared-adapter quota across modules, changed user-agent, fail-closed storage, encrypted/expiring/tamper-resistant guide links, and server-derived score. RPC transport mocked; SQL integration not exercised.')
+  console.log('PASS: investor password, signed/expiring sessions and fail-closed configuration; bounded JSON, invalid objects/types, local quota, shared-adapter quota across modules, changed user-agent, fail-closed storage, encrypted/expiring/tamper-resistant guide links, and server-derived score. RPC transport mocked; SQL integration not exercised.')
 }
 run().catch(error => { console.error(error); process.exit(1) })

@@ -45,11 +45,14 @@ function CountUp({ value, label, prefix = '', suffix = '', decimals = 0 }: NonNu
   )
 }
 
-export default function InvestorView({ story }: { story: InvestorStory }) {
+export default function InvestorView({ story, onExit }: { story: InvestorStory; onExit: () => void }) {
   const reduceMotion = useReducedMotion()
 
   return (
     <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+      <nav aria-label="Investor sections" className="flex flex-wrap gap-x-6 gap-y-3 border-t border-white/15 py-6 font-sans text-sm">
+        {story.sections.filter(section => ['traction', 'roadmap', 'financials', 'ask'].includes(section.id)).map(section => <a key={section.id} href={`#${section.id}`} className="py-2 underline underline-offset-4">{({ traction: 'Traction', roadmap: 'Operating plan', financials: 'Economics', ask: 'Seed round' } as Record<string, string>)[section.id]}</a>)}
+      </nav>
       {story.sections.map(section => (
         <section key={section.id} id={section.id} aria-labelledby={`investor-${section.id}`} className="scroll-mt-24 border-t border-white/15 py-16 md:py-24">
           <motion.div
@@ -86,7 +89,7 @@ export default function InvestorView({ story }: { story: InvestorStory }) {
               </div>
             )}
             {section.projection && (
-              <div className="mt-8 space-y-3" aria-label="Five-year revenue and EBITDA projection">
+              <div className="mt-8 space-y-3" aria-label="Illustrative financial projection">
                 {section.projection.map(row => (
                   <div key={row.year} className="grid grid-cols-[3.5rem_1fr] items-center gap-x-3 gap-y-2 border-t border-white/15 pt-3 font-sans text-sm md:grid-cols-[5rem_1fr_8rem_10rem]">
                     <span>{row.year}</span>
@@ -111,8 +114,10 @@ export default function InvestorView({ story }: { story: InvestorStory }) {
         </section>
       ))}
       <section className="border-t border-white/15 py-16 md:py-24">
-        <h2 className="mb-5 font-display text-4xl md:text-5xl">Talk with Andy.</h2>
-        <a href="mailto:andy@numu.bio?subject=NUMU%20seed%20round" className="inline-block border border-white/30 px-6 py-4 font-sans text-sm">Contact the founder →</a>
+        <h2 className="mb-5 font-display text-4xl md:text-5xl">Review the plan with Andy.</h2>
+        <p className="mb-7 max-w-2xl font-sans text-base leading-relaxed text-white/75">Request the current deck, financial model and supporting evidence, or arrange a conversation about the proposed round.</p>
+        <a href="mailto:andy@numu.bio?subject=NUMU%20investor%20overview" className="inline-block border border-white/30 px-6 py-4 font-sans text-sm">Contact the founder →</a>
+        <button type="button" onClick={onExit} className="block mt-6 min-h-11 font-sans text-sm underline underline-offset-4">Return to public website and sign out</button>
       </section>
     </div>
   )
