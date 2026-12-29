@@ -13,7 +13,7 @@ const CONTACT_BCC_EMAIL = process.env.CONTACT_BCC_EMAIL || ''
 // Notifications to NUMU come from the dedicated sender.
 const RESEND_FROM_EMAIL = NOTIFY_FROM
 // Emails to visitors (grow sequence, auto-replies) come from Andy, so replies reach him.
-const FOUNDER_FROM_EMAIL = process.env.FOUNDER_FROM_EMAIL || 'Andy Cartier — NUMU <andy@numu.bio>'
+const FOUNDER_FROM_EMAIL = process.env.FOUNDER_FROM_EMAIL || 'Andy Cartier at NUMU <andy@numu.bio>'
 
 
 const REQUEST_META = {
@@ -50,6 +50,16 @@ const LEAD_SOURCE: Record<keyof typeof REQUEST_META, LeadSource> = {
   samples: 'website-samples',
   grow_test: 'website-grow-test',
   texture_kit: 'website-texture-kit',
+}
+
+// What each person was told on the form. Stored with the lead and in the notification, so the
+// permission can be read later. None of these allow a newsletter.
+const PERMISSION: Record<keyof typeof REQUEST_META, string> = {
+  investor_deck: 'reply to this request only',
+  project: 'reply to this request only',
+  samples: 'reply to this request only',
+  grow_test: 'packaging guide and two follow-up emails',
+  texture_kit: 'one email with the kit and at most one personal note, no newsletter',
 }
 
 function getResend() {
@@ -106,7 +116,7 @@ async function handleGrowSignup(email: string, source: string) {
     const sourceTag = sanitizeSourceTag(source)
     const lead = await findOrCreateGrowLead(
       email,
-      `Website request: grow_test. Page source tag: ${sourceTag}. Submitted ${signupAt.toISOString()}.`,
+      `Website request: grow_test. Page source tag: ${sourceTag}. Submitted ${signupAt.toISOString()}. Permission: ${PERMISSION.grow_test}.`,
     )
     if (!lead) return json({ error: 'Could not save your request' }, 503)
 
@@ -200,7 +210,7 @@ async function handlePost(req: Request) {
   const storedInPipeline = await recordLead({
     email,
     source: LEAD_SOURCE[requestType as keyof typeof REQUEST_META],
-    notes: `Website request: ${requestType}. Page source tag: ${sanitizeSourceTag(source)}. Submitted ${new Date().toISOString()}.`,
+    notes: `Website request: ${requestType}. Page source tag: ${sanitizeSourceTag(source)}. Submitted ${new Date().toISOString()}. Permission: ${PERMISSION[requestType as keyof typeof REQUEST_META]}.`,
   })
 
   if (!process.env.RESEND_API_KEY) {
@@ -226,13 +236,14 @@ async function handlePost(req: Request) {
       ...(CONTACT_BCC_EMAIL ? { bcc: [CONTACT_BCC_EMAIL] } : {}),
       replyTo: email,
       subject: meta.subject,
-      text: `${meta.heading}\n\nFrom: ${email}\nType: ${requestType}\nSource: ${sourceTag}\n\n${meta.followUp}`,
+      text: `${meta.heading}\n\nFrom: ${email}\nType: ${requestType}\nSource: ${sourceTag}\nPermission: ${PERMISSION[requestType as keyof typeof REQUEST_META]}\n\n${meta.followUp}`,
       html: `
         <div style="font-family:Arial,Helvetica,sans-serif;color:#1a1714;">
           <p style="margin:0 0 16px;"><strong>${meta.heading}</strong></p>
           <p style="margin:0 0 8px;">From: <a href="mailto:${htmlEmail}">${htmlEmail}</a></p>
           <p style="margin:0 0 8px;">Type: ${requestType}</p>
-          <p style="margin:0 0 16px;">Source: ${sourceTag}</p>
+          <p style="margin:0 0 8px;">Source: ${sourceTag}</p>
+          <p style="margin:0 0 16px;">Permission: ${PERMISSION[requestType as keyof typeof REQUEST_META]}</p>
           <p style="margin:0;color:#6f6458;">${meta.followUp}</p>
         </div>
       `,
