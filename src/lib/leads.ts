@@ -134,3 +134,8 @@ export async function recordGrowScore(email: string, summary: string): Promise<b
   })
   return !!res?.ok
 }
+
+export async function databaseAnswers(): Promise<boolean> {
+  const res = await rest('leads?select=id&limit=1')
+  return !!res?.ok
+}

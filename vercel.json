@@ -1,3 +1,21 @@
 {
-  "installCommand": "PUPPETEER_SKIP_DOWNLOAD=true npm ci"
+  "installCommand": "PUPPETEER_SKIP_DOWNLOAD=true npm ci",
+  "crons": [
+    {
+      "path": "/api/keep-alive",
+      "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/keep-alive",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/keep-alive",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/keep-alive",
+      "schedule": "0 19 * * *"
+    }
+  ]
 }
