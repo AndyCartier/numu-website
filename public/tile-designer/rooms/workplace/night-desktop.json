@@ -1,0 +1,71 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "workplace",
+  "name": "Workplace",
+  "mood": "Warm pools of light after dark.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 2560,
+    "height": 1707
+  },
+  "background": {
+    "src": "/tile-designer/rooms/workplace/night-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/workplace/night-desktop-small.webp"
+  },
+  "wall": {
+    "widthM": 5.4,
+    "heightM": 3,
+    "corners": [
+      [
+        413.33333,
+        328.39746
+      ],
+      [
+        2186.66667,
+        326.73047
+      ],
+      [
+        2186.66667,
+        1340.26172
+      ],
+      [
+        413.33333,
+        1320.25781
+      ]
+    ]
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/workplace/night-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/workplace/night-desktop-light.webp"
+    },
+    "azimuthDeg": 122,
+    "elevationDeg": 14,
+    "colourK": 2900,
+    "intensity": 1.6,
+    "ambient": 0.15,
+    "sun": {
+      "src": "/tile-designer/rooms/workplace/night-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/workplace/night-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/workplace/night-desktop-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.00094,
+    "grainChroma": 0.001169,
+    "exposureEv": -1.093141,
+    "blurPx": 0.848045
+  }
+}

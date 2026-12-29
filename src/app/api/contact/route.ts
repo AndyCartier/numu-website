@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto'
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { getAllowedOriginHosts, isLocalDevelopmentHost } from '@/lib/site'
-import { NOTIFY_FROM, logEmailError, notificationHeaders, notificationHtml } from '@/lib/email'
+import { FOUNDER_FROM, NOTIFY_FROM, logEmailError, notificationHeaders, notificationHtml } from '@/lib/email'
 import { findOrCreateGrowLead, growSequenceSent, recordGrowSequence, recordLead, type LeadSource } from '@/lib/leads'
 import { growDelays, growEmailOne, growEmailThree, growEmailTwo, guideUrl, requestAutoReply, textureKitEmail } from '@/lib/growEmails'
 import { createGuideToken } from '@/lib/guideLink'
@@ -13,7 +13,7 @@ const CONTACT_BCC_EMAIL = process.env.CONTACT_BCC_EMAIL || ''
 // Notifications to NUMU come from the dedicated sender.
 const RESEND_FROM_EMAIL = NOTIFY_FROM
 // Emails to visitors (grow sequence, auto-replies) come from Andy, so replies reach him.
-const FOUNDER_FROM_EMAIL = process.env.FOUNDER_FROM_EMAIL || 'Andy Cartier at NUMU <andy@numu.bio>'
+const FOUNDER_FROM_EMAIL = FOUNDER_FROM
 
 
 const REQUEST_META = {

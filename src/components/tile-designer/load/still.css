@@ -1,0 +1,24 @@
+/* The still picture of the resting default tile (StillTile.tsx). It waits a moment, so a quick device goes straight to
+   the live tile and its opening; a slower one sees the tile while the 3D view is on its way. */
+.td-still { position: absolute; inset: 0; z-index: 1; overflow: hidden; container-type: size; pointer-events: none;
+  background: linear-gradient(90deg, #1f1912, #21190f 40%, #15110a); animation: td-still-in 160ms linear 600ms both; transition: opacity 320ms ease-out; }
+@keyframes td-still-in { from { opacity: 0; } }
+/* Same rule as framing.ts: the tile is sized by the shorter side of the open part of the stage, and centred in it.
+   The pictures are drawn at 338 px (phone, 898 wide) and 844 px (beside the controls, 2104 wide, centre at 800). */
+.td-still img { --still: min(100cqw - var(--td-controls), 100cqh); position: absolute; max-inline-size: none;
+  block-size: var(--still); inline-size: auto; inset-block-start: 50%; left: calc((100% - var(--td-controls)) / 2);
+  translate: -50% -50%; --side: linear-gradient(90deg, #0000, #000 12%, #000 88%, #0000); --ends: linear-gradient(#0000, #000 4%, #000 96%, #0000);
+  -webkit-mask: var(--side), var(--ends); -webkit-mask-composite: source-in; mask: var(--side), var(--ends); mask-composite: intersect; }
+@media (min-width: 900px), (min-width: 660px) and (max-height: 540px) {
+  /* The camera stands further to the side the wider the controls are for the stage (drawn at 504 to 844), which leans the
+     tilted tile a little: framing.ts's shift over the camera's distance, times the tilt. */
+  .td-still img { translate: -38.023% -50%; transform-origin: 38.023% 50%;
+    transform: skewX(calc(-1 * atan2(.175 * var(--td-controls) - .1045 * var(--still), var(--still)))); }
+}
+[dir="rtl"] .td-still { display: none; }
+/* Another design is chosen before the 3D view is here: the picture steps back, the new tile comes with the live view. */
+.td-still[data-state="stale"] img { opacity: .3; transition: opacity 180ms linear; }
+.td-still[data-state="leaving"] { animation: none; opacity: 0; }
+/* page.tsx marks its script when the visitor arrives with a design of their own: the default is never shown to them. */
+script[data-own] ~ * .td-still, .td-still[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .td-still { animation-duration: 1ms; transition: none; } }

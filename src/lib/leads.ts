@@ -11,21 +11,24 @@ export type LeadSource =
   | 'website-project'
   | 'website-samples'
   | 'website-investor-deck'
+  | 'website-tile-pack'
   | 'website-texture-kit'
 
 type LeadInput = {
   email: string
   source: LeadSource
   notes: string
+  /** As typed by the visitor. Without it the email domain is used. */
+  company?: string
 }
 
 // Marker written to `interactions` once the grow email sequence has been sent.
 const SEQUENCE_MARKER = 'grow-sequence:'
 
-function companyFromEmail(email: string) {
+/** The email's domain, or nothing for a free mail address. */
+export function emailDomain(email: string) {
   const domain = email.split('@')[1] ?? ''
-  if (!domain || FREE_MAIL_DOMAINS.has(domain)) return 'Unknown (website request)'
-  return domain
+  return FREE_MAIL_DOMAINS.has(domain) ? '' : domain
 }
 
 function supabaseConfig() {
@@ -58,9 +61,9 @@ async function rest(path: string, init: RequestInit = {}) {
   }
 }
 
-function leadRow({ email, source, notes }: LeadInput) {
+function leadRow({ email, source, notes, company }: LeadInput) {
   return {
-    company: companyFromEmail(email),
+    company: company || emailDomain(email) || 'Unknown (website request)',
     email,
     source,
     stage: 'new',

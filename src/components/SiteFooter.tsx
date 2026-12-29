@@ -31,6 +31,7 @@ export default function SiteFooter() {
           {[
             ['/', 'Home'],
             ['/shop', 'Products'],
+            ['/design-your-tile', 'Design your tile'],
             ['/mushroomiya', 'Mushroomiya'],
             ['/case-studies', 'Projects'],
             ['/partnerships', 'Partnerships'],

@@ -1,0 +1,24 @@
+/* "Email me my design": a quiet block in the panel, never over the render. One hairline, no fill of its own,
+   so it reads as part of the step and not as an advert. Logical properties only. */
+.td-lead { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--td-line); border-radius: 14px; }
+.td-lead.is-done { gap: 12px; }
+.td-lead-head { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: start; }
+.td-lead-head .td-note { margin-block-start: 4px; }
+.td-lead-card { display: block; inline-size: 64px; block-size: 80px; border-radius: var(--td-r-art); background: var(--td-paper-well); object-fit: cover; }
+.td-lead-card.is-pending { opacity: .5; }
+.td-lead-title { font: 600 16px/22px var(--font-sans), system-ui, sans-serif; letter-spacing: -.01em; margin: 0; color: var(--td-ink); scroll-margin-block: calc(var(--td-nav, 64px) + 16px); }
+.td-lead-title:focus, .td-lead-title:focus-visible { outline: none !important; }
+.td-lead-send { align-self: stretch; block-size: 48px; }
+.td-lead-send[aria-disabled="true"] { opacity: .4; cursor: default; }
+.td-lead .td-note a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.td-lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.td-lead-actions .td-ghost { align-self: auto; }
+
+/* The one-line offer: a sentence and a button, at the foot of the step. */
+.td-lead-line { display: flex; flex-direction: column; gap: 10px; padding-block-start: 16px; border-block-start: 1px solid var(--td-line); }
+.td-lead-quiet { font: 500 15px/1 var(--font-sans), system-ui, sans-serif; block-size: 44px; padding: 0 12px; border: 0; border-radius: var(--td-r-ctl); background: transparent; color: var(--td-muted); cursor: pointer; }
+.td-lead-quiet:hover { color: var(--td-ink); }
+@media (max-width: 1023px) {
+  .td-lead { padding: 14px; }
+  .td-lead-actions > * { flex: 1 1 auto; }
+}

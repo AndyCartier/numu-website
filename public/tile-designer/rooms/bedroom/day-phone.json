@@ -1,0 +1,70 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "bedroom",
+  "name": "Bedroom",
+  "mood": "Low morning light on linen and oak.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 1440,
+    "height": 1440
+  },
+  "background": {
+    "src": "/tile-designer/rooms/bedroom/day-phone.webp"
+  },
+  "wall": {
+    "widthM": 4.2,
+    "heightM": 2.7,
+    "corners": [
+      [
+        -45,
+        243.28125
+      ],
+      [
+        1449.84375,
+        251.71875
+      ],
+      [
+        1449.84375,
+        1229.0625
+      ],
+      [
+        -46.40625,
+        1238.90625
+      ]
+    ]
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/bedroom/day-phone-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/bedroom/day-phone-light.webp"
+    },
+    "azimuthDeg": 159,
+    "elevationDeg": 16,
+    "colourK": 4500,
+    "intensity": 1.03,
+    "ambient": 0.84,
+    "sun": {
+      "src": "/tile-designer/rooms/bedroom/day-phone-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/bedroom/day-phone-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/bedroom/day-phone-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.001069,
+    "grainChroma": 0.001073,
+    "exposureEv": 0.949525,
+    "blurPx": 0.560524
+  }
+}

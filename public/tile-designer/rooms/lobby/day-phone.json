@@ -1,0 +1,70 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "lobby",
+  "name": "Hotel lobby",
+  "mood": "Warm daylight from the left across the reception wall.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 1080,
+    "height": 1350
+  },
+  "background": {
+    "src": "/tile-designer/rooms/lobby/day-phone.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        -628.30188,
+        107.6882
+      ],
+      [
+        1645.04717,
+        177.74905
+      ],
+      [
+        1645.04717,
+        1388.95254
+      ],
+      [
+        -628.30188,
+        1444.15201
+      ]
+    ],
+    "widthM": 6,
+    "heightM": 3.3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/lobby/day-phone-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/lobby/day-phone-light.webp"
+    },
+    "azimuthDeg": 155,
+    "elevationDeg": 14,
+    "colourK": 4700,
+    "intensity": 1.03,
+    "ambient": 0.84,
+    "sun": {
+      "src": "/tile-designer/rooms/lobby/day-phone-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/lobby/day-phone-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/lobby/day-phone-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.000766,
+    "grainChroma": 0.000781,
+    "exposureEv": 1.189055,
+    "blurPx": 0.684165
+  }
+}

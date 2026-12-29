@@ -1,0 +1,74 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "gallery",
+  "name": "Gallery wall",
+  "mood": "Low light raking across a plain wall.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original gallery study rendered locally in Blender."
+  },
+  "image": {
+    "width": 2400,
+    "height": 1600
+  },
+  "background": {
+    "src": "/tile-designer/rooms/gallery/night-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/gallery/night-desktop-small.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        228.64605,
+        167.23013
+      ],
+      [
+        2282.32684,
+        94.93904
+      ],
+      [
+        2282.32684,
+        1459.57339
+      ],
+      [
+        228.64605,
+        1391.94613
+      ]
+    ],
+    "widthM": 4.8,
+    "heightM": 3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/gallery/night-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/gallery/night-desktop-light.webp"
+    },
+    "azimuthDeg": 128,
+    "elevationDeg": 9,
+    "colourK": 2700,
+    "intensity": 1.6,
+    "ambient": 0.15,
+    "sun": {
+      "src": "/tile-designer/rooms/gallery/night-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/gallery/night-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/gallery/night-desktop-occlusion.webp"
+    }
+  },
+  "camera": {
+    "verticalFovDeg": 35.48934
+  },
+  "look": {
+    "grain": 0.000632,
+    "grainChroma": 0.000738,
+    "exposureEv": -0.644775,
+    "blurPx": 0.575135
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "gallery",
+  "name": "Gallery wall",
+  "mood": "Low light raking across a plain wall.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original gallery study rendered locally in Blender."
+  },
+  "image": {
+    "width": 1080,
+    "height": 1350
+  },
+  "background": {
+    "src": "/tile-designer/rooms/gallery/night-phone.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        -279.57989,
+        141.10042
+      ],
+      [
+        1453.21327,
+        80.10482
+      ],
+      [
+        1453.21327,
+        1231.51505
+      ],
+      [
+        -279.57989,
+        1174.45454
+      ]
+    ],
+    "widthM": 4.8,
+    "heightM": 3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/gallery/night-phone-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/gallery/night-phone-light.webp"
+    },
+    "azimuthDeg": 128,
+    "elevationDeg": 9,
+    "colourK": 2700,
+    "intensity": 1.6,
+    "ambient": 0.15,
+    "sun": {
+      "src": "/tile-designer/rooms/gallery/night-phone-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/gallery/night-phone-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/gallery/night-phone-occlusion.webp"
+    }
+  },
+  "camera": {
+    "verticalFovDeg": 35.48934
+  },
+  "look": {
+    "grain": 0.000686,
+    "grainChroma": 0.000745,
+    "exposureEv": -0.627338,
+    "blurPx": 0.607467
+  }
+}

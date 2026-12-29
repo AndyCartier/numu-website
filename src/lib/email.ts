@@ -8,6 +8,9 @@
 // - `X-NUMU-Website` lets an Outlook/Exchange rule recognise these messages if ever needed.
 export const NOTIFY_FROM = process.env.NOTIFY_FROM_EMAIL || 'NUMU Website <website@numu.bio>'
 
+// Visitor emails carry Andy's signature, so they come from him and replies reach him.
+export const FOUNDER_FROM = process.env.FOUNDER_FROM_EMAIL || 'Andy Cartier at NUMU <andy@numu.bio>'
+
 export function notificationHeaders(id: string, kind: string) {
   return { 'X-Entity-Ref-ID': id, 'X-NUMU-Website': kind, 'X-Auto-Response-Suppress': 'OOF, AutoReply' }
 }

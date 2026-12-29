@@ -1,0 +1,70 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "restaurant",
+  "name": "Restaurant",
+  "mood": "Warm daylight from the right across the dining wall.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 1080,
+    "height": 1350
+  },
+  "background": {
+    "src": "/tile-designer/rooms/restaurant/day-phone.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        -767.75511,
+        133.77527
+      ],
+      [
+        1228.77551,
+        58.45444
+      ],
+      [
+        1228.77551,
+        1387.73611
+      ],
+      [
+        -767.75511,
+        1320.7579
+      ]
+    ],
+    "widthM": 4.8,
+    "heightM": 3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/restaurant/day-phone-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/restaurant/day-phone-light.webp"
+    },
+    "azimuthDeg": 31,
+    "elevationDeg": 21,
+    "colourK": 4600,
+    "intensity": 1.03,
+    "ambient": 0.84,
+    "sun": {
+      "src": "/tile-designer/rooms/restaurant/day-phone-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/restaurant/day-phone-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/restaurant/day-phone-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.000807,
+    "grainChroma": 0.000832,
+    "exposureEv": 1.405699,
+    "blurPx": 0.604303
+  }
+}

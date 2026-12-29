@@ -1,0 +1,71 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "lobby",
+  "name": "Hotel lobby",
+  "mood": "Warm indirect light above the reception desk.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 2560,
+    "height": 1707
+  },
+  "background": {
+    "src": "/tile-designer/rooms/lobby/evening-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/lobby/evening-desktop-small.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        341.66667,
+        282.55518
+      ],
+      [
+        2126.66667,
+        337.56592
+      ],
+      [
+        2126.66667,
+        1288.58496
+      ],
+      [
+        341.66667,
+        1331.92676
+      ]
+    ],
+    "widthM": 6,
+    "heightM": 3.3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/lobby/evening-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/lobby/evening-desktop-light.webp"
+    },
+    "azimuthDeg": 90,
+    "elevationDeg": 12,
+    "colourK": 3000,
+    "intensity": 0.77,
+    "ambient": 0.72,
+    "sun": {
+      "src": "/tile-designer/rooms/lobby/evening-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/lobby/evening-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/lobby/evening-desktop-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.000971,
+    "grainChroma": 0.001197,
+    "exposureEv": 0.166856,
+    "blurPx": 0.627916
+  }
+}

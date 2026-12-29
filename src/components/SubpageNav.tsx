@@ -10,9 +10,11 @@ function isActive(href: string, currentPath: string) {
   return currentPath === href || currentPath.startsWith(`${href}/`)
 }
 
-export function SubpageNav({ currentPath }: { currentPath: string }) {
+/** `tone="dark"` is for full-bleed tools such as the tile designer: near-black bar, white type, logo shown in white. */
+export function SubpageNav({ currentPath, tone = 'light' }: { currentPath: string; tone?: 'light' | 'dark' }) {
+  const dark = tone === 'dark'
   return (
-    <nav aria-label="Primary navigation" className="numu-subpage-nav sticky top-0 z-50 px-6 md:px-12 h-16 md:h-20 flex items-center justify-between" style={{ borderBottom: BORDER, backgroundColor: '#f5f1e8' }}>
+    <nav aria-label="Primary navigation" className={`numu-subpage-nav sticky top-0 z-50 px-6 md:px-12 h-16 md:h-20 flex items-center justify-between${dark ? ' is-dark' : ''}`} style={{ borderBottom: dark ? '1px solid #1f1d1b' : BORDER, backgroundColor: dark ? '#0e0d0c' : '#f5f1e8', color: dark ? '#ffffff' : undefined }}>
       <Link href="/" aria-label="Back to NUMU homepage" style={{ display: 'inline-flex', alignItems: 'center' }}>
         <Image
           src="/branding/logo-black-numu.png"
@@ -20,6 +22,7 @@ export function SubpageNav({ currentPath }: { currentPath: string }) {
           width={156}
           height={62}
           className="h-12 md:h-14 w-auto object-contain"
+          style={dark ? { filter: 'invert(1)' } : undefined}
           priority
         />
       </Link>

@@ -1,0 +1,71 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "restaurant",
+  "name": "Restaurant",
+  "mood": "Warm pools of light after dark.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 2560,
+    "height": 1707
+  },
+  "background": {
+    "src": "/tile-designer/rooms/restaurant/night-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/restaurant/night-desktop-small.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        438.33333,
+        283.38867
+      ],
+      [
+        2250,
+        215.04199
+      ],
+      [
+        2250,
+        1421.24203
+      ],
+      [
+        438.33333,
+        1360.4655
+      ]
+    ],
+    "widthM": 4.8,
+    "heightM": 3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/restaurant/night-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/restaurant/night-desktop-light.webp"
+    },
+    "azimuthDeg": 35,
+    "elevationDeg": 17,
+    "colourK": 2600,
+    "intensity": 1.03,
+    "ambient": 0.38,
+    "sun": {
+      "src": "/tile-designer/rooms/restaurant/night-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/restaurant/night-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/restaurant/night-desktop-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.001431,
+    "grainChroma": 0.00136,
+    "exposureEv": -0.692008,
+    "blurPx": 0.662918
+  }
+}

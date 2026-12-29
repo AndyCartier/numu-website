@@ -9,6 +9,7 @@ export default function HomeHero() {
         <p className="font-sans numu-home-hero-intro">NUMU develops mycelium-based surfaces, lighting and objects from regional agricultural fibres.</p>
         <div className="numu-home-hero-actions">
           <a href="#chapter-objects" className="numu-button numu-home-primary">Explore products <span aria-hidden>↓</span></a>
+          <Link href="/design-your-tile" className="numu-button">Design your tile <span aria-hidden>→</span></Link>
           <a href="#contact" className="numu-button">Discuss a project <span aria-hidden>↓</span></a>
         </div>
         <p className="font-sans numu-home-hero-note">Physical prototypes, material samples and bespoke project enquiries.</p>

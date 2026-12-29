@@ -1,0 +1,192 @@
+{
+ "format": "numu-wall-plate-index",
+ "version": 1,
+ "rooms": [
+  {
+   "id": "lobby",
+   "name": "Hotel lobby",
+   "mood": "Warm daylight from the left across the reception wall.",
+   "thumb": "/tile-designer/rooms/lobby/day-thumb.webp",
+   "plate": "/tile-designer/rooms/lobby/plate.json",
+   "platePhone": "/tile-designer/rooms/lobby/day-phone.json",
+   "variants": [
+    {
+     "id": "day",
+     "name": "Day",
+     "thumb": "/tile-designer/rooms/lobby/day-thumb.webp",
+     "plate": "/tile-designer/rooms/lobby/plate.json",
+     "platePhone": "/tile-designer/rooms/lobby/day-phone.json"
+    },
+    {
+     "id": "evening",
+     "name": "Evening",
+     "thumb": "/tile-designer/rooms/lobby/evening-thumb.webp",
+     "plate": "/tile-designer/rooms/lobby/evening-desktop.json",
+     "platePhone": "/tile-designer/rooms/lobby/evening-phone.json"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "thumb": "/tile-designer/rooms/lobby/night-thumb.webp",
+     "plate": "/tile-designer/rooms/lobby/night-desktop.json",
+     "platePhone": "/tile-designer/rooms/lobby/night-phone.json"
+    }
+   ]
+  },
+  {
+   "id": "living",
+   "name": "Living room",
+   "mood": "Daylight from a window, moving across the wall.",
+   "thumb": "/tile-designer/rooms/living/day-thumb.webp",
+   "plate": "/tile-designer/rooms/living/plate.json",
+   "platePhone": "/tile-designer/rooms/living/day-phone.json",
+   "variants": [
+    {
+     "id": "day",
+     "name": "Day",
+     "thumb": "/tile-designer/rooms/living/day-thumb.webp",
+     "plate": "/tile-designer/rooms/living/plate.json",
+     "platePhone": "/tile-designer/rooms/living/day-phone.json"
+    },
+    {
+     "id": "evening",
+     "name": "Evening",
+     "thumb": "/tile-designer/rooms/living/evening-thumb.webp",
+     "plate": "/tile-designer/rooms/living/evening-desktop.json",
+     "platePhone": "/tile-designer/rooms/living/evening-phone.json"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "thumb": "/tile-designer/rooms/living/night-thumb.webp",
+     "plate": "/tile-designer/rooms/living/night-desktop.json",
+     "platePhone": "/tile-designer/rooms/living/night-phone.json"
+    }
+   ]
+  },
+  {
+   "id": "restaurant",
+   "name": "Restaurant",
+   "mood": "Warm daylight from the right across the dining wall.",
+   "thumb": "/tile-designer/rooms/restaurant/day-thumb.webp",
+   "plate": "/tile-designer/rooms/restaurant/plate.json",
+   "platePhone": "/tile-designer/rooms/restaurant/day-phone.json",
+   "variants": [
+    {
+     "id": "day",
+     "name": "Day",
+     "thumb": "/tile-designer/rooms/restaurant/day-thumb.webp",
+     "plate": "/tile-designer/rooms/restaurant/plate.json",
+     "platePhone": "/tile-designer/rooms/restaurant/day-phone.json"
+    },
+    {
+     "id": "evening",
+     "name": "Evening",
+     "thumb": "/tile-designer/rooms/restaurant/evening-thumb.webp",
+     "plate": "/tile-designer/rooms/restaurant/evening-desktop.json",
+     "platePhone": "/tile-designer/rooms/restaurant/evening-phone.json"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "thumb": "/tile-designer/rooms/restaurant/night-thumb.webp",
+     "plate": "/tile-designer/rooms/restaurant/night-desktop.json",
+     "platePhone": "/tile-designer/rooms/restaurant/night-phone.json"
+    }
+   ]
+  },
+  {
+   "id": "bedroom",
+   "name": "Bedroom",
+   "mood": "Low morning light on linen and oak.",
+   "thumb": "/tile-designer/rooms/bedroom/day-thumb.webp",
+   "plate": "/tile-designer/rooms/bedroom/plate.json",
+   "platePhone": "/tile-designer/rooms/bedroom/day-phone.json",
+   "variants": [
+    {
+     "id": "day",
+     "name": "Morning",
+     "thumb": "/tile-designer/rooms/bedroom/day-thumb.webp",
+     "plate": "/tile-designer/rooms/bedroom/plate.json",
+     "platePhone": "/tile-designer/rooms/bedroom/day-phone.json"
+    },
+    {
+     "id": "evening",
+     "name": "Evening",
+     "thumb": "/tile-designer/rooms/bedroom/evening-thumb.webp",
+     "plate": "/tile-designer/rooms/bedroom/evening-desktop.json",
+     "platePhone": "/tile-designer/rooms/bedroom/evening-phone.json"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "thumb": "/tile-designer/rooms/bedroom/night-thumb.webp",
+     "plate": "/tile-designer/rooms/bedroom/night-desktop.json",
+     "platePhone": "/tile-designer/rooms/bedroom/night-phone.json"
+    }
+   ]
+  },
+  {
+   "id": "workplace",
+   "name": "Workplace",
+   "mood": "North light across a meeting wall.",
+   "thumb": "/tile-designer/rooms/workplace/day-thumb.webp",
+   "plate": "/tile-designer/rooms/workplace/plate.json",
+   "platePhone": "/tile-designer/rooms/workplace/day-phone.json",
+   "variants": [
+    {
+     "id": "day",
+     "name": "Day",
+     "thumb": "/tile-designer/rooms/workplace/day-thumb.webp",
+     "plate": "/tile-designer/rooms/workplace/plate.json",
+     "platePhone": "/tile-designer/rooms/workplace/day-phone.json"
+    },
+    {
+     "id": "evening",
+     "name": "Evening",
+     "thumb": "/tile-designer/rooms/workplace/evening-thumb.webp",
+     "plate": "/tile-designer/rooms/workplace/evening-desktop.json",
+     "platePhone": "/tile-designer/rooms/workplace/evening-phone.json"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "thumb": "/tile-designer/rooms/workplace/night-thumb.webp",
+     "plate": "/tile-designer/rooms/workplace/night-desktop.json",
+     "platePhone": "/tile-designer/rooms/workplace/night-phone.json"
+    }
+   ]
+  },
+  {
+   "id": "gallery",
+   "name": "Gallery wall",
+   "mood": "Low light raking across a plain wall.",
+   "thumb": "/tile-designer/rooms/gallery/day-thumb.webp",
+   "plate": "/tile-designer/rooms/gallery/plate.json",
+   "platePhone": "/tile-designer/rooms/gallery/day-phone.json",
+   "variants": [
+    {
+     "id": "day",
+     "name": "Day",
+     "thumb": "/tile-designer/rooms/gallery/day-thumb.webp",
+     "plate": "/tile-designer/rooms/gallery/plate.json",
+     "platePhone": "/tile-designer/rooms/gallery/day-phone.json"
+    },
+    {
+     "id": "evening",
+     "name": "Evening",
+     "thumb": "/tile-designer/rooms/gallery/evening-thumb.webp",
+     "plate": "/tile-designer/rooms/gallery/evening-desktop.json",
+     "platePhone": "/tile-designer/rooms/gallery/evening-phone.json"
+    },
+    {
+     "id": "night",
+     "name": "Night",
+     "thumb": "/tile-designer/rooms/gallery/night-thumb.webp",
+     "plate": "/tile-designer/rooms/gallery/night-desktop.json",
+     "platePhone": "/tile-designer/rooms/gallery/night-phone.json"
+    }
+   ]
+  }
+ ]
+}

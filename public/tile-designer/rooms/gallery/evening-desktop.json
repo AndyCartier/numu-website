@@ -1,0 +1,74 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "gallery",
+  "name": "Gallery wall",
+  "mood": "Low light raking across a plain wall.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original gallery study rendered locally in Blender."
+  },
+  "image": {
+    "width": 2400,
+    "height": 1600
+  },
+  "background": {
+    "src": "/tile-designer/rooms/gallery/evening-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/gallery/evening-desktop-small.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        228.64605,
+        167.23013
+      ],
+      [
+        2282.32684,
+        94.93904
+      ],
+      [
+        2282.32684,
+        1459.57339
+      ],
+      [
+        228.64605,
+        1391.94613
+      ]
+    ],
+    "widthM": 4.8,
+    "heightM": 3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/gallery/evening-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/gallery/evening-desktop-light.webp"
+    },
+    "azimuthDeg": 151,
+    "elevationDeg": 13,
+    "colourK": 3100,
+    "intensity": 1.1,
+    "ambient": 0.3,
+    "sun": {
+      "src": "/tile-designer/rooms/gallery/evening-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/gallery/evening-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/gallery/evening-desktop-occlusion.webp"
+    }
+  },
+  "camera": {
+    "verticalFovDeg": 35.48934
+  },
+  "look": {
+    "grain": 0.000542,
+    "grainChroma": 0.000533,
+    "exposureEv": -0.875109,
+    "blurPx": 0.602798
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "restaurant",
+  "name": "Restaurant",
+  "mood": "Warm daylight from the right across the dining wall.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 2560,
+    "height": 1707
+  },
+  "background": {
+    "src": "/tile-designer/rooms/restaurant/day-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/restaurant/day-desktop-small.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        438.33333,
+        283.38867
+      ],
+      [
+        2250,
+        215.04199
+      ],
+      [
+        2250,
+        1421.24203
+      ],
+      [
+        438.33333,
+        1360.4655
+      ]
+    ],
+    "widthM": 4.8,
+    "heightM": 3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/restaurant/day-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/restaurant/day-desktop-light.webp"
+    },
+    "azimuthDeg": 31,
+    "elevationDeg": 21,
+    "colourK": 4600,
+    "intensity": 1.03,
+    "ambient": 0.84,
+    "sun": {
+      "src": "/tile-designer/rooms/restaurant/day-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/restaurant/day-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/restaurant/day-desktop-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.000956,
+    "grainChroma": 0.000975,
+    "exposureEv": 1.185102,
+    "blurPx": 0.549985
+  }
+}

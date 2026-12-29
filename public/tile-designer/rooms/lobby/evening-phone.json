@@ -1,0 +1,70 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "lobby",
+  "name": "Hotel lobby",
+  "mood": "Warm indirect light above the reception desk.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 1080,
+    "height": 1350
+  },
+  "background": {
+    "src": "/tile-designer/rooms/lobby/evening-phone.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        -628.30188,
+        107.6882
+      ],
+      [
+        1645.04717,
+        177.74905
+      ],
+      [
+        1645.04717,
+        1388.95254
+      ],
+      [
+        -628.30188,
+        1444.15201
+      ]
+    ],
+    "widthM": 6,
+    "heightM": 3.3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/lobby/evening-phone-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/lobby/evening-phone-light.webp"
+    },
+    "azimuthDeg": 90,
+    "elevationDeg": 12,
+    "colourK": 3000,
+    "intensity": 0.77,
+    "ambient": 0.72,
+    "sun": {
+      "src": "/tile-designer/rooms/lobby/evening-phone-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/lobby/evening-phone-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/lobby/evening-phone-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.000755,
+    "grainChroma": 0.001036,
+    "exposureEv": 0.377462,
+    "blurPx": 0.78729
+  }
+}

@@ -1,0 +1,81 @@
+.td-finish-photos {
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.td-finish-photos > legend {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.td-finish-photos-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.td-finish-photos-list label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.td-finish-photos-list img {
+  grid-column: 1 / -1;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 0;
+}
+
+.td-finish-photos-list input {
+  margin: 0;
+  inline-size: 18px;
+  block-size: 18px;
+  color: inherit;
+  accent-color: currentColor;
+  cursor: inherit;
+}
+
+.td-finish-photos-list input:checked + span {
+  font-weight: 600;
+}
+
+.td-finish-photos-list label:has(:checked) img {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.td-finish-photos-list label:has(:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 6px;
+}
+
+.td-finish-photos > p {
+  margin: 16px 0 0;
+  color: var(--td-muted, currentColor);
+}
+
+.td-finish-detail summary {
+  cursor: pointer;
+  padding-block: 12px;
+  min-block-size: 44px;
+}
+
+.td-finish-detail img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+}

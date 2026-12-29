@@ -1,4 +1,4 @@
-import { SITE_URL } from '@/lib/site'
+import { DEFAULT_SITE_URL, SITE_URL } from '@/lib/site'
 import { TEXTURE_KIT_PATH } from '@/lib/textureKit'
 
 // Copy for the "Can Your Packaging Be Grown?" sequence and the request auto-replies.
@@ -20,13 +20,22 @@ export type EmailContent = {
   preview: string
   title: string
   /** File in public/email, 1200 x 900. The logo sits on cream inside the picture, so dark mode cannot hide it. */
-  image: 'kit' | 'project' | 'samples' | 'packaging'
-  imageAlt: string
+  image?: 'kit' | 'project' | 'samples' | 'packaging' | 'tile'
+  imageAlt?: string
   paragraphs: string[]
+  /** Label and value rows above the button. Values are HTML: escape anything a visitor typed. */
+  facts?: [string, string][]
+  /** A smaller picture above the facts. Give it a transparent ground, so dark mode shows no second square. */
+  figure?: { src: string; alt: string; width: number }
   button?: { label: string; href: string }
   /** Shown below the button. */
   after?: string[]
   footer: string
+  /** Own rows after the text, for mail to NUMU itself. */
+  appendix?: { html: string; text: string }
+  /** False for mail to NUMU itself, which needs no signature. */
+  signed?: boolean
+  tileMail?: boolean
 }
 
 const SANS = 'Helvetica,Arial,sans-serif'
@@ -41,6 +50,23 @@ export function visitorEmail(c: EmailContent): Pick<Email, 'text' | 'html'> {
   const button = c.button
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 30px;"><tr><td bgcolor="#1a1714" style="background-color:#1a1714;border:1px solid #8a7f72;"><a href="${c.button.href}" style="display:inline-block;padding:17px 30px;font-family:${SANS};font-size:16px;line-height:20px;font-weight:bold;color:#f5f1e8;text-decoration:none;">${c.button.label}</a></td></tr></table>`
     : ''
+  const figure = c.figure
+    ? `<img src="${c.figure.src}" width="${c.figure.width}" alt="${c.figure.alt}" style="display:block;width:${c.figure.width}px;max-width:100%;height:auto;border:0;margin:0 0 18px;font-family:${SANS};font-size:14px;line-height:20px;color:#62584d;">`
+    : ''
+  const cell = `padding:11px 0;border-top:1px solid #8a7f72;font-family:${SANS};font-size:15px;line-height:22px;vertical-align:top;text-align:left;`
+  const facts = c.facts?.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:6px 0 26px;">${c.facts.map(([k, v]) => `<tr><td width="128" valign="top" style="${cell}width:128px;color:#62584d;">${k}</td><td valign="top" style="${cell}padding-left:14px;color:#1a1714;word-break:break-word;">${v}</td></tr>`).join('')}</table>`
+    : ''
+  const home = c.tileMail ? `${DEFAULT_SITE_URL}/` : 'https://www.numu.bio'
+  const assetBase = c.tileMail ? DEFAULT_SITE_URL : EMAIL_ASSET_BASE
+  const hero = c.image
+    ? `<tr><td><a href="${home}" style="text-decoration:none;"><img src="${assetBase}/email/numu-email-${c.image}.jpg" width="600" alt="NUMU. ${c.imageAlt ?? ''}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font-family:${SERIF};font-size:20px;color:#1a1714;"></a></td></tr>\n`
+    : ''
+  const signOff = c.tileMail ? `Andy Cartier\nFounder & CEO, NUMU, Dubai\n${home}` : SIGN_OFF_TEXT
+  const signature = c.signed === false ? '' : `<tr><td class="pad" align="left" style="padding:14px 28px 44px;">
+<p style="margin:0;font-family:${SERIF};font-size:20px;line-height:26px;color:#1a1714;">Andy Cartier</p>
+<p style="margin:2px 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:#62584d;">Founder &amp; CEO, NUMU, Dubai<br>${c.tileMail ? '' : '<a href="mailto:andy@numu.bio" style="color:#62584d;">andy@numu.bio</a> &nbsp; '}<a href="${home}" style="color:#62584d;">numu.bio</a></p>
+</td></tr>\n`
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -53,26 +79,25 @@ export function visitorEmail(c: EmailContent): Pick<Email, 'text' | 'html'> {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${c.preview}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f1e8" style="background-color:#f5f1e8;"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-<tr><td><a href="https://www.numu.bio"><img src="${EMAIL_ASSET_BASE}/email/numu-email-${c.image}.jpg" width="600" alt="NUMU. ${c.imageAlt}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font-family:${SERIF};font-size:20px;color:#1a1714;"></a></td></tr>
-<tr><td class="pad" align="left" style="padding:40px 28px 8px;">
+${hero}<tr><td class="pad" align="left" style="padding:40px 28px 8px;">
 <h1 class="title" style="margin:0 0 22px;font-family:${SERIF};font-size:36px;line-height:41px;font-weight:normal;letter-spacing:-0.4px;color:#1a1714;">${c.title}</h1>
 ${c.paragraphs.map(p).join('\n')}
-${button}
-${(c.after ?? []).map(p).join('\n')}
+${figure}${facts}${button}
+${(c.after ?? []).map(p).join('\n')}${c.appendix ? `${c.appendix.html}<div style="height:28px;line-height:28px;">&nbsp;</div>` : ''}
 </td></tr>
-<tr><td class="pad" align="left" style="padding:14px 28px 44px;">
-<p style="margin:0;font-family:${SERIF};font-size:20px;line-height:26px;color:#1a1714;">Andy Cartier</p>
-<p style="margin:2px 0 0;font-family:${SANS};font-size:14px;line-height:22px;color:#62584d;">Founder &amp; CEO, NUMU, Dubai<br><a href="mailto:andy@numu.bio" style="color:#62584d;">andy@numu.bio</a> &nbsp; <a href="https://www.numu.bio" style="color:#62584d;">numu.bio</a></p>
-</td></tr>
-<tr><td class="pad" align="left" style="padding:0 28px 40px;">
+${signature}<tr><td class="pad" align="left" style="padding:0 28px 40px;">
 <p style="margin:0;padding:18px 0 0;border-top:1px solid #8a7f72;font-family:${SANS};font-size:13px;line-height:20px;color:#62584d;">${c.footer}</p>
 </td></tr>
 </table>
 </td></tr></table>
 </body>
 </html>`
-  const strip = (t: string) => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&')
-  const text = [c.title, ...c.paragraphs.map(strip), ...(c.button ? [`${c.button.label}: ${c.button.href}`] : []), ...(c.after ?? []).map(strip), SIGN_OFF_TEXT, c.footer].join('\n\n')
+  const strip = (t: string) => t.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+  const text = [
+    strip(c.title), ...c.paragraphs.map(strip), ...(c.facts?.length ? [c.facts.map(([k, v]) => `${strip(k)}: ${strip(v)}`).join('\n')] : []),
+    ...(c.button ? [`${c.button.label}: ${strip(c.button.href)}`] : []), ...(c.after ?? []).map(strip), ...(c.appendix ? [c.appendix.text] : []), ...(c.signed === false ? [] : [signOff]), c.footer,
+  ].join('\n\n')
   return { text, html }
 }
 

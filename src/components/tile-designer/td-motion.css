@@ -1,0 +1,109 @@
+/* Tile designer: motion. "Slow light, quick hands": the material moves slowly (the opening runs in the canvas),
+   the interface answers at once. Transform and opacity only, plus the colour of a state.
+   The language, in one place: one curve (--td-ease, a strong ease-out; nothing overshoots, nothing bounces).
+   press 120 ms to .97 | state 180 ms linear | a value swap 220 ms, 4-6 px | a step's content 320 ms, 8 px, 40 ms apart
+   | the tile settling after a change 420 ms (useSettle.ts) | a view 550 ms | waiting 1.6 s breathing, never a spinner.
+   This file is the one source of the designer's transitions, animations and keyframes. tile-designer.css keeps
+   layout, tokens and the states themselves (including the wall label's layout). Imported by WallLabel.tsx. */
+
+.td-page { --td-ease-in: cubic-bezier(.4, 0, 1, 1); --td-dur-view: 550ms; }
+
+/* ---------- The wall label ---------- */
+/* A swapping line: the current text and, laid over it, the leaving text. Neither ever changes the line's size. */
+.td-label .td-name, .td-label .td-values { overflow: visible; }
+.td-swap { position: relative; display: block; min-inline-size: 0; }
+.td-swap-cur { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.td-swap-ghost { position: absolute; inset-block-start: 0; inset-inline-start: 0; white-space: nowrap; pointer-events: none; }
+.td-swap-ghost::before { content: attr(data-text); }
+.td-swap-ghost:not([data-text]) { display: none; }
+
+/* While the opening line holds the name's place, the values line keeps its height, empty. It fades in after the
+   hand-over (300 ms from 100 ms in; on a phone from 220 ms, once the line beside it has gone), or in 160 ms when the
+   opening is skipped. */
+.td-label .td-values { transition: opacity 300ms var(--td-ease) 100ms, color 400ms var(--td-ease); }
+.td-label[data-line] .td-values { opacity: 0; transition: none; }
+.td-label[data-phase="done"] .td-values { transition: opacity 160ms linear, color 400ms var(--td-ease); }
+/* The value accent: on at once after a change, held 900 ms (WallLabel), then eased back over 400 ms. */
+.td-label .td-values.is-changed { color: var(--td-accent); transition: opacity 160ms linear; }
+@media (max-width: 1023px) { .td-label:not([data-phase="done"]) .td-values { transition-delay: 220ms, 0s; } }
+
+/* Placing corners on the visitor's photo: the study line only. */
+.td-label.is-compact .td-name, .td-label.is-compact .td-values { display: none; }
+
+/* ---------- Press and state ---------- */
+/* Selection and colour states change in 180 ms, linear. A press sinks to .97 in 120 ms; scale is its own property,
+   so it composes with any positioning or hover transform. */
+.td-viewbtn, .td-chip, .td-family, .td-swatch, .td-room, .td-ghost, .td-primary, .td-step, .td-seg-btn,
+.td-stepper-ctl button {
+  transition: background-color var(--td-dur-state) linear, color var(--td-dur-state) linear, scale var(--td-dur-press) var(--td-ease);
+}
+.td-viewbtn:active:not(:disabled), .td-chip:active:not(:disabled), .td-family:active, .td-swatch:active, .td-room:active,
+.td-ghost:active:not(:disabled):not([aria-disabled="true"]), .td-primary:active:not(:disabled), .td-seg-btn:active:not(:disabled),
+.td-stepper-ctl button:active:not(:disabled):not([aria-disabled="true"]), .td-sun:active, .td-step:active, .td-more:active { scale: .97; }
+/* A press on a control at its limit (aria-disabled) does nothing, so it does not sink either. */
+.td-more { transition: background-color var(--td-dur-state) linear, scale var(--td-dur-press) var(--td-ease), opacity 200ms var(--td-ease), translate 200ms var(--td-ease); }
+@starting-style { .td-more { opacity: 0; translate: 0 4px; } }
+.td-drop { transition: background-color var(--td-dur-state) linear, border-color var(--td-dur-state) linear; }
+.td-sun { transition: scale var(--td-dur-press) var(--td-ease), box-shadow var(--td-dur-state) linear; }
+.td-handle > span { transition: scale var(--td-dur-press) var(--td-ease); }
+.td-handle:hover > span, .td-handle:focus-visible > span { scale: 1.15; }
+
+.td-page input[type=range]::-webkit-slider-thumb { transition: scale var(--td-dur-press) var(--td-ease), box-shadow var(--td-dur-state) linear; }
+.td-page input[type=range]::-moz-range-thumb { transition: scale var(--td-dur-press) var(--td-ease), box-shadow var(--td-dur-state) linear; }
+/* Held, the thumb lifts a little under the finger: the one control that grows, because it is carried, not pressed. */
+.td-page input[type=range]:active::-webkit-slider-thumb { scale: 1.12; }
+.td-page input[type=range]:active::-moz-range-thumb { scale: 1.12; }
+
+/* ---------- Entrances ---------- */
+@keyframes td-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes td-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes td-reveal { from { opacity: 0; transform: scale(1.015); } to { opacity: 1; transform: none; } }
+
+/* The step nav arrives with the panel; nothing waits for the opening. */
+.td-steps { animation: td-fade 240ms var(--td-ease) both; }
+/* A value under a step word appears when that step is first left, and swaps in place when it changes (each value is
+   its own element, so a new one makes this entrance): it rises 4 px as the wall label's lines do. */
+@keyframes td-val { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.td-step-val.has-val { animation: td-val 220ms var(--td-ease) both; }
+
+/* ---------- Waiting ---------- */
+/* A plate on its way (the designer's first paint, a room's images): the plate breathes between two tones, slowly;
+   the line saying what is coming waits 400 ms, so a quick load never flashes words. */
+@keyframes td-breathe { from { opacity: .45; } to { opacity: 1; } }
+.td-viewport:has(> .td-loading)::before, .td-viewport [data-status="idle"]::before, .td-viewport [data-status="loading"]::before,
+.td-skel-bar { animation: td-breathe 1600ms cubic-bezier(.45, 0, .55, 1) infinite alternate both; }
+.td-loading, .td-viewport [data-status="loading"] .td-plate-note { animation: td-fade 240ms linear 400ms both; }
+
+/* Step change: the panel body's children rise 8px, 40 ms apart, the last one starting by 200 ms. */
+.td-panel-body > * { animation: td-rise var(--td-dur-enter) var(--td-ease) both; }
+.td-panel-body > :nth-child(2) { animation-delay: 40ms; }
+.td-panel-body > :nth-child(3) { animation-delay: 80ms; }
+.td-panel-body > :nth-child(4) { animation-delay: 120ms; }
+.td-panel-body > :nth-child(5) { animation-delay: 160ms; }
+.td-panel-body > :nth-child(n+6) { animation-delay: 200ms; }
+
+/* View switch: the incoming view settles from 1.015 as it fades in. */
+.td-viewport > .td-canvas, .td-viewport > .td-flatwall { animation: td-reveal var(--td-dur-view) var(--td-ease) both; }
+
+/* Cross-fade between views (crossfadeView in intro/viewCrossfade.ts; desktop only). Only the viewport, the tabs and
+   the label take part, the rest of the page stays live. The still of the outgoing view lies on top and fades out
+   while the live incoming view makes its own entrance (td-reveal) underneath; tabs and label swap at once. */
+.td-vt-run { view-transition-name: none; }
+.td-vt-run .td-viewport { view-transition-name: td-view; }
+.td-vt-run .td-viewbar { view-transition-name: td-viewbar; }
+.td-vt-run .td-label { view-transition-name: td-label; }
+::view-transition { pointer-events: none; }
+::view-transition-group(td-view), ::view-transition-group(td-viewbar), ::view-transition-group(td-label) { animation: none; }
+::view-transition-old(td-view) { z-index: 1; mix-blend-mode: normal; animation: td-vt-out var(--td-dur-view, 550ms) var(--td-ease, ease) both; }
+::view-transition-new(td-view) { mix-blend-mode: normal; animation: none; }
+::view-transition-old(td-viewbar), ::view-transition-old(td-label) { display: none; }
+::view-transition-new(td-viewbar), ::view-transition-new(td-label) { animation: none; }
+@keyframes td-vt-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---------- Reduced motion: every state at once, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .td-page *, .td-page *::before, .td-page *::after { animation: none !important; transition: none !important; }
+  .td-page :active, .td-handle:hover > span, .td-handle:focus-visible > span { scale: none !important; }
+  .td-page input[type=range]:active::-webkit-slider-thumb { scale: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

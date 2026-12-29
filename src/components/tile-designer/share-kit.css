@@ -1,0 +1,8 @@
+/* Save images on the Send step (ShareKit.tsx). Same controls and inks as the panel; pictures sit in a two-column grid. */
+.td-kit { display: flex; flex-direction: column; gap: 12px; }
+.td-kit-title { font: 600 15px/20px var(--font-sans), system-ui, sans-serif; letter-spacing: -.01em; margin: 0; color: var(--td-ink); }
+.td-kit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.td-kit-grid { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; align-items: end; }
+.td-kit-item { display: flex; flex-direction: column; gap: 6px; color: var(--td-muted); text-decoration: none; font-size: 13px; line-height: 18px; border-radius: var(--td-r-art); }
+.td-kit-item img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--td-r-art); background: var(--td-well); }
+.td-kit-item:hover { color: var(--td-ink); }

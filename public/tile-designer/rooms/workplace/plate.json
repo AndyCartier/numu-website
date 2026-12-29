@@ -1,0 +1,71 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "workplace",
+  "name": "Workplace",
+  "mood": "North light across a meeting wall.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 2560,
+    "height": 1707
+  },
+  "background": {
+    "src": "/tile-designer/rooms/workplace/day-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/workplace/day-desktop-small.webp"
+  },
+  "wall": {
+    "widthM": 5.4,
+    "heightM": 3,
+    "corners": [
+      [
+        413.33333,
+        328.39746
+      ],
+      [
+        2186.66667,
+        326.73047
+      ],
+      [
+        2186.66667,
+        1340.26172
+      ],
+      [
+        413.33333,
+        1320.25781
+      ]
+    ]
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/workplace/day-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/workplace/day-desktop-light.webp"
+    },
+    "azimuthDeg": 162,
+    "elevationDeg": 24,
+    "colourK": 5700,
+    "intensity": 1.03,
+    "ambient": 0.84,
+    "sun": {
+      "src": "/tile-designer/rooms/workplace/day-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/workplace/day-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/workplace/day-desktop-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.001056,
+    "grainChroma": 0.00091,
+    "exposureEv": 1.62228,
+    "blurPx": 0.662944
+  }
+}

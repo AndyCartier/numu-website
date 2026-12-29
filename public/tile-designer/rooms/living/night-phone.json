@@ -1,0 +1,70 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "living",
+  "name": "Living room",
+  "mood": "Warm pools of light after dark.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 1080,
+    "height": 1350
+  },
+  "background": {
+    "src": "/tile-designer/rooms/living/night-phone.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        -457.82609,
+        134.28121
+      ],
+      [
+        1695.32609,
+        85.35861
+      ],
+      [
+        1694.34782,
+        1353.43232
+      ],
+      [
+        -459.78261,
+        1324.07877
+      ]
+    ],
+    "widthM": 4.8,
+    "heightM": 2.8
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/living/night-phone-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/living/night-phone-light.webp"
+    },
+    "azimuthDeg": 3,
+    "elevationDeg": 11,
+    "colourK": 2550,
+    "intensity": 0.97,
+    "ambient": 0.38,
+    "sun": {
+      "src": "/tile-designer/rooms/living/night-phone-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/living/night-phone-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/living/night-phone-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.000767,
+    "grainChroma": 0.001015,
+    "exposureEv": -1.875587,
+    "blurPx": 0.854416
+  }
+}

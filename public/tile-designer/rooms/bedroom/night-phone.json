@@ -1,0 +1,70 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "bedroom",
+  "name": "Bedroom",
+  "mood": "Warm pools of light after dark.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 1440,
+    "height": 1440
+  },
+  "background": {
+    "src": "/tile-designer/rooms/bedroom/night-phone.webp"
+  },
+  "wall": {
+    "widthM": 4.2,
+    "heightM": 2.7,
+    "corners": [
+      [
+        -45,
+        243.28125
+      ],
+      [
+        1449.84375,
+        251.71875
+      ],
+      [
+        1449.84375,
+        1229.0625
+      ],
+      [
+        -46.40625,
+        1238.90625
+      ]
+    ]
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/bedroom/night-phone-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/bedroom/night-phone-light.webp"
+    },
+    "azimuthDeg": 350,
+    "elevationDeg": 14,
+    "colourK": 2600,
+    "intensity": 1.03,
+    "ambient": 0.38,
+    "sun": {
+      "src": "/tile-designer/rooms/bedroom/night-phone-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/bedroom/night-phone-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/bedroom/night-phone-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.000787,
+    "grainChroma": 0.001159,
+    "exposureEv": -1.425816,
+    "blurPx": 0.579102
+  }
+}

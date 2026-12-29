@@ -1,0 +1,71 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "bedroom",
+  "name": "Bedroom",
+  "mood": "Low morning light on linen and oak.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 2560,
+    "height": 1707
+  },
+  "background": {
+    "src": "/tile-designer/rooms/bedroom/day-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/bedroom/day-desktop-small.webp"
+  },
+  "wall": {
+    "widthM": 4.2,
+    "heightM": 2.7,
+    "corners": [
+      [
+        365,
+        288.38965
+      ],
+      [
+        2136.66667,
+        298.3916
+      ],
+      [
+        2136.66667,
+        1456.95117
+      ],
+      [
+        363.33333,
+        1468.62012
+      ]
+    ]
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/bedroom/day-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/bedroom/day-desktop-light.webp"
+    },
+    "azimuthDeg": 159,
+    "elevationDeg": 16,
+    "colourK": 4500,
+    "intensity": 1.03,
+    "ambient": 0.84,
+    "sun": {
+      "src": "/tile-designer/rooms/bedroom/day-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/bedroom/day-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/bedroom/day-desktop-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.001023,
+    "grainChroma": 0.00102,
+    "exposureEv": 0.956253,
+    "blurPx": 0.630414
+  }
+}

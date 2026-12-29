@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = 'https://www.numu.bio'
+export const DEFAULT_SITE_URL = 'https://www.numu.bio'
 
 function trimTrailingSlash(value: string) {
   return value.endsWith('/') ? value.slice(0, -1) : value

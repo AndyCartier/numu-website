@@ -1,0 +1,167 @@
+/**
+ * Tile designer: the shape families as the visitor sees them.
+ * Controls are normalised 0..1 with feel words at each end. The geometry that each control drives
+ * lives in heightfield.ts; this file only holds names, words, defaults and presets.
+ */
+import { ROUND2_FAMILIES } from './copyRound2'
+import { MOULD } from './limits'
+import type { FamilyDef, FamilyId, ShapeSpec, TileDesign } from './types'
+
+export const FAMILIES: FamilyDef[] = [
+  {
+    id: 'pillow',
+    name: 'Pillow',
+    blurb: 'A soft cushion rising from a calm edge.',
+    organic: true,
+    controls: [
+      { key: 'fullness', label: 'Fullness', left: 'Gentle', right: 'Full', default: 0.6 },
+      { key: 'plan', label: 'Outline', left: 'Round', right: 'Square', default: 0.7 },
+      { key: 'cushions', label: 'Cushions', left: 'One', right: 'Many', default: 0 },
+      { key: 'life', label: 'Character', left: 'Still', right: 'Lively', default: 0.25 },
+    ],
+    presets: [
+      { name: 'Cushion', controls: { fullness: 0.7, plan: 0.8, cushions: 0, life: 0.2 } },
+      { name: 'Dome', controls: { fullness: 0, plan: 0, cushions: 0, life: 0 } },
+      { name: 'Quilted', controls: { fullness: 0.75, plan: 0.85, cushions: 0.5, life: 0.2 } },
+    ],
+  },
+  {
+    id: 'fluted',
+    name: 'Fluted',
+    blurb: 'Parallel ribs with rounded crests, like a reeded column.',
+    organic: false,
+    controls: [
+      { key: 'ribs', label: 'Ribs', left: 'Fewer', right: 'More', default: 0.55 },
+      { key: 'weight', label: 'Rib width', left: 'Slim', right: 'Broad', default: 0.5 },
+      { key: 'direction', label: 'Direction', left: 'Upright', right: 'Level', default: 0 },
+      { key: 'rhythm', label: 'Rhythm', left: 'Steady', right: 'Alternating', default: 0 },
+    ],
+    presets: [
+      { name: 'Reed', controls: { ribs: 0.8, weight: 0.45, direction: 0, rhythm: 0 } },
+      { name: 'Column', controls: { ribs: 0.2, weight: 0.6, direction: 0, rhythm: 0 } },
+      { name: 'Cadence', controls: { ribs: 0.6, weight: 0.5, direction: 1, rhythm: 0.6 } },
+    ],
+  },
+  {
+    id: 'terrace',
+    name: 'Terrace',
+    blurb: 'Flat stepped plateaus with soft risers, like a contour map.',
+    organic: true,
+    controls: [
+      { key: 'steps', label: 'Steps', left: 'Few', right: 'Many', default: 0.45 },
+      { key: 'scale', label: 'Scale', left: 'Broad', right: 'Close', default: 0.35 },
+      { key: 'flow', label: 'Flow', left: 'Calm', right: 'Lively', default: 0.3 },
+      { key: 'rise', label: 'Rise', left: 'Centred', right: 'Scattered', default: 0.3 },
+    ],
+    presets: [
+      { name: 'Contour', controls: { steps: 0.5, scale: 0.4, flow: 0.3, rise: 0.4 } },
+      { name: 'Mesa', controls: { steps: 0.1, scale: 0.15, flow: 0.15, rise: 0.1 } },
+      { name: 'Field', controls: { steps: 0.6, scale: 0.6, flow: 0.45, rise: 0.5 } },
+    ],
+  },
+  {
+    id: 'cell',
+    name: 'Cell',
+    blurb: 'Shallow rounded cells, gathered like pebbles.',
+    organic: true,
+    controls: [
+      { key: 'size', label: 'Cells', left: 'Small', right: 'Large', default: 0.5 },
+      { key: 'order', label: 'Order', left: 'Even', right: 'Wild', default: 0.45 },
+      { key: 'gap', label: 'Seams', left: 'Tight', right: 'Open', default: 0.3 },
+      { key: 'crown', label: 'Crown', left: 'Flat', right: 'Domed', default: 0.55 },
+    ],
+    presets: [
+      { name: 'Pebble', controls: { size: 0.55, order: 0.6, gap: 0.3, crown: 0.75 } },
+      { name: 'Comb', controls: { size: 0.5, order: 0, gap: 0.25, crown: 0.35 } },
+      { name: 'Tissue', controls: { size: 0.2, order: 0.85, gap: 0.15, crown: 0.5 } },
+    ],
+  },
+  {
+    id: 'coffer',
+    name: 'Coffer',
+    blurb: 'Recessed pockets with flat floors, set in a quiet grid.',
+    organic: false,
+    controls: [
+      { key: 'pockets', label: 'Pockets', left: 'Few', right: 'Many', default: 0.5 },
+      { key: 'ribs', label: 'Frame', left: 'Fine', right: 'Heavy', default: 0.35 },
+      { key: 'layout', label: 'Pattern', left: 'Square', right: 'Hex', default: 0 },
+      { key: 'corners', label: 'Corners', left: 'Squared', right: 'Rounded', default: 0.35 },
+    ],
+    presets: [
+      { name: 'Grid', controls: { pockets: 1, ribs: 0.2, layout: 0, corners: 0.1 } },
+      { name: 'Hive', controls: { pockets: 1, ribs: 0.3, layout: 1, corners: 0.3 } },
+      { name: 'Lantern', controls: { pockets: 0, ribs: 0.55, layout: 0, corners: 1 } },
+    ],
+  },
+  {
+    id: 'arc',
+    name: 'Arc',
+    blurb: 'Overlapping circular arcs, like scales, that run on from tile to tile.',
+    organic: false,
+    controls: [
+      { key: 'scale', label: 'Arcs', left: 'Small', right: 'Large', default: 0.5 },
+      { key: 'ridge', label: 'Line', left: 'Fine', right: 'Bold', default: 0.35 },
+      { key: 'scoop', label: 'Hollow', left: 'Flat', right: 'Scooped', default: 0.2 },
+      { key: 'facing', label: 'Facing', left: 'Rising', right: 'Hanging', default: 0 },
+    ],
+    presets: [
+      { name: 'Scallop', controls: { scale: 0.5, ridge: 0.3, scoop: 1, facing: 0 } },
+      { name: 'Shingle', controls: { scale: 0.5, ridge: 0.8, scoop: 0, facing: 1 } },
+      { name: 'Fan', controls: { scale: 1, ridge: 0.7, scoop: 0.4, facing: 0 } },
+    ],
+  },
+  ...ROUND2_FAMILIES,
+]
+
+const BY_ID: Record<FamilyId, FamilyDef> = FAMILIES.reduce(
+  (acc, f) => {
+    acc[f.id] = f
+    return acc
+  },
+  {} as Record<FamilyId, FamilyDef>,
+)
+
+export function getFamily(id: FamilyId): FamilyDef {
+  return BY_ID[id] ?? BY_ID.fluted
+}
+
+export function defaultControls(id: FamilyId): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const c of getFamily(id).controls) out[c.key] = c.default
+  return out
+}
+
+/** A calm, pleasing starting tile: upright reeded flutes, medium depth, slightly soft. */
+export function defaultDesignShape(): TileDesign['shape'] {
+  return {
+    reliefVersion: 4,
+    borderMm: MOULD.borderMm,
+    primary: 'fluted',
+    secondary: null,
+    blend: 0.5,
+    blendMode: 'fade',
+    controls: { fluted: defaultControls('fluted') },
+    depth: 0.6,
+    softness: 0.35,
+    seed: 1,
+  }
+}
+
+/** Defaults that changed with version 4. Older links leave untouched controls out, so they still need these. */
+const OLD_DEFAULTS: Partial<Record<FamilyId, Record<string, number>>> = {
+  coffer: { pockets: 0.4 },
+  arc: { ridge: 0.5 },
+  quarter: { motifSize: 0.32 },
+}
+
+/** Control values for a family with every key present and clamped to 0..1 (missing keys take defaults). */
+export function controlsFor(shape: ShapeSpec, id: FamilyId): Record<string, number> {
+  const given = shape.controls?.[id] ?? {}
+  const out: Record<string, number> = {}
+  for (const c of getFamily(id).controls) {
+    const v = given[c.key]
+    out[c.key] = typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v))
+      : (shape.reliefVersion !== 4 && OLD_DEFAULTS[id]?.[c.key]) || c.default
+  }
+  return out
+}

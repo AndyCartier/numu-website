@@ -1,0 +1,16 @@
+/* The tile studio (Studio.tsx): NUMU's own render sheet. The designer's inks and controls, a plain grid. */
+.td-studio { max-inline-size: 1800px; margin-inline: auto; padding: 24px 16px 64px; display: flex; flex-direction: column; gap: 20px; }
+.td-studio-head { display: flex; flex-direction: column; gap: 6px; max-inline-size: 720px; }
+.td-studio-title { font: 400 32px/38px var(--td-display); letter-spacing: -.01em; margin: 0; }
+.td-studio-filters { display: flex; flex-wrap: wrap; gap: 16px 28px; }
+.td-studio-filters .td-chips-wrap { display: flex; flex-direction: column; gap: 8px; }
+.td-studio-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.td-studio-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px 16px; }
+.td-studio-card { display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
+.td-studio-card img, .td-studio-wait { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 5; border-radius: var(--td-r-art); background: var(--td-surface); }
+.td-studio-wait { display: grid; place-items: center; color: var(--td-faint); font-size: 13px; }
+.td-studio-name { margin: 0; font: 500 15px/20px var(--font-sans), system-ui, sans-serif; color: var(--td-ink); display: flex; justify-content: space-between; gap: 8px; }
+.td-studio-name span { color: var(--td-muted); font-weight: 400; }
+.td-studio-caption { margin: 0; font-size: 13px; line-height: 18px; color: var(--td-muted); user-select: all; }
+.td-studio-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.td-studio-actions .td-chip { display: inline-flex; align-items: center; text-decoration: none; block-size: 36px; padding: 0 12px; font-size: 13px; }

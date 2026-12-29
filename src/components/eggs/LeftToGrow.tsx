@@ -90,7 +90,8 @@ export default function LeftToGrow() {
 
     const armIdle = () => {
       clearTimeout(idle)
-      if (reduced || !finePointer) return
+      // Not on the tile designer: visitors pause there to look at their tile, and the drawing would cover it.
+      if (reduced || !finePointer || window.location.pathname.startsWith('/design-your-tile')) return
       idle = setTimeout(() => start(false), IDLE_MS)
     }
 

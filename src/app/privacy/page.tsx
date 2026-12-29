@@ -61,6 +61,13 @@ export default function PrivacyPage() {
         </section>
 
         <section style={{ borderTop: '1px solid rgba(26,23,20,0.12)', paddingTop: '2rem', marginTop: '2rem' }}>
+          <p style={sectionTitleStyle}>The Tile Designer</p>
+          <p style={bodyStyle}>
+            A design you make at numu.bio/design-your-tile is saved in your own browser, so a reload does not lose it. If you have not changed it for 90 days, it is removed the next time you open the page. Start again removes it straight away. We receive a design only when you send it to us, together with what you enter in the form, and we email you a confirmation. A photo of your own wall stays on your device. It reaches us only if you tick the box to attach it to your brief.
+          </p>
+        </section>
+
+        <section style={{ borderTop: '1px solid rgba(26,23,20,0.12)', paddingTop: '2rem', marginTop: '2rem' }}>
           <p style={sectionTitleStyle}>How We Use It</p>
           <p style={bodyStyle}>
             We use submitted information to reply to project inquiries, sample requests, and investor deck requests, to prevent spam or abusive traffic, and to maintain basic operational records for business follow-up. We also use your email to send the pilot guide and the two short follow-up emails you signed up for, and an automatic confirmation when you send a project or sample request. If you download the texture kit, we email you the link and may send one personal note.

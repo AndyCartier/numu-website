@@ -1,0 +1,71 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "workplace",
+  "name": "Workplace",
+  "mood": "A warm linear wash above the meeting table.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 2560,
+    "height": 1707
+  },
+  "background": {
+    "src": "/tile-designer/rooms/workplace/evening-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/workplace/evening-desktop-small.webp"
+  },
+  "wall": {
+    "widthM": 5.4,
+    "heightM": 3,
+    "corners": [
+      [
+        413.33333,
+        328.39746
+      ],
+      [
+        2186.66667,
+        326.73047
+      ],
+      [
+        2186.66667,
+        1340.26172
+      ],
+      [
+        413.33333,
+        1320.25781
+      ]
+    ]
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/workplace/evening-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/workplace/evening-desktop-light.webp"
+    },
+    "azimuthDeg": 92,
+    "elevationDeg": 14,
+    "colourK": 3500,
+    "intensity": 0.77,
+    "ambient": 0.72,
+    "sun": {
+      "src": "/tile-designer/rooms/workplace/evening-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/workplace/evening-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/workplace/evening-desktop-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.0011,
+    "grainChroma": 0.001234,
+    "exposureEv": -0.409638,
+    "blurPx": 1.321296
+  }
+}

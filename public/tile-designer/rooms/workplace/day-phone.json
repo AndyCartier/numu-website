@@ -1,0 +1,70 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "workplace",
+  "name": "Workplace",
+  "mood": "North light across a meeting wall.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 1440,
+    "height": 1440
+  },
+  "background": {
+    "src": "/tile-designer/rooms/workplace/day-phone.webp"
+  },
+  "wall": {
+    "widthM": 5.4,
+    "heightM": 3,
+    "corners": [
+      [
+        -11.25,
+        277.03125
+      ],
+      [
+        1485,
+        275.625
+      ],
+      [
+        1485,
+        1130.625
+      ],
+      [
+        -11.25,
+        1113.75
+      ]
+    ]
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/workplace/day-phone-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/workplace/day-phone-light.webp"
+    },
+    "azimuthDeg": 162,
+    "elevationDeg": 24,
+    "colourK": 5700,
+    "intensity": 1.03,
+    "ambient": 0.84,
+    "sun": {
+      "src": "/tile-designer/rooms/workplace/day-phone-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/workplace/day-phone-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/workplace/day-phone-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.001041,
+    "grainChroma": 0.000892,
+    "exposureEv": 1.638652,
+    "blurPx": 0.620166
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "format": "numu-wall-plate",
+  "version": 1,
+  "id": "restaurant",
+  "name": "Restaurant",
+  "mood": "Warm indirect light from the right.",
+  "kind": "room",
+  "provenance": {
+    "source": "generated",
+    "credit": "NUMU",
+    "notes": "Original studio layout with a generated interior and an empty plaster wall."
+  },
+  "image": {
+    "width": 2560,
+    "height": 1707
+  },
+  "background": {
+    "src": "/tile-designer/rooms/restaurant/evening-desktop.webp",
+    "srcSmall": "/tile-designer/rooms/restaurant/evening-desktop-small.webp"
+  },
+  "wall": {
+    "corners": [
+      [
+        438.33333,
+        283.38867
+      ],
+      [
+        2250,
+        215.04199
+      ],
+      [
+        2250,
+        1421.24203
+      ],
+      [
+        438.33333,
+        1360.4655
+      ]
+    ],
+    "widthM": 4.8,
+    "heightM": 3
+  },
+  "foreground": {
+    "src": "/tile-designer/rooms/restaurant/evening-desktop-mask.png"
+  },
+  "light": {
+    "layer": {
+      "src": "/tile-designer/rooms/restaurant/evening-desktop-light.webp"
+    },
+    "azimuthDeg": 14,
+    "elevationDeg": 15,
+    "colourK": 2850,
+    "intensity": 0.77,
+    "ambient": 0.72,
+    "sun": {
+      "src": "/tile-designer/rooms/restaurant/evening-desktop-sun.webp"
+    },
+    "tint": {
+      "src": "/tile-designer/rooms/restaurant/evening-desktop-tint.webp"
+    },
+    "occlusion": {
+      "src": "/tile-designer/rooms/restaurant/evening-desktop-occlusion.webp"
+    }
+  },
+  "look": {
+    "grain": 0.001008,
+    "grainChroma": 0.000984,
+    "exposureEv": 0.447234,
+    "blurPx": 0.520184
+  }
+}
