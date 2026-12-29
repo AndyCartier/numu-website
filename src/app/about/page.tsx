@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-sans uppercase tracking-[0.18em]" style={{ fontSize: '0.75rem', opacity: 0.52 }}>
+    <p className="numu-muted numu-small font-sans uppercase tracking-[0.18em]">
       {children}
     </p>
   )
@@ -59,15 +59,13 @@ export default function AboutPage() {
           <div className="max-w-2xl">
             <Label>About NUMU</Label>
             <h1
-              className="font-display mt-5 mb-8"
-              style={{ fontSize: 'clamp(3rem, 8vw, 8rem)', lineHeight: '0.98', letterSpacing: '-0.03em' }}
-            >
+              className="numu-title font-display mt-5 mb-8">
               Growth, in name and in method.
             </h1>
-            <p className="font-sans leading-[1.8] mb-5" style={{ fontSize: '1.05rem', opacity: 0.66 }}>
+            <p className="numu-muted font-sans leading-[1.8] mb-5" style={{ fontSize: '1.05rem' }}>
               NUMU builds mycelium material systems in the UAE from what the region already has, agricultural waste, biomass, and overlooked feedstocks. The goal is not one symbolic object. It is a local manufacturing logic.
             </p>
-            <p className="font-sans leading-[1.8]" style={{ fontSize: '0.98rem', opacity: 0.58 }}>
+            <p className="numu-muted numu-body font-sans leading-[1.8]">
               The name comes from the Arabic word <span lang="ar" dir="rtl" style={{ fontFamily: '"Geeza Pro", "Noto Naskh Arabic", serif' }}>نُمُوّ</span>, meaning growth, emergence, and development. That matters to us because the company is rooted in the GCC, and because growth is also how the material itself is formed.
             </p>
           </div>
@@ -87,18 +85,18 @@ export default function AboutPage() {
       </header>
 
       <section className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
-        <div className="max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-16">
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-10 lg:gap-16">
           <div>
             <Label>Why NUMU</Label>
-            <h2 className="font-display mt-5" style={{ fontSize: 'clamp(2.2rem, 5vw, 5rem)', lineHeight: '1.02', letterSpacing: '-0.025em' }}>
+            <h2 className="numu-heading font-display mt-5">
               A material company named for what living systems do.
             </h2>
           </div>
           <div className="space-y-5">
-            <p className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: 0.66 }}>
+            <p className="numu-muted numu-body font-sans leading-[1.85]">
               In Arabic, <span lang="ar" dir="rtl" style={{ fontFamily: '"Geeza Pro", "Noto Naskh Arabic", serif' }}>نُمُوّ</span> expresses growth, maturation, and becoming. NUMU keeps that meaning visible because our work is about materials that grow into form, and about building a regional platform that grows in relevance over time.
             </p>
-            <p className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: 0.6 }}>
+            <p className="numu-muted numu-body font-sans leading-[1.85]">
               The name also anchors the company in place. NUMU is not a generic clean-tech label. It reflects a GCC context, a bilingual identity, and a practical question: what happens when the region makes more of its own materials from its own waste streams.
             </p>
           </div>
@@ -122,19 +120,19 @@ export default function AboutPage() {
             ],
           ].map(([label, value]) => (
             <div key={label} className="px-6 md:px-8 py-8 md:py-10" style={{ backgroundColor: 'rgba(26,23,20,0.025)' }}>
-              <p className="font-sans uppercase tracking-[0.14em] mb-4" style={{ fontSize: '0.75rem', opacity: 0.38 }}>{label}</p>
+              <p className="numu-muted numu-small font-sans uppercase tracking-[0.14em] mb-4">{label}</p>
               <p className="font-display mb-4" style={{ fontSize: '1.8rem', lineHeight: 0.98, letterSpacing: '-0.03em' }}>{label}</p>
-              <p className="font-sans leading-[1.8]" style={{ fontSize: '0.98rem', opacity: 0.66 }}>{value}</p>
+              <p className="numu-muted numu-body font-sans leading-[1.8]">{value}</p>
             </div>
           ))}
         </div>
       </section>
 
       <section className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
-        <div className="max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-16">
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-16">
           <div>
             <Label>Working principles</Label>
-            <h2 className="font-display mt-5" style={{ fontSize: 'clamp(2.2rem, 5vw, 4.75rem)', lineHeight: '1.02', letterSpacing: '-0.025em' }}>
+            <h2 className="numu-heading font-display mt-5">
               Material first, local first, system first.
             </h2>
           </div>
@@ -146,7 +144,7 @@ export default function AboutPage() {
             ].map(([title, body]) => (
               <div key={title} className="pb-6" style={{ borderBottom: BORDER }}>
                 <p className="font-display mb-3" style={{ fontSize: '1.5rem', lineHeight: 1, letterSpacing: '-0.02em' }}>{title}</p>
-                <p className="font-sans leading-[1.8]" style={{ fontSize: '0.98rem', opacity: 0.62 }}>{body}</p>
+                <p className="numu-muted numu-body font-sans leading-[1.8]">{body}</p>
               </div>
             ))}
           </div>
@@ -154,7 +152,7 @@ export default function AboutPage() {
       </section>
 
       <section className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
-        <div className="max-w-[1120px] mx-auto">
+        <div className="max-w-[1440px] mx-auto">
           <Label>Explore next</Label>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-px mt-6" style={{ backgroundColor: 'rgba(128,128,128,0.12)' }}>
             {[
@@ -169,7 +167,7 @@ export default function AboutPage() {
                 style={{ backgroundColor: 'rgba(26,23,20,0.025)', color: 'inherit', textDecoration: 'none' }}
               >
                 <p className="font-display mb-3" style={{ fontSize: '2rem', lineHeight: 0.95, letterSpacing: '-0.03em' }}>{title}</p>
-                <p className="font-sans leading-[1.75]" style={{ fontSize: '0.94rem', opacity: 0.6 }}>{body}</p>
+                <p className="numu-muted numu-body font-sans leading-[1.75]">{body}</p>
               </Link>
             ))}
           </div>

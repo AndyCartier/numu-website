@@ -19,6 +19,8 @@ export default function Analytics() {
 
   useEffect(() => {
     function onClick(event: MouseEvent) {
+      const entry = event.target instanceof Element ? event.target.closest<HTMLElement>('a[data-tile-entry]')?.dataset.tileEntry : undefined
+      if (entry) window.gtag?.('event', 'tile_entry', { entry })
       const href = event.target instanceof Element ? event.target.closest('a')?.href : undefined
       const method = href?.startsWith('mailto:') ? 'email' : href?.startsWith('https://wa.me/') ? 'whatsapp' : null
       if (method) window.gtag?.('event', 'contact_click', { method })

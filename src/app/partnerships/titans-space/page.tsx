@@ -111,16 +111,16 @@ const DIRECTIONS = [
 ]
 
 function PageLabel({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
-  return <p className="font-sans uppercase tracking-[0.18em] mb-5" style={{ fontSize: '0.75rem', opacity: light ? 0.72 : 0.6 }}>{children}</p>
+  return <p className="numu-small font-sans uppercase tracking-[0.18em] mb-5" style={{ color: light ? 'var(--canvas)' : 'var(--ink-secondary)' }}>{children}</p>
 }
 
 function PageSection({ id, label, title, children }: { id: string; label: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="px-6 md:px-12 py-20 md:py-28" style={{ borderTop: BORDER }}>
-      <div className="max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-16">
+    <section id={id} className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
+      <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-16">
         <div>
           <PageLabel>{label}</PageLabel>
-          <h2 className="font-display" style={{ fontSize: 'clamp(2rem, 4vw, 3.8rem)', lineHeight: '1', letterSpacing: '-0.035em' }}>{title}</h2>
+          <h2 className="numu-heading font-display">{title}</h2>
         </div>
         <div className="space-y-5">{children}</div>
       </div>
@@ -129,7 +129,7 @@ function PageSection({ id, label, title, children }: { id: string; label: string
 }
 
 function Body({ children, strong = false }: { children: React.ReactNode; strong?: boolean }) {
-  return <p className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: strong ? 0.74 : 0.64 }}>{children}</p>
+  return <p className="numu-body font-sans leading-[1.85]" style={{ color: strong ? 'inherit' : 'var(--ink-secondary)' }}>{children}</p>
 }
 
 // Restrained diagram: the same growth loop on Earth today and as an open research question elsewhere.
@@ -143,20 +143,20 @@ function LoopDiagram() {
           { label: 'Extreme environments · research', note: 'Which inputs exist, what growth needs, what the part must survive. Open questions.', solid: false },
         ].map(column => (
           <div key={column.label} className="p-6 md:p-7" style={{ backgroundColor: '#f5f1e8' }}>
-            <p className="font-sans uppercase tracking-[0.14em] mb-5" style={{ fontSize: '0.75rem', opacity: 0.66 }}>{column.label}</p>
+            <p className="numu-muted numu-small font-sans uppercase tracking-[0.14em] mb-5">{column.label}</p>
             <ol style={{ borderLeft: `1px ${column.solid ? 'solid' : 'dashed'} rgba(26,23,20,0.38)`, marginLeft: 4 }}>
               {steps.map((step, index) => (
-                <li key={step} className="font-sans relative" style={{ listStyle: 'none', paddingLeft: 20, paddingBottom: index < steps.length - 1 ? 16 : 0, fontSize: '0.875rem', lineHeight: 1.3, opacity: column.solid ? 0.82 : 0.62 }}>
+                <li key={step} className="numu-body font-sans relative" style={{ listStyle: 'none', paddingLeft: 20, paddingBottom: index < steps.length - 1 ? 16 : 0, color: column.solid ? 'inherit' : 'var(--ink-secondary)' }}>
                   <span aria-hidden style={{ position: 'absolute', left: -5, top: 4, width: 9, height: 9, borderRadius: '50%', border: '1px solid #1a1714', backgroundColor: column.solid ? '#1a1714' : '#f5f1e8' }} />
                   {step}
                 </li>
               ))}
             </ol>
-            <p className="font-sans mt-6 leading-[1.6]" style={{ fontSize: '0.8rem', opacity: 0.6 }}>{column.note}</p>
+            <p className="numu-muted numu-body font-sans mt-6 leading-[1.6]">{column.note}</p>
           </div>
         ))}
       </div>
-      <figcaption className="font-sans mt-3" style={{ fontSize: '0.75rem', opacity: 0.55 }}>Solid: practised by NUMU today. Open: research questions explored under the MoU.</figcaption>
+      <figcaption className="numu-muted numu-small font-sans mt-3">Solid: practised by NUMU today. Open: research questions explored under the MoU.</figcaption>
     </figure>
   )
 }
@@ -167,9 +167,9 @@ function ReadingList({ items }: { items: typeof READING.tsi }) {
       {items.map((item, index) => (
         <li key={item.href} className={items.length % 2 === 1 && index === items.length - 1 ? 'md:col-span-2' : ''} style={{ listStyle: 'none', backgroundColor: '#f5f1e8' }}>
           <a href={item.href} target="_blank" rel="noopener noreferrer" className="block h-full p-6 md:p-7 tsi-reading" style={{ color: 'inherit', textDecoration: 'none' }}>
-            <p className="font-sans uppercase tracking-[0.12em]" style={{ fontSize: '0.75rem', opacity: 0.6 }}>{item.source} · {item.date}</p>
+            <p className="numu-muted numu-small font-sans uppercase tracking-[0.12em]">{item.source} · {item.date}</p>
             <p className="font-display mt-3" style={{ fontSize: '1.3rem', lineHeight: 1.2 }}>{item.title} <span aria-hidden style={{ opacity: 0.5 }}>↗</span></p>
-            <p className="font-sans mt-3 leading-[1.7]" style={{ fontSize: '0.86rem', opacity: 0.66 }}>{item.summary}</p>
+            <p className="numu-muted numu-body font-sans mt-3 leading-[1.7]">{item.summary}</p>
             <span className="sr-only"> (opens an external site)</span>
           </a>
         </li>
@@ -185,7 +185,7 @@ export default function TitansSpacePartnershipPage() {
       <SubpageNav currentPath="/partnerships/titans-space" />
 
       {/* 01 — Partnership */}
-      <header className="relative overflow-hidden" style={{ backgroundColor: '#0d0c0b', color: '#f5f1e8' }}>
+      <header className="numu-inverse relative overflow-hidden" style={{ backgroundColor: '#0d0c0b', color: '#f5f1e8' }}>
         <div className="absolute inset-0" aria-hidden={false}>
           <Image src={heroImage} alt="The lunar terminator, where day meets night, photographed by the Artemis II crew" data-lightbox="off" fill priority className="object-cover" style={{ objectPosition: '70% 40%', opacity: 0.9 }} sizes="100vw" />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(13,12,11,0.94) 0%, rgba(13,12,11,0.7) 45%, rgba(13,12,11,0.05) 100%)' }} />
@@ -193,10 +193,10 @@ export default function TitansSpacePartnershipPage() {
         <div className="relative px-6 md:px-12 pt-24 md:pt-36 pb-20 md:pb-28">
           <div className="max-w-[1440px] mx-auto">
             <PageLabel light>01 — Partnership · Exploratory research</PageLabel>
-            <h1 className="font-display max-w-4xl" style={{ fontSize: 'clamp(2.8rem, 7.4vw, 7.6rem)', lineHeight: '0.92', letterSpacing: '-0.045em' }}>
+            <h1 className="numu-title font-display max-w-4xl">
               NUMU × Titans Space Industries
             </h1>
-            <p className="font-sans leading-[1.75] max-w-xl mt-8" style={{ fontSize: '1.0625rem', opacity: 0.8 }}>
+            <p className="numu-muted font-sans leading-[1.75] max-w-xl mt-8" style={{ fontSize: '1.0625rem' }}>
               Under a non-binding Memorandum of Understanding effective 28 May 2026, NUMU is the Bio-Materials and ISRU Composites Partner of Titans Space Industries. The work is research: what grown materials could mean where every kilogram has to be carried.
             </p>
             <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-px max-w-3xl" style={{ backgroundColor: 'rgba(245,241,232,0.16)' }}>
@@ -207,14 +207,14 @@ export default function TitansSpacePartnershipPage() {
                 ['Stage', 'Exploratory research'],
               ].map(([label, value]) => (
                 <div key={label} className="px-4 py-5" style={{ backgroundColor: 'rgba(13,12,11,0.72)' }}>
-                  <p className="font-sans uppercase tracking-[0.14em] mb-2" style={{ fontSize: '0.75rem', opacity: 0.6 }}>{label}</p>
-                  <p className="font-sans leading-snug" style={{ fontSize: '0.86rem', opacity: 0.9 }}>{value}</p>
+                  <p className="numu-muted numu-small font-sans uppercase tracking-[0.14em] mb-2">{label}</p>
+                  <p className="numu-muted numu-body font-sans leading-snug">{value}</p>
                 </div>
               ))}
             </div>
           </div>
         </div>
-        <p className="relative px-6 md:px-12 pb-5 font-sans text-right" style={{ fontSize: '0.75rem', opacity: 0.55 }}>
+        <p className="numu-muted numu-small relative px-6 md:px-12 pb-5 font-sans text-right">
           The Moon’s terminator, photographed by the Artemis II crew, 6 April 2026. Image: NASA.
         </p>
       </header>
@@ -235,16 +235,16 @@ export default function TitansSpacePartnershipPage() {
       </PageSection>
 
       {/* 03 — Research directions */}
-      <section id="research-directions" className="px-6 md:px-12 py-20 md:py-28" style={{ borderTop: BORDER }}>
-        <div className="max-w-[1180px] mx-auto">
+      <section id="research-directions" className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
+        <div className="max-w-[1440px] mx-auto">
           <PageLabel>03 — Research directions</PageLabel>
-          <h2 className="font-display max-w-3xl mb-12" style={{ fontSize: 'clamp(2rem, 4vw, 3.8rem)', lineHeight: '1', letterSpacing: '-0.035em' }}>Six questions we are exploring.</h2>
+          <h2 className="numu-heading font-display max-w-3xl mb-12">Six questions we are exploring.</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px" style={{ backgroundColor: 'rgba(128,128,128,0.15)' }}>
             {DIRECTIONS.map(item => (
               <div key={item.n} className="p-6 md:p-7" style={{ backgroundColor: '#f5f1e8' }}>
-                <p className="font-sans uppercase tracking-[0.14em]" style={{ fontSize: '0.75rem', opacity: 0.55 }}>{item.n} · Exploratory</p>
+                <p className="numu-muted numu-small font-sans uppercase tracking-[0.14em]">{item.n} · Exploratory</p>
                 <p className="font-display mt-3" style={{ fontSize: '1.4rem', lineHeight: 1.15 }}>{item.title}</p>
-                <p className="font-sans mt-3 leading-[1.7]" style={{ fontSize: '0.88rem', opacity: 0.66 }}>{item.text}</p>
+                <p className="numu-muted numu-body font-sans mt-3 leading-[1.7]">{item.text}</p>
               </div>
             ))}
           </div>
@@ -252,22 +252,22 @@ export default function TitansSpacePartnershipPage() {
       </section>
 
       {/* 04 — From Earth to extreme environments */}
-      <section id="earth-to-extreme" className="px-6 md:px-12 py-20 md:py-28" style={{ borderTop: BORDER }}>
-        <div className="max-w-[1180px] mx-auto">
+      <section id="earth-to-extreme" className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
+        <div className="max-w-[1440px] mx-auto">
           <PageLabel>04 — From Earth to extreme environments</PageLabel>
-          <h2 className="font-display max-w-3xl" style={{ fontSize: 'clamp(2rem, 4vw, 3.8rem)', lineHeight: '1', letterSpacing: '-0.035em' }}>Two surfaces, one question.</h2>
+          <h2 className="numu-heading font-display max-w-3xl">Two surfaces, one question.</h2>
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-4">
             <figure>
               <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 3', backgroundColor: 'rgba(26,23,20,0.05)' }}>
                 <Image src={materialImage} alt="A solid PALMYCO™ sample block grown by NUMU from date-palm fibre, labelled C-02" data-lightbox-caption="PALMYCO™ sample block C-02, grown by NUMU from UAE date-palm fibre." fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
               </div>
-              <figcaption className="font-sans mt-3" style={{ fontSize: '0.75rem', opacity: 0.6 }}>PALMYCO™ sample block C-02, grown in Dubai from UAE date-palm fibre. Photograph: NUMU.</figcaption>
+              <figcaption className="numu-muted numu-small font-sans mt-3">PALMYCO™ sample block C-02, grown in Dubai from UAE date-palm fibre. Photograph: NUMU.</figcaption>
             </figure>
             <figure>
               <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 3', backgroundColor: '#0d0c0b' }}>
                 <Image src={craterImage} alt="Vavilov Crater on the far side of the Moon in low-angle light" data-lightbox-caption="Vavilov Crater on the rim of the Hertzsprung basin, photographed by the Artemis II crew, 6 April 2026. Image: NASA." fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
               </div>
-              <figcaption className="font-sans mt-3" style={{ fontSize: '0.75rem', opacity: 0.6 }}>Vavilov Crater, lunar far side, photographed by the Artemis II crew, 6 April 2026. Image: NASA.</figcaption>
+              <figcaption className="numu-muted numu-small font-sans mt-3">Vavilov Crater, lunar far side, photographed by the Artemis II crew, 6 April 2026. Image: NASA.</figcaption>
             </figure>
           </div>
           <div className="mt-14 grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-10 lg:gap-16">
@@ -296,16 +296,16 @@ export default function TitansSpacePartnershipPage() {
         </Body>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-px pt-4" style={{ backgroundColor: 'rgba(128,128,128,0.15)' }}>
           <div className="p-6" style={{ backgroundColor: 'rgba(26,23,20,0.025)' }}>
-            <p className="font-sans uppercase tracking-[0.14em] mb-4" style={{ fontSize: '0.75rem', opacity: 0.6 }}>What NUMU contributes</p>
-            <ul className="space-y-2 font-sans" style={{ fontSize: '0.88rem', opacity: 0.74 }}>
+            <p className="numu-muted numu-small font-sans uppercase tracking-[0.14em] mb-4">What NUMU contributes</p>
+            <ul className="space-y-2 font-sans numu-body numu-muted">
               <li>Growing and stabilising mycelium composites at production scale</li>
               <li>Feedstock selection from agricultural residue</li>
               <li>Material samples and documented process knowledge</li>
             </ul>
           </div>
           <div className="p-6" style={{ backgroundColor: 'rgba(26,23,20,0.025)' }}>
-            <p className="font-sans uppercase tracking-[0.14em] mb-4" style={{ fontSize: '0.75rem', opacity: 0.6 }}>What this is not</p>
-            <ul className="space-y-2 font-sans" style={{ fontSize: '0.88rem', opacity: 0.74 }}>
+            <p className="numu-muted numu-small font-sans uppercase tracking-[0.14em] mb-4">What this is not</p>
+            <ul className="space-y-2 font-sans numu-body numu-muted">
               <li>No NUMU material has been tested in space</li>
               <li>No flight-qualified or certified spacecraft components</li>
               <li>No life-support hardware is developed under the MoU</li>
@@ -316,7 +316,7 @@ export default function TitansSpacePartnershipPage() {
           <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 5', backgroundColor: 'rgba(26,23,20,0.04)' }}>
             <Image src="/images/partnerships/tsi-announcement-04.jpg" alt="The first page of the memorandum of understanding between NUMU Biotech FZCO and Titans Space Industries" data-lightbox-caption="The memorandum of understanding between NUMU Biotech FZCO and Titans Space Industries. Details intentionally out of focus." fill className="object-cover" sizes="(max-width: 768px) 100vw, 28rem" />
           </div>
-          <figcaption className="font-sans mt-3" style={{ fontSize: '0.75rem', opacity: 0.6 }}>The memorandum, first page. Details intentionally out of focus.</figcaption>
+          <figcaption className="numu-muted numu-small font-sans mt-3">The memorandum, first page. Details intentionally out of focus.</figcaption>
         </figure>
       </PageSection>
 
@@ -332,14 +332,14 @@ export default function TitansSpacePartnershipPage() {
       </PageSection>
 
       {/* 06 — Reading */}
-      <section id="research-and-perspectives" className="px-6 md:px-12 py-20 md:py-28" style={{ borderTop: BORDER }}>
-        <div className="max-w-[1180px] mx-auto">
+      <section id="research-and-perspectives" className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
+        <div className="max-w-[1440px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-8 lg:gap-16 mb-12">
             <div>
               <PageLabel>06 — Research &amp; perspectives</PageLabel>
-              <h2 className="font-display" style={{ fontSize: 'clamp(2rem, 4vw, 3.8rem)', lineHeight: '1', letterSpacing: '-0.035em' }}>Further reading.</h2>
+              <h2 className="numu-heading font-display">Further reading.</h2>
             </div>
-            <p className="font-sans leading-[1.75] self-end" style={{ fontSize: '0.88rem', opacity: 0.6 }}>
+            <p className="numu-muted numu-body font-sans leading-[1.75] self-end">
               A short, curated list. The first group is published by Titans Space Industries; the second gives independent context on ISRU and mycelium for space. These are external publications: NUMU is not an author, and inclusion does not imply endorsement either way.
             </p>
           </div>
@@ -351,12 +351,12 @@ export default function TitansSpacePartnershipPage() {
       </section>
 
       {/* 07 — Collaboration */}
-      <section id="research-collaboration" className="px-6 md:px-12 py-20 md:py-28" style={{ borderTop: BORDER }}>
-        <div className="max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-end">
+      <section id="research-collaboration" className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-end">
           <div>
             <PageLabel>07 — Research collaboration</PageLabel>
-            <h2 className="font-display mb-6" style={{ fontSize: 'clamp(2.4rem, 5.5vw, 5.6rem)', lineHeight: '0.94', letterSpacing: '-0.045em' }}>Working on materials for constrained environments?</h2>
-            <p className="font-sans leading-[1.8] max-w-xl" style={{ fontSize: '0.98rem', opacity: 0.66 }}>
+            <h2 className="numu-heading font-display mb-6">Working on materials for constrained environments?</h2>
+            <p className="numu-muted numu-body font-sans leading-[1.8] max-w-xl">
               Universities, agencies and companies researching bio-based materials, ISRU or closed-loop systems can contact NUMU about samples, data exchange and joint work.
             </p>
           </div>

@@ -35,6 +35,8 @@ const nextConfig = {
   // The image gallery was retired in October 2026; send any old links to the product catalogue.
   async redirects() {
     return [
+      // Short address for posts and print; the tags count these visits apart in the analytics.
+      { source: '/tile', destination: '/design-your-tile?utm_source=tile&utm_medium=short_link', permanent: false },
       { source: '/collections', destination: '/shop', permanent: true },
       { source: '/investor-deck', destination: '/?mode=investor', permanent: false },
     ]

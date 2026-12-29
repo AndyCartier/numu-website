@@ -5,6 +5,7 @@ import GrowButton from '@/components/eggs/GrowButton'
 import { CHAPTERS } from '@/lib/chapters'
 
 const FOOTER_LINKS = [
+  ['/design-your-tile', 'Design your tile'] as const,
   ...CHAPTERS.map(c => [c.href, c.name] as const),
   ['/faq', 'FAQ'] as const,
 ]
@@ -60,7 +61,7 @@ function FooterClose() {
             <a href={`mailto:${NUMU_NAP.email}`} className="numu-footer-mail">{NUMU_NAP.email}</a>
           </div>
           <nav aria-label="Footer navigation" className="numu-footer-nav">
-            {FOOTER_LINKS.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+            {FOOTER_LINKS.map(([href, label]) => <Link key={href} href={href} data-tile-entry={href === '/design-your-tile' ? 'footer' : undefined}>{label}</Link>)}
             {APPLICATION_LINKS.map(([href, label]) => <Link key={href} href={href} className="numu-footer-app">{label}</Link>)}
           </nav>
           <address className="numu-footer-address">

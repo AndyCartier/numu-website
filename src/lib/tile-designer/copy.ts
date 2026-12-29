@@ -8,17 +8,17 @@ import { representativeFinish } from './arrangement'
  */
 export const COPY = {
   meta: {
-    title: 'Design your own tile | NUMU',
+    title: 'Design your tile | NUMU',
     description:
       'Shape a tile in grown mycelium and date-palm fibre, see it in a room or on your own wall, and send NUMU a brief. By NUMU, Dubai.',
-    ogAlt: 'A lobby wall of tiles shaped in the NUMU tile designer. Visualisation study.',
+    ogAlt: 'A wall of white, brown and orange relief tiles, mixed. Visualisation study.',
     /** A shared design link's preview. */
     designTitle: '{name}, a tile study | NUMU',
-    designDescription: '{name}, {values}. A tile shaped in the NUMU tile designer. Open the link to see it close up and in a room.',
+    designDescription: '{name}, {values}. Made with NUMU’s Design your tile. Open the link to see it close up and in a room.',
     designAlt: 'Drawing of a tile: {name}, {values}. Visualisation study {code}.',
   },
-  eyebrow: 'Design your own tile',
-  title: 'Design your own tile',
+  eyebrow: 'Design your tile',
+  title: 'Design your tile',
   intro:
     'Shape a tile in a grown material, then see it in a room or on a photo of your own wall.',
   /** The opening: the line the wall label shows while the tile rises, before its name. */
@@ -282,7 +282,7 @@ export const COPY = {
     rendering: 'Preparing the pictures',
     noGl: 'The pictures need a browser with 3D graphics turned on. Everything else on this sheet is complete.',
     invalid: 'This sheet link is not complete. Open the designer from your design link and try again.',
-    open: 'Open the tile designer',
+    open: 'Design your tile',
   },
   /** Words drawn into the card and the share image (canvas). */
   card: { site: 'numu.bio' },
@@ -318,7 +318,7 @@ export const COPY = {
   tag: 'VISUALISATION STUDY',
   /** Shown if the designer cannot start (no scripts, or its code fails to load). */
   unavailable: {
-    text: 'The tile designer could not start in this browser. You can still tell us about your wall.',
+    text: 'Design your tile could not start in this browser. You can still tell us about your wall.',
     link: 'Contact NUMU',
   },
   loading: 'Preparing the tile',

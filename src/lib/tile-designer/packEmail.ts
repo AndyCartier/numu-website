@@ -46,7 +46,7 @@ export function buildPackTeamEmail(lead: CleanLead): BuiltEmail {
       ],
       button: { label: 'Open the design', href: esc(lead.designLink) },
       signed: false,
-      footer: 'Sent by the tile designer on numu.bio. Internal, please do not forward outside NUMU.',
+      footer: 'Sent from Design your tile on numu.bio. Internal, please do not forward outside NUMU.',
     }),
   }
 }

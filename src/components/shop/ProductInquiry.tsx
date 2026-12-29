@@ -97,14 +97,14 @@ export default function ProductInquiry({ productId, productName, slug, variants,
     return (
       <div role="status" className="py-6">
         <p className="font-display" style={{ fontSize: 'clamp(1.8rem,3vw,2.4rem)', lineHeight: 1.1 }}>{general ? 'Thank you. Your project enquiry has reached NUMU.' : `Thank you. Your inquiry about ${productName} has reached NUMU.`}</p>
-        <p className="font-sans mt-4 leading-[1.7]" style={{ fontSize: '.9rem', opacity: .66 }}>The team in Dubai will reply to the email address you provided.</p>
+        <p className="numu-muted numu-body font-sans mt-4 leading-[1.7]">The team in Dubai will reply to the email address you provided.</p>
       </div>
     )
   }
 
   return (
     <form ref={formRef} onChange={saveDraft} onSubmit={submit} aria-busy={status === 'sending'} className="numu-project-form grid gap-6" aria-describedby={`${id}-note`}>
-      {!general && <p className="font-sans uppercase tracking-[.14em]" style={{ fontSize: '.625rem', opacity: .6 }}>{booking === 'session' ? 'Booking request for' : booking === 'interest' ? 'Registering interest in' : 'Inquiry for'} <strong style={{ fontWeight: 600 }}>{productName}</strong></p>}
+      {!general && <p className="numu-muted numu-small font-sans uppercase tracking-[.14em]">{booking === 'session' ? 'Booking request for' : booking === 'interest' ? 'Registering interest in' : 'Inquiry for'} <strong style={{ fontWeight: 600 }}>{productName}</strong></p>}
       <div className="grid sm:grid-cols-2 gap-6">
         <label className="font-sans" style={labelStyle}>Name<input required name="name" autoComplete="name" maxLength={120} className={field} /></label>
         <label className="font-sans" style={labelStyle}>Email<input required type="email" name="email" autoComplete="email" maxLength={254} className={field} /></label>
@@ -146,8 +146,8 @@ export default function ProductInquiry({ productId, productName, slug, variants,
       </div>
       {status === 'error' && (
         <div role="alert" className="p-5" style={{ border: '1px solid rgba(128,128,128,.3)' }}>
-          <p className="font-sans" style={{ fontSize: '.85rem' }}>{error}</p>
-          <p className="font-sans mt-2 leading-[1.6]" style={{ fontSize: '.8rem', opacity: .72 }}>
+          <p className="numu-body font-sans">{error}</p>
+          <p className="numu-muted numu-body font-sans mt-2 leading-[1.6]">
             We could not confirm delivery. You can email us directly; your details are already filled in:{' '}
             <a href={fallback} style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>email {NUMU_NAP.email}</a>
           </p>

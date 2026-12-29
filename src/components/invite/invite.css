@@ -1,0 +1,70 @@
+/* The tile designer's ways in: menu button, home section, picture bands, contact card, invitation card. */
+.tile-cta { display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:52px; padding:0 26px; background:#f5f1e8; color:#1a1714; font:500 1rem/1 var(--font-sans); text-decoration:none; white-space:nowrap; transition:background-color .25s var(--ease-out); }
+.tile-cta:hover { background:#dfd2bb; }
+.tile-cta span { transition:transform .25s var(--ease-out); }
+.tile-cta:hover span { transform:translateX(4px); }
+:is(.tile-cta, .tile-home-pause, .tile-card a, .tile-card button):focus-visible { outline:2px solid #f5f1e8; outline-offset:3px; }
+
+.tile-nav { display:inline-flex; align-items:center; gap:.28em; min-height:44px; padding:0 16px; background:#1a1714; color:#f5f1e8; font:500 .875rem/1.1 var(--font-sans); text-decoration:none; white-space:nowrap; transition:background-color .25s var(--ease-out); }
+.tile-nav:hover { background:#6f5a40; }
+.tile-nav.is-dark { background:#f5f1e8; color:#1a1714; }
+/* Eight links and the button in one row on small laptops. */
+@media (min-width: 1280px) and (max-width: 1399px) { nav .numu-nav-link { letter-spacing:.07em; } }
+@media (max-width: 639px) {
+  .tile-nav { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; padding:0 10px; font-size:.75rem; }
+}
+.mobile-navigation nav a.tile-menu { background:#1a1714; color:#f5f1e8; margin:4px -10px 6px; padding:14px 12px; border:0; font-size:1rem; }
+
+.tile-home { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,9fr); background:#14110e; color:#f5f1e8; scroll-margin-top:var(--nav-h); overflow:clip; }
+.tile-home-media { position:relative; order:2; min-height:min(78svh, 760px); background:#d8c9ad; }
+.tile-home-media :is(img, video) { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:42% 50%; display:block; }
+.tile-home-copy { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:72px 40px 72px 48px; }
+.tile-home-copy h2 { font-size:clamp(3rem,5.2vw,5.5rem); line-height:.95; letter-spacing:-.035em; font-weight:400; margin:0 0 28px; }
+.tile-home-copy p { font-size:clamp(1.125rem,1.4vw,1.3rem); line-height:1.5; color:#e4dccd; margin:0 0 36px; max-width:22em; }
+.tile-home-copy .tile-home-note { font-size:.8125rem; color:#b5a998; margin:28px 0 0; }
+.tile-home-pause { position:absolute; right:16px; bottom:16px; width:44px; height:44px; display:grid; place-items:center; background:rgba(20,17,14,.72); color:#f5f1e8; border:0; cursor:pointer; }
+.tile-home-pause:hover { background:#14110e; }
+@media (max-width: 900px) {
+  .tile-home { grid-template-columns:1fr; }
+  .tile-home-media { order:0; min-height:0; aspect-ratio:1; max-height:74svh; width:100%; }
+  .tile-home-copy { padding:44px 24px 56px; }
+  .tile-home-copy .tile-cta { width:100%; }
+}
+
+.tile-band { margin:0; background:#14110e; color:#f5f1e8; }
+.tile-band img { display:block; width:100%; height:auto; max-height:640px; object-fit:cover; }
+.tile-band-copy { max-width:1536px; margin-inline:auto; padding:32px 48px 36px; display:flex; align-items:center; justify-content:space-between; gap:24px 48px; }
+.tile-band-title { font-size:clamp(1.75rem,3vw,2.75rem); line-height:1.08; letter-spacing:-.02em; margin:0 0 10px; }
+.tile-band-line { font-size:1.0625rem; line-height:1.55; color:#e4dccd; margin:0; }
+.tile-band-line span { display:block; margin-top:6px; font-size:.8125rem; color:#b5a998; }
+/* Last on its page: keep it apart from the black footer. */
+.tile-band.is-last { margin-bottom:clamp(64px,8vw,112px); }
+@media (max-width: 700px) {
+  .tile-band-copy { flex-direction:column; align-items:stretch; padding:28px 24px 32px; }
+}
+
+.tile-contact { display:grid; grid-template-columns:136px minmax(0,1fr); max-width:440px; margin:32px 0; background:#14110e; color:#f5f1e8; text-decoration:none; }
+.tile-contact img { width:100%; height:100%; min-height:124px; object-fit:cover; display:block; }
+.tile-contact-copy { display:flex; flex-direction:column; justify-content:center; gap:6px; padding:16px 18px; font:400 .875rem/1.4 var(--font-sans); color:#e4dccd; }
+.tile-contact strong { font-weight:400; font-size:1.375rem; line-height:1.15; color:#f5f1e8; }
+.tile-contact:hover strong { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+
+.tile-card { position:fixed; right:24px; bottom:24px; z-index:44; display:flex; align-items:stretch; width:min(400px, calc(100vw - 48px)); background:#14110e; color:#f5f1e8; box-shadow:0 14px 40px rgba(20,17,14,.28); animation:tile-card-in .6s var(--ease-out) both; transition:opacity .25s, visibility .25s; }
+.tile-card[data-away] { opacity:0; visibility:hidden; }
+.tile-card-link { flex:1; min-width:0; display:grid; grid-template-columns:120px minmax(0,1fr); color:inherit; text-decoration:none; }
+.tile-card-media { display:block; height:120px; overflow:hidden; background:#d8c9ad; }
+.tile-card-media :is(img, video) { width:100%; height:100%; object-fit:cover; display:block; }
+.tile-card-copy { display:flex; flex-direction:column; justify-content:center; gap:6px; padding:12px 0 12px 18px; font:400 .875rem/1.35 var(--font-sans); color:#e4dccd; }
+.tile-card-copy strong { font-weight:400; font-size:1.3125rem; line-height:1.15; color:#f5f1e8; }
+.tile-card-link:hover strong { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+.tile-card button { flex:none; width:48px; height:48px; display:grid; place-items:center; background:none; border:0; color:inherit; cursor:pointer; }
+@keyframes tile-card-in { from { opacity:0; transform:translateY(24px); } }
+@media (max-width: 639px) {
+  .tile-card { left:0; right:0; bottom:0; width:auto; align-items:center; padding-bottom:env(safe-area-inset-bottom, 0px); }
+  .tile-card-link { grid-template-columns:64px minmax(0,1fr); }
+  .tile-card-media { height:64px; }
+  .tile-card-copy { gap:2px; padding:6px 0 6px 14px; font-size:.8125rem; }
+  .tile-card-copy strong { font-size:1.125rem; }
+}
+@media (prefers-reduced-motion: reduce) { .tile-card { animation:none; transition:none; } :is(.tile-cta, .tile-cta span, .tile-nav) { transition:none; } }
+@media print { .tile-card, .tile-nav { display:none; } }

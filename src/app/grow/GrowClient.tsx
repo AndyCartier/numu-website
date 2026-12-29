@@ -1,5 +1,6 @@
 'use client'
 
+import { SubpageNav } from '@/components/SubpageNav'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -199,7 +200,7 @@ function Marquee() {
         aria-hidden="true"
       >
         {items.map((t, i) => (
-          <span key={i} className="uppercase text-label tracking-[0.2em] flex items-center gap-10" style={{ opacity: 0.6 }}>
+          <span key={i} className="uppercase text-label tracking-[0.2em] flex items-center gap-10 numu-muted">
             {t}
             <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="2" fill={WARM_MID} /></svg>
           </span>
@@ -219,7 +220,7 @@ function ArrowButton({ children, onClick, type = 'button', disabled, dark = true
       disabled={disabled}
       whileHover={disabled ? undefined : { y: -2 }}
       whileTap={disabled ? undefined : { scale: 0.98 }}
-      className={`group relative overflow-hidden whitespace-nowrap justify-center uppercase tracking-[0.14em] text-xs px-7 py-4 inline-flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
+      className={`group relative overflow-hidden numu-pilot-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
       style={dark ? { backgroundColor: CHARCOAL, color: CREAM, opacity: disabled ? 0.6 : 1 } : { border: BORDER, color: CHARCOAL }}
     >
       <span className="absolute inset-0 -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out" style={{ backgroundColor: dark ? WARM_DARK : 'rgba(178,155,127,0.18)' }} aria-hidden="true" />
@@ -231,7 +232,7 @@ function ArrowButton({ children, onClick, type = 'button', disabled, dark = true
 
 function TypedText({ text, start, delay = 0 }: { text: string; start: boolean; delay?: number }) {
   const reduce = useReducedMotion()
-  const [n, setN] = useState(reduce ? text.length : 0)
+  const [n, setN] = useState(0)
   useEffect(() => {
     if (!start || reduce) { if (reduce) setN(text.length); return }
     let i = 0
@@ -275,14 +276,14 @@ function BriefCard({ brief, example = false }: { brief: Brief | null; example?: 
       initial={{ opacity: 0, y: 24 }}
       animate={inView ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: reduce ? 0 : 0.7, ease: EASE }}
-      className="relative p-6 md:p-8 shadow-[0_30px_60px_-30px_rgba(26,23,20,0.35)]"
+      className="relative p-6 md:p-8"
       style={{ border: BORDER, backgroundColor: 'rgba(250,247,240,0.94)' }}
     >
       <div className="flex items-center justify-between mb-5">
         <p className="uppercase text-label tracking-[0.18em]" style={{ color: WARM_DARK }}>
           {example ? 'Example · coffee gift tin' : 'Your one-page brief'}
         </p>
-        <span className="uppercase text-[0.6rem] tracking-[0.2em] px-2 py-1" style={{ border: BORDER, opacity: 0.6 }}>
+        <span className="uppercase numu-small tracking-[0.2em] px-2 py-1" style={{ border: BORDER, color: 'var(--ink-secondary)' }}>
           {example ? 'Sample' : 'Ready to share'}
         </span>
       </div>
@@ -295,7 +296,7 @@ function BriefCard({ brief, example = false }: { brief: Brief | null; example?: 
             sizes="(max-width: 1024px) 100vw, 40vw"
             className="object-cover object-[70%_50%]"
           />
-          <span className="absolute left-2 bottom-2 uppercase text-[0.55rem] tracking-[0.18em] px-2 py-1" style={{ backgroundColor: 'rgba(245,241,232,0.92)' }}>
+          <span className="absolute left-2 bottom-2 uppercase numu-small tracking-[0.18em] px-2 py-1" style={{ backgroundColor: 'rgba(245,241,232,0.92)' }}>
             AI concept illustration
           </span>
         </div>
@@ -310,7 +311,7 @@ function BriefCard({ brief, example = false }: { brief: Brief | null; example?: 
             className="grid grid-cols-[9.5rem_1fr] gap-3 text-sm max-sm:grid-cols-1 max-sm:gap-0.5 pb-4"
             style={{ borderBottom: i < rows.length - 1 ? '1px dashed rgba(26,23,20,0.12)' : undefined }}
           >
-            <dt className="uppercase text-label tracking-[0.14em] pt-0.5" style={{ opacity: 0.55 }}>{k}</dt>
+            <dt className="uppercase text-label tracking-[0.14em] pt-0.5 numu-muted">{k}</dt>
             <dd style={{ lineHeight: 1.55 }}>{example ? <TypedText text={v} start={inView} delay={400 + i * 650} /> : v}</dd>
           </motion.div>
         ))}
@@ -408,7 +409,7 @@ function MaterialImage() {
 
         <button
           onClick={() => { setExploring(!exploring); setActive(null) }}
-          className="absolute z-20 top-3 right-3 uppercase tracking-[0.14em] text-[0.65rem] px-3.5 py-2 inline-flex items-center gap-2 focus-visible:outline focus-visible:outline-2"
+          className="absolute z-20 top-3 right-3 uppercase tracking-[0.14em] numu-small px-3.5 py-2 inline-flex items-center gap-2 focus-visible:outline focus-visible:outline-2"
           style={{ backgroundColor: exploring ? CHARCOAL : 'rgba(245,241,232,0.94)', color: exploring ? CREAM : CHARCOAL }}
           aria-pressed={exploring}
         >
@@ -429,7 +430,7 @@ function MaterialImage() {
             style={{ backgroundColor: 'rgba(250,247,240,0.96)', border: BORDER, WebkitBackdropFilter: 'blur(6px)', backdropFilter: 'blur(6px)' }}
             aria-live="polite"
           >
-            <p className="uppercase text-[0.6rem] tracking-[0.2em] mb-1" style={{ opacity: 0.55 }}>
+            <p className="uppercase numu-small tracking-[0.2em] mb-1 numu-muted">
               {HOTSPOTS.findIndex(h => h.id === active.id) + 1} / {HOTSPOTS.length}
             </p>
             <p className="font-display text-xl mb-1.5">{active.title}</p>
@@ -444,7 +445,7 @@ function MaterialImage() {
         )}
       </AnimatePresence>
 
-      <figcaption className="mt-3 text-[0.68rem] uppercase tracking-[0.18em] flex items-center gap-2" style={{ opacity: 0.55 }}>
+      <figcaption className="mt-3 numu-small uppercase tracking-[0.18em] flex items-center gap-2 numu-muted">
         <span className="inline-block w-6 h-px" style={{ backgroundColor: CHARCOAL }} aria-hidden="true" />
         AI concept illustration
       </figcaption>
@@ -476,7 +477,7 @@ function ProgressRing({ value, size = 56 }: { value: number; size?: number }) {
 
 function ScoreRing({ score }: { score: number }) {
   const reduce = useReducedMotion()
-  const [shown, setShown] = useState(reduce ? score : 0)
+  const [shown, setShown] = useState(0)
   useEffect(() => {
     if (reduce) { setShown(score); return }
     let current = 0
@@ -505,7 +506,7 @@ function ScoreRing({ score }: { score: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-display text-6xl md:text-7xl leading-none">{shown}</span>
-        <span className="uppercase text-label tracking-[0.2em] mt-3" style={{ opacity: 0.5 }}>out of 10</span>
+        <span className="uppercase text-label tracking-[0.2em] mt-3 numu-muted">out of 10</span>
       </div>
     </div>
   )
@@ -713,7 +714,8 @@ export default function GrowClient() {
   })
 
   return (
-    <main className="relative min-h-screen font-sans overflow-x-hidden" style={{ backgroundColor: CREAM, color: CHARCOAL }}>
+    <main className="relative min-h-screen font-sans overflow-x-clip numu-pilot" style={{ backgroundColor: CREAM, color: CHARCOAL }}>
+      <SubpageNav currentPath="/grow" />
       <ScrollHairline />
 
       {/* Photograph as a soft background, washed in ivory, with growing threads and grain */}
@@ -724,18 +726,18 @@ export default function GrowClient() {
       </div>
       <div className="pointer-events-none fixed inset-0 z-40 opacity-[0.07] mix-blend-multiply" style={{ backgroundImage: GRAIN }} aria-hidden="true" />
 
-      <motion.header {...fadeUp(0)} className="relative z-10 flex items-center justify-between px-5 md:px-12 py-5" style={{ borderBottom: BORDER }}>
+      <motion.header {...fadeUp(0)} className="relative z-10 flex items-center justify-between px-6 md:px-12 py-5" style={{ borderBottom: BORDER }}>
         <Link href="/" className="font-display text-xl tracking-wide">NUMU</Link>
-        <span className="uppercase text-label tracking-[0.18em]" style={{ opacity: 0.6 }}>PALMYCO · Packaging pilot</span>
+        <span className="uppercase text-label tracking-[0.18em] numu-muted">PALMYCO · Packaging pilot</span>
       </motion.header>
 
-      <section className="relative z-10 grid lg:grid-cols-[0.92fr_1.08fr] gap-6 lg:gap-16 px-5 md:px-12 pt-8 md:pt-16 pb-14 max-w-7xl mx-auto items-center">
+      <section className="relative z-10 grid lg:grid-cols-[0.92fr_1.08fr] gap-6 lg:gap-16 px-6 md:px-12 pt-8 md:pt-16 pb-14 max-w-[1536px] mx-auto items-center">
         <div>
           <motion.p {...fadeUp(0.05)} className="uppercase text-label tracking-[0.2em] mb-5 flex items-center gap-3" style={{ color: WARM_DARK }}>
             <span className="inline-block w-8 h-px" style={{ backgroundColor: WARM_DARK }} aria-hidden="true" />
             Circular protective packaging · Made in the UAE
           </motion.p>
-          <RevealWords text="See your product in a grown insert" className="font-display text-[2.7rem] leading-[1.02] sm:text-6xl xl:text-[5.2rem] mb-6 tracking-[-0.01em]" />
+          <RevealWords text="See your product in a grown insert" className="font-display text-[2.7rem] leading-[1.02] sm:text-6xl xl:text-[4.5rem] mb-6 tracking-[-0.01em]" />
           <motion.p {...fadeUp(0.7)} className="text-base sm:text-lg max-w-lg mb-5 md:mb-8" style={{ opacity: 0.82, lineHeight: 1.6 }}>
             Pick one product that uses a foam or plastic insert. Find out if it’s a good candidate for a mycelium insert made in the UAE from regional agricultural waste.
           </motion.p>
@@ -785,7 +787,7 @@ export default function GrowClient() {
             key="signup"
             ref={formRef}
             exit={reduce ? undefined : { opacity: 0, y: -16, transition: { duration: 0.35 } }}
-            className="relative z-10 px-5 md:px-12 py-16 md:py-24 max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16 items-start scroll-mt-6"
+            className="relative z-10 px-6 md:px-12 py-16 md:py-24 max-w-[1536px] mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16 items-start scroll-mt-24"
           >
             <BriefCard brief={null} example />
             <div>
@@ -798,7 +800,7 @@ export default function GrowClient() {
                 <div><dt className="font-semibold">The biggest unknown</dt><dd>Find out what to resolve before committing to a prototype.</dd></div>
                 <div><dt className="font-semibold">One next action</dt><dd>Get a concrete step you can assign and a brief you can copy to your team.</dd></div>
               </dl>
-              <form onSubmit={handleSignup} noValidate className="flex flex-col sm:flex-row gap-3 max-w-lg">
+              <form onSubmit={handleSignup} noValidate className="flex flex-col sm:flex-row gap-3 max-w-xl">
                 <input
                   type="text"
                   tabIndex={-1}
@@ -821,14 +823,14 @@ export default function GrowClient() {
                   disabled={status === 'loading'}
                   aria-invalid={status === 'error'}
                   aria-describedby="grow-email-help grow-email-error"
-                  className="flex-1 min-w-0 px-5 py-4 outline-none text-base sm:text-sm transition-shadow focus:shadow-[0_0_0_1px_#4A3F34]"
+                  className="flex-1 min-w-0 px-5 py-4 outline-none text-base transition-shadow focus:shadow-[0_0_0_1px_#4A3F34]"
                   style={{ border: status === 'error' ? '1px solid #8a3b2a' : BORDER, backgroundColor: 'rgba(250,247,240,0.95)', borderRadius: 0, WebkitAppearance: 'none' }}
                 />
                 <ArrowButton type="submit" disabled={status === 'loading'} className="shrink-0">
                   {status === 'loading' ? 'Opening…' : 'Unlock my free assessment'}
                 </ArrowButton>
               </form>
-              <p id="grow-email-help" className="text-xs mt-3" style={{ opacity: 0.6 }}>
+              <p id="grow-email-help" className="text-xs mt-3 numu-muted">
                 Sign up to unlock the quiz and get your brief on screen. We’ll email a private return link and two short follow-ups. Reply STOP any time.
               </p>
               <p id="grow-email-error" className="text-sm mt-2 min-h-[1.25rem]" style={{ color: '#8a3b2a' }} role="alert">
@@ -838,7 +840,7 @@ export default function GrowClient() {
                 <p className="font-display text-xl mb-1">See how it could fit your product</p>
                 <p className="text-sm leading-relaxed">Reply to the welcome email with a photo and dimensions. Andy will create an AI concept illustration of a grown insert shaped around it.</p>
               </div>
-              <p className="text-xs mt-8 max-w-md" style={{ opacity: 0.5, lineHeight: 1.6 }}>
+              <p className="text-xs mt-8 max-w-md" style={{ color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
                 A screening guide, not a product claim. NUMU&apos;s protective packaging is in development, made in Dubai from regional agricultural waste.
               </p>
             </div>
@@ -852,7 +854,7 @@ export default function GrowClient() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
-            className="relative z-10 px-5 md:px-12 py-14 md:py-20 max-w-3xl mx-auto scroll-mt-6"
+            className="relative z-10 px-6 md:px-12 py-14 md:py-20 max-w-3xl mx-auto scroll-mt-24"
             aria-labelledby="guide-title"
           >
             <p id="guide-title" className="uppercase text-label tracking-[0.2em] mb-6" style={{ color: WARM_DARK }}>
@@ -870,7 +872,7 @@ export default function GrowClient() {
             )}
             {step === 0 && (
               <div className="mb-8">
-                <label htmlFor="grow-product" className="uppercase text-label tracking-[0.18em]" style={{ opacity: 0.6 }}>
+                <label htmlFor="grow-product" className="uppercase text-label tracking-[0.18em] numu-muted">
                   Which product are you testing? (optional)
                 </label>
                 <input
@@ -930,7 +932,7 @@ export default function GrowClient() {
                 {step > 0 && (
                   <button onClick={() => setAnswers(answers.slice(0, -1))} className="text-xs underline underline-offset-4 ml-2" style={{ opacity: 0.6 }}>Back</button>
                 )}
-                <span className="hidden md:inline ml-auto text-[0.7rem] uppercase tracking-[0.16em]" style={{ opacity: 0.4 }}>Keys: Y / N</span>
+                <span className="hidden md:inline ml-auto numu-small uppercase tracking-[0.16em] numu-muted">Keys: Y / N</span>
               </div>
             </div>
           </motion.section>
@@ -943,7 +945,7 @@ export default function GrowClient() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduce ? 0 : 0.7, ease: EASE }}
-            className="relative z-10 px-5 md:px-12 py-14 md:py-20 max-w-6xl mx-auto scroll-mt-6"
+            className="relative z-10 px-6 md:px-12 py-14 md:py-20 max-w-[1536px] mx-auto scroll-mt-24"
             aria-live="polite"
           >
             <div className="grid lg:grid-cols-[0.75fr_1.25fr] gap-10 lg:gap-16 items-start">
@@ -1022,7 +1024,7 @@ export default function GrowClient() {
       </AnimatePresence>
 
       {phase === 'signup' && (
-        <section className="relative z-10 max-w-3xl mx-auto px-5 md:px-12 pb-16" aria-labelledby="grow-faq">
+        <section className="relative z-10 max-w-3xl mx-auto px-6 md:px-12 pb-16" aria-labelledby="grow-faq">
           <h2 id="grow-faq" className="font-display text-3xl mb-5">Before you start</h2>
           {[
             ['What do I get straight away?', 'Signup unlocks the assessment on this page. Answer ten questions to get your score and shareable brief. The welcome email gives you a private link to return.'],
@@ -1037,9 +1039,9 @@ export default function GrowClient() {
         </section>
       )}
 
-      <footer className="relative z-10 px-5 md:px-12 py-10 text-xs flex flex-wrap gap-4 justify-between items-center" style={{ borderTop: BORDER }}>
+      <footer className="relative z-10 px-6 md:px-12 py-10 text-xs flex flex-wrap gap-4 justify-between items-center" style={{ borderTop: BORDER }}>
         <span className="font-display text-base">Grown, not manufactured.</span>
-        <span style={{ opacity: 0.6 }}>NUMU · Dubai, UAE · <Link href="/" className="underline underline-offset-4">numu.bio</Link></span>
+        <span className="numu-muted">NUMU · Dubai, UAE · <Link href="/" className="underline underline-offset-4">numu.bio</Link></span>
       </footer>
     </main>
   )

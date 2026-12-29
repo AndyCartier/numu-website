@@ -2,6 +2,7 @@ import Image from '@/components/SafariSafeImage'
 import Link from 'next/link'
 import { PRIMARY_NAV_LINKS } from '@/lib/navigation'
 import MobileNav from '@/components/MobileNav'
+import TileNavButton from '@/components/invite/TileNavButton'
 
 const BORDER = '1px solid rgba(128,128,128,0.15)'
 
@@ -13,6 +14,7 @@ function isActive(href: string, currentPath: string) {
 /** `tone="dark"` is for full-bleed tools such as the tile designer: near-black bar, white type, logo shown in white. */
 export function SubpageNav({ currentPath, tone = 'light' }: { currentPath: string; tone?: 'light' | 'dark' }) {
   const dark = tone === 'dark'
+  const onTile = currentPath.startsWith('/design-your-tile')
   return (
     <nav aria-label="Primary navigation" className={`numu-subpage-nav sticky top-0 z-50 px-6 md:px-12 h-16 md:h-20 flex items-center justify-between${dark ? ' is-dark' : ''}`} style={{ borderBottom: dark ? '1px solid #1f1d1b' : BORDER, backgroundColor: dark ? '#0e0d0c' : '#f5f1e8', color: dark ? '#ffffff' : undefined }}>
       <Link href="/" aria-label="Back to NUMU homepage" style={{ display: 'inline-flex', alignItems: 'center' }}>
@@ -37,9 +39,10 @@ export function SubpageNav({ currentPath, tone = 'light' }: { currentPath: strin
                 href={link.href}
                 className="font-sans uppercase tracking-[0.14em]"
                 style={{
-                  fontSize: '0.75rem',
-                  color: 'inherit',
-                  opacity: active ? 0.92 : 0.66,
+                  fontSize: dark ? '0.75rem' : '0.8125rem',
+                  letterSpacing: dark ? undefined : '0.08em',
+                  color: dark || active ? 'inherit' : 'var(--ink-secondary)',
+                  opacity: dark ? (active ? 0.92 : 0.66) : undefined,
                   textDecoration: 'none',
                 }}
               >
@@ -50,11 +53,12 @@ export function SubpageNav({ currentPath, tone = 'light' }: { currentPath: strin
         </div>
         <Link
           href="/#contact"
-          className="font-sans uppercase tracking-[0.14em]"
-          style={{ fontSize: '0.75rem', color: 'inherit', opacity: 0.72, textDecoration: 'none' }}
+          className={`font-sans uppercase tracking-[0.14em]${onTile ? '' : ' max-sm:hidden'}`}
+          style={{ fontSize: dark ? '0.75rem' : '0.8125rem', color: dark ? 'inherit' : 'var(--ink-secondary)', opacity: dark ? 0.72 : undefined, textDecoration: 'none' }}
         >
           Contact
         </Link>
+        {!onTile && <TileNavButton dark={dark} />}
       </div>
     </nav>
   )

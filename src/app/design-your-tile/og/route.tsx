@@ -47,7 +47,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url)
   const code = url.searchParams.get('d')
   const design = code ? decodeDesign(code) : null
-  if (!design) return Response.redirect(new URL('/tile-designer/og-design-your-tile.jpg', url), 302)
+  if (!design) return Response.redirect(new URL('/tile-designer/design-your-tile-share.jpg', url), 302)
 
   let parts: { fonts: Buffer[]; words: { name: string; values: string }; study: string; png: string; w: number; h: number; nameSize: number }
   try {
@@ -61,7 +61,7 @@ export async function GET(request: Request) {
     const nameSize = Math.max(48, Math.min(84, Math.floor(438 / (words.name.length * 0.5))))
     parts = { fonts: fontData, words, study: studyCode(design), png, w: relief.width, h: relief.height, nameSize }
   } catch {
-    return Response.redirect(new URL('/tile-designer/og-design-your-tile.jpg', url), 302)
+    return Response.redirect(new URL('/tile-designer/design-your-tile-share.jpg', url), 302)
   }
   const { words, study, png, nameSize } = parts
   const [fraunces, interMedium, interSemi] = parts.fonts

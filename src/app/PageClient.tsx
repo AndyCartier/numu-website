@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { Fragment, useState, useRef, useEffect } from 'react'
 import Image from '@/components/SafariSafeImage'
 import Link from 'next/link'
 import { motion, AnimatePresence, useInView, useMotionValue, animate, MotionConfig, useReducedMotion } from 'framer-motion'
@@ -27,6 +27,10 @@ import HomeHero from '@/components/HomeHero'
 import HomeWelcome from '@/components/HomeWelcome'
 import ProductInquiry from '@/components/shop/ProductInquiry'
 import { CHAPTERS, type Chapter } from '@/lib/chapters'
+import TileHomeSection from '@/components/invite/TileHomeSection'
+import TileContactCard from '@/components/invite/TileContactCard'
+import TileInviteCard from '@/components/invite/TileInviteCard'
+import TileNavButton from '@/components/invite/TileNavButton'
 
 
 // ─── Themes ───────────────────────────────────────────────────────────────────
@@ -783,7 +787,7 @@ function HyphaeField() {
 
 function VSection({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="px-6 md:px-12 py-20 md:py-[104px]" style={{ borderTop: BORDER, scrollMarginTop: 'calc(var(--nav-h) + 16px)' }}>
+    <section id={id} className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER, scrollMarginTop: 'calc(var(--nav-h) + 16px)' }}>
       <div className="max-w-[1440px] mx-auto">{children}</div>
     </section>
   )
@@ -791,7 +795,7 @@ function VSection({ id, children }: { id: string; children: React.ReactNode }) {
 
 function VSectionFullBleed({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="py-20 md:py-[104px]" style={{ borderTop: BORDER }}>
+    <section id={id} className="py-16 md:py-24" style={{ borderTop: BORDER }}>
       {children}
     </section>
   )
@@ -799,7 +803,7 @@ function VSectionFullBleed({ id, children }: { id: string; children: React.React
 
 function VLabel({ text }: { text: string }) {
   return (
-    <p data-reveal className="font-sans text-label uppercase tracking-[0.18em] mb-6" style={{ opacity: 0.68, fontSize: 'clamp(0.68rem, 1.2vw, 0.78rem)' }}>
+    <p data-reveal className="font-sans text-label uppercase tracking-[0.18em] mb-6 numu-muted numu-small">
       {text}
     </p>
   )
@@ -815,7 +819,7 @@ function VHeading({ text }: { text: string }) {
 
 function VBody({ text }: { text: string }) {
   return (
-    <p className="font-sans text-base md:text-[1.0625rem] leading-[1.75] mb-12 max-w-2xl" style={{ opacity: 0.84 }}>
+    <p className="font-sans text-base md:text-[1.0625rem] leading-[1.75] mb-12 max-w-2xl numu-muted numu-body">
       {text}
     </p>
   )
@@ -824,11 +828,11 @@ function VBody({ text }: { text: string }) {
 
 export function ProductionFeature() {
   return (
-    <section className="px-6 md:px-12 py-20 md:py-[104px]" style={{ borderTop: BORDER }}>
+    <section className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
       <div className="max-w-[1440px] mx-auto">
         <div className="mb-10">
-          <p className="font-sans text-label uppercase tracking-[0.18em] mb-3" style={{ opacity: 0.68 }}>Production</p>
-          <p className="font-sans text-base max-w-lg" style={{ opacity: 0.48, lineHeight: 1.75 }}>
+          <p className="font-sans text-label uppercase tracking-[0.18em] mb-3 numu-muted numu-small">Production</p>
+          <p className="font-sans text-base max-w-lg" style={{ color: 'var(--ink-secondary)', lineHeight: 1.75 }}>
             NUMU has run an active production lab in Dubai since 2025. Material is grown and pressed from regional agricultural waste — no imports, no synthetic resins.
           </p>
         </div>
@@ -878,14 +882,14 @@ export function ProcessCarousel() {
   }, [lightbox])
 
   return (
-    <section className="px-6 md:px-12 py-20 md:py-[104px]" style={{ borderTop: BORDER }}>
+    <section className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
       {lightbox && <ImageDialog item={lightbox} onClose={() => setLightbox(null)} />}
 
       <div className="max-w-[1440px] mx-auto mb-8">
-        <p className="font-sans text-label uppercase tracking-[0.18em] mb-2" style={{ opacity: 0.68 }}>
+        <p className="font-sans text-label uppercase tracking-[0.18em] mb-2 numu-muted numu-small">
           Material &amp; process — photographs from the Dubai lab
         </p>
-        <p className="font-sans text-xs" style={{ opacity: 0.7 }}>← scroll · click to enlarge →</p>
+        <p className="font-sans text-xs numu-muted numu-body">← scroll · click to enlarge →</p>
         <div className="carousel-actions"><button type="button" aria-label="Previous material images" onClick={() => carouselRef.current?.scrollBy({ left: -408, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>← Previous</button><button type="button" aria-label="Next material images" onClick={() => carouselRef.current?.scrollBy({ left: 408, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>Next →</button></div>
       </div>
       <div
@@ -1047,7 +1051,7 @@ function PublicTeamCard({ member }: { member: PublicTeamMember }) {
         <p className="font-display mb-1" style={{ fontSize: '1.35rem', lineHeight: 1.05, letterSpacing: '-0.02em' }}>
           {member.name}
         </p>
-        <p className="font-sans uppercase tracking-[0.14em] mb-4" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
+        <p className="font-sans uppercase tracking-[0.14em] mb-4 numu-muted numu-small">
           {member.role}
         </p>
         <p className="font-sans leading-[1.7]" style={{ fontSize: '0.9rem', opacity: 0.84 }}>
@@ -1279,7 +1283,7 @@ export function Moodboards() {
       <div className="mb-14 md:mb-20 max-w-2xl">
         <VLabel text="Spatial applications" />
         <VHeading text="Material with a point of view." />
-        <p className="font-sans leading-[1.75] mt-6" style={{ fontSize: '1rem', opacity: 0.84 }}>
+        <p className="font-sans leading-[1.75] mt-6 numu-muted numu-body">
           Three material-led directions for hospitality, workplace and furniture. Visualisations are indicative of application, not completed installations.
         </p>
       </div>
@@ -1289,7 +1293,7 @@ export function Moodboards() {
             <div className="pb-6 md:pb-7" style={{ minHeight: '15rem' }}>
               <VLabel text={board.label} />
               <h3 className="font-display mb-4" style={{ fontSize: 'clamp(1.8rem, 3vw, 2.7rem)', lineHeight: 1, letterSpacing: '-0.035em' }}>{board.heading}</h3>
-              <p className="font-sans leading-[1.7] max-w-lg" style={{ fontSize: '1rem', opacity: 0.84 }}>{board.copy}</p>
+              <p className="font-sans leading-[1.7] max-w-lg numu-muted numu-body">{board.copy}</p>
               {'links' in board && board.links && (
                 <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
                   {board.links.map(link => (
@@ -1327,7 +1331,7 @@ export function ExploreCTA() {
       <h2 className="font-display mb-8" style={{ fontSize: 'clamp(2rem, 4vw, 5rem)', lineHeight: '0.96', letterSpacing: '-0.04em' }}>
         Bring PALMYCO™ into your project.
       </h2>
-      <p className="font-sans leading-[1.75] max-w-xl mb-14" style={{ fontSize: '1rem', opacity: 0.84 }}>
+      <p className="font-sans leading-[1.75] max-w-xl mb-14 numu-muted numu-body">
         Samples, specification sheets, and project conversations for architects, interior designers, and fit-out teams. Based in Dubai. Delivering regionally.
       </p>
       <DirectContactForm
@@ -1354,7 +1358,7 @@ const PARTNERS = [
 function PartnersStrip() {
   return (
     <div className="pt-14 mt-14" style={{ borderTop: BORDER }}>
-      <p className="font-sans uppercase tracking-[0.18em] mb-8" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
+      <p className="font-sans uppercase tracking-[0.18em] mb-8 numu-muted numu-small">
         Partners &amp; institutions
       </p>
       <div className="flex flex-wrap gap-x-10 gap-y-5">
@@ -1366,14 +1370,14 @@ function PartnersStrip() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-sans"
-                style={{ fontSize: '0.8125rem', opacity: 0.62, color: 'inherit', textDecoration: 'none' }}
+                style={{ fontSize: '0.8125rem', color: 'var(--ink-secondary)', textDecoration: 'none' }}
               >
                 {p.name}
               </a>
             ) : (
               <p className="font-sans" style={{ fontSize: '0.8125rem', opacity: 0.75 }}>{p.name}</p>
             )}
-            <p className="font-sans uppercase tracking-[0.14em] mt-0.5" style={{ fontSize: '0.75rem', opacity: 0.68 }}>{p.note}</p>
+            <p className="font-sans uppercase tracking-[0.14em] mt-0.5 numu-muted numu-small">{p.note}</p>
           </div>
         ))}
       </div>
@@ -1415,23 +1419,23 @@ export function PlatformWithoutBorders() {
               A material platform for the GCC, the world, and beyond.
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-7 md:gap-10 max-w-4xl">
-              <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.84 }}>
+              <p className="font-sans leading-[1.75] numu-muted numu-body">
                 NUMU is built on a single principle. You make materials from what is around you, not what you ship in. In the Gulf that means turning regional agricultural waste into a local manufacturing base for acoustics, insulation, and composites. The same principle reaches much further.
               </p>
-              <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.84 }}>
+              <p className="font-sans leading-[1.75] numu-muted numu-body">
                 In resource-constrained and extreme environments, including space, the constraint is identical. You cannot ship everything in. You grow and build with what is local. Mycelium is one of the few material systems that works under both sets of conditions, which is why the NUMU platform extends naturally from regional industry to the hardest environments there are.
               </p>
             </div>
           </div>
 
           <div className="p-6 md:p-8" style={{ border: BORDER, backgroundColor: 'rgba(26,23,20,0.025)' }}>
-            <p className="font-sans uppercase tracking-[0.18em] mb-5" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
+            <p className="font-sans uppercase tracking-[0.18em] mb-5 numu-muted numu-small">
               Strategic partnership
             </p>
             <h3 className="font-display mb-5" style={{ fontSize: 'clamp(1.75rem, 3vw, 2.75rem)', lineHeight: 1.05, letterSpacing: '-0.03em' }}>
               Titans Space Industries
             </h3>
-            <p className="font-sans leading-[1.75] mb-7" style={{ fontSize: '1rem', opacity: 0.84 }}>
+            <p className="font-sans leading-[1.75] mb-7 numu-muted numu-body">
               NUMU has signed a Memorandum of Understanding with Titans Space Industries (TSI), the Orlando-based developer of reusable spaceplanes and orbital infrastructure. NUMU joins the consortium as its Bio-Materials and ISRU Composites Partner, exploring, as research, how mycelium biomanufacturing could produce composites and structures in extreme environments.
             </p>
             <Link
@@ -1459,7 +1463,7 @@ export function PlatformWithoutBorders() {
               />
             </div>
             <div className="px-6 md:px-8 pt-4">
-              <p className="font-sans uppercase tracking-[0.14em] mb-2" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
+              <p className="font-sans uppercase tracking-[0.14em] mb-2 numu-muted numu-small">
                 {item.label}
               </p>
               <p className="font-sans leading-snug" style={{ fontSize: '0.8125rem', opacity: 0.84 }}>
@@ -1487,15 +1491,15 @@ export function MaterialDetail() {
               <h2 className="font-display mb-8" style={{ fontSize: 'clamp(2rem, 3.5vw, 3.5rem)', lineHeight: '1.08', letterSpacing: '-0.03em', textWrap: 'balance' as React.CSSProperties['textWrap'] }}>
                 PALMYCO™ — the material.
               </h2>
-              <p className="font-sans leading-[1.75] mb-5" style={{ fontSize: '1rem', opacity: 0.84 }}>
+              <p className="font-sans leading-[1.75] mb-5 numu-muted numu-body">
                 PALMYCO™ is NUMU&apos;s proprietary grown mycelium foam — a bio-composite cultivated from regional agricultural fibres bound by a living mycelium network. Developed for surfaces, lighting and objects. Performance and end-of-life suitability depend on the formulation, finish and application. Trademark pending. Grown in Dubai.
               </p>
-              <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.84 }}>
+              <p className="font-sans leading-[1.75] numu-muted numu-body">
                 PALMYCO™ properties are tuned through the growth cycle itself. Alongside it, NUMU presses composite boards from spent mushroom substrate — a separate material, a separate waste stream, a separate product line, made on the same Dubai production base.
               </p>
             </div>
             <div className="mt-auto pt-12" style={{ borderTop: '1px solid rgba(128,128,128,0.1)', marginTop: 'auto' }}>
-              <p className="font-sans uppercase tracking-[0.16em] mb-5" style={{ fontSize: 12, opacity: 0.68 }}>
+              <p className="font-sans uppercase tracking-[0.16em] mb-5 numu-muted numu-small">
                 Substrate inputs — regional agricultural residues
               </p>
               <div className="grid grid-cols-2 gap-4 mb-12">
@@ -1504,28 +1508,28 @@ export function MaterialDetail() {
                   <div className="relative w-full mb-3" style={{ aspectRatio: '1/1' }}>
                     <Image src="/images/materials/palm_leaf_substrate.png" alt="Palm leaf agricultural substrate from UAE date palm pruning waste" fill unoptimized className="object-contain object-center" sizes="(max-width: 1024px) 50vw, 25vw" />
                   </div>
-                  <p className="font-sans mb-1" style={{ fontSize: 12, opacity: 0.7, letterSpacing: '0.04em' }}>Palm leaf fibre</p>
-                  <p className="font-sans leading-snug" style={{ fontSize: 12, opacity: 0.84 }}>UAE date palm pruning waste, the region&apos;s largest agricultural residue stream.</p>
+                  <p className="font-sans mb-1 numu-muted numu-body">Palm leaf fibre</p>
+                  <p className="font-sans leading-snug numu-muted numu-body">UAE date palm pruning waste, the region&apos;s largest agricultural residue stream.</p>
                 </div>
                 <div>
                   <div className="relative w-full mb-3" style={{ aspectRatio: '1/1' }}>
                     <Image src="/images/materials/hemp_shivs.jpg" alt="Plant fibre blend — mixed agricultural by-products sourced regionally" fill unoptimized className="object-cover object-center" sizes="(max-width: 1024px) 50vw, 25vw" style={{ mixBlendMode: 'multiply' }} />
                   </div>
-                  <p className="font-sans mb-1" style={{ fontSize: 12, opacity: 0.7, letterSpacing: '0.04em' }}>Plant fibre blend</p>
-                  <p className="font-sans leading-snug" style={{ fontSize: 12, opacity: 0.84 }}>Mixed agricultural by-products sourced regionally.</p>
+                  <p className="font-sans mb-1 numu-muted numu-body">Plant fibre blend</p>
+                  <p className="font-sans leading-snug numu-muted numu-body">Mixed agricultural by-products sourced regionally.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-4" style={{ border: '1px solid rgba(128,128,128,0.1)', backgroundColor: 'rgba(128,128,128,0.03)' }}>
                 <div style={{ width: 5, height: 5, borderRadius: '50%', backgroundColor: 'rgba(26,23,20,0.4)', flexShrink: 0, marginTop: 5 }} />
                 <div>
-                  <p className="font-sans mb-1" style={{ fontSize: 12, opacity: 0.7, letterSpacing: '0.04em' }}>Spent mushroom substrate (SMS)</p>
-                  <p className="font-sans leading-snug" style={{ fontSize: 12, opacity: 0.84 }}>A waste stream already generated by regional commercial mushroom farms, given a second life as pressed board.</p>
+                  <p className="font-sans mb-1 numu-muted numu-body">Spent mushroom substrate (SMS)</p>
+                  <p className="font-sans leading-snug numu-muted numu-body">A waste stream already generated by regional commercial mushroom farms, given a second life as pressed board.</p>
                 </div>
               </div>
             </div>
             {/* Production routes */}
             <div className="pt-12 mt-12" style={{ borderTop: '1px solid rgba(128,128,128,0.1)' }}>
-              <p className="font-sans uppercase tracking-[0.16em] mb-6" style={{ fontSize: 12, opacity: 0.68 }}>
+              <p className="font-sans uppercase tracking-[0.16em] mb-6 numu-muted numu-small">
                 Production routes
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1534,11 +1538,11 @@ export function MaterialDetail() {
                     <Image src="/images/products/Chair.jpg" alt="Grown mycelium chair — NUMU material formed into product application" fill unoptimized className="object-contain object-center" sizes="(max-width: 640px) 100vw, 50vw" style={{ mixBlendMode: 'multiply' }} />
                   </div>
                   <div className="p-5">
-                    <p className="font-sans uppercase tracking-[0.14em] mb-3" style={{ fontSize: 12, opacity: 0.68 }}>Grown</p>
-                    <p className="font-sans leading-[1.7] mb-4" style={{ fontSize: '1rem', opacity: 0.84 }}>
+                    <p className="font-sans uppercase tracking-[0.14em] mb-3 numu-muted numu-small">Grown</p>
+                    <p className="font-sans leading-[1.7] mb-4 numu-muted numu-body">
                       Mycelium cultivated inside proprietary moulds over a controlled growth cycle, then heat-stabilised into a finished form. Produces distinctive surface texture and complex three-dimensional form factors.
                     </p>
-                    <p className="font-sans" style={{ fontSize: 12, opacity: 0.35, letterSpacing: '0.04em' }}>Used in: Acoustic panels, architectural surface.</p>
+                    <p className="font-sans numu-muted numu-body">Used in: Acoustic panels, architectural surface.</p>
                   </div>
                 </div>
                 <div style={{ border: '1px solid rgba(128,128,128,0.14)' }}>
@@ -1546,11 +1550,11 @@ export function MaterialDetail() {
                     <Image src="/images/products/pressed_detail.jpg" alt="Pressed mycelium board close-up — surface texture and cross-section detail" fill unoptimized className="object-cover object-center" sizes="(max-width: 640px) 100vw, 50vw" />
                   </div>
                   <div className="p-5">
-                    <p className="font-sans uppercase tracking-[0.14em] mb-3" style={{ fontSize: 12, opacity: 0.68 }}>Pressed</p>
-                    <p className="font-sans leading-[1.7] mb-4" style={{ fontSize: '1rem', opacity: 0.84 }}>
+                    <p className="font-sans uppercase tracking-[0.14em] mb-3 numu-muted numu-small">Pressed</p>
+                    <p className="font-sans leading-[1.7] mb-4 numu-muted numu-body">
                       Spent mycelium biomass shredded and heat-pressed directly into flat board formats. Minutes of press time rather than weeks of cultivation.
                     </p>
-                    <p className="font-sans" style={{ fontSize: 12, opacity: 0.35, letterSpacing: '0.04em' }}>Used in: Event structures, temporary architecture, pressed board applications.</p>
+                    <p className="font-sans numu-muted numu-body">Used in: Event structures, temporary architecture, pressed board applications.</p>
                   </div>
                 </div>
               </div>
@@ -1574,18 +1578,18 @@ export function FoldDetail() {
         <div className="mb-12 grid grid-cols-1 lg:grid-cols-[auto_1fr] gap-8 lg:gap-14 items-end">
           <div>
             <h2 className="font-display" style={{ fontSize: 'clamp(3rem, 7vw, 7.5rem)', lineHeight: '0.9', letterSpacing: '-0.04em' }}>FOLD</h2>
-            <p className="font-sans uppercase tracking-[0.16em] mt-3" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
+            <p className="font-sans uppercase tracking-[0.16em] mt-3 numu-muted numu-small">
               Surface design in collaboration with NYXO Design Studio.
             </p>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 lg:pb-2">
-            <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.84 }}>
+            <p className="font-sans leading-[1.75] numu-muted numu-body">
               FOLD is NUMU&apos;s first product — a modular acoustic panel system grown from bio-based material and designed for interior architecture. Full-scale prototypes demonstrate the grown relief and tactile surface. Project enquiries are welcome; performance ratings remain design targets.
             </p>
-            <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.44 }}>
+            <p className="font-sans leading-[1.75] numu-muted numu-body">
               Fold takes its name from the forces that shape it — the movement of fabric, the softness of drapery, the way wind carves form into sand and dunes. Each panel surface carries that memory: a topography grown into material rather than cut from it.
             </p>
-            <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.35 }}>
+            <p className="font-sans leading-[1.75] numu-muted numu-body">
               The material system, manufacturing process, and engineering are NUMU. The surface design pattern is co-developed with NYXO Design Studio.
             </p>
           </div>
@@ -1601,7 +1605,7 @@ export function FoldDetail() {
             <div className="relative overflow-hidden w-full" style={{ aspectRatio: '4/3' }}>
               <Image src="/images/products/fold_context_scale.png" alt="Render — FOLD acoustic panel, urban concrete installation, 3x3 grid module" fill className="object-cover object-center" sizes="(max-width: 640px) 100vw, 55vw" />
             </div>
-            <p className="font-sans uppercase tracking-[0.14em] mt-2" style={{ fontSize: 12, opacity: 0.68 }}>
+            <p className="font-sans uppercase tracking-[0.14em] mt-2 numu-muted numu-small">
               Render — Urban concrete installation, 3×3 grid module
             </p>
           </div>
@@ -1616,7 +1620,7 @@ export function FoldDetail() {
                   style={{ objectFit: 'cover' }}
                 />
             </div>
-            <p className="font-sans uppercase tracking-[0.14em] mt-2" style={{ fontSize: 12, opacity: 0.68 }}>
+            <p className="font-sans uppercase tracking-[0.14em] mt-2 numu-muted numu-small">
               Render — Urban concrete installation, variation
             </p>
           </div>
@@ -1624,7 +1628,7 @@ export function FoldDetail() {
 
         {/* FOLD Technical Specifications */}
         <div id="fold-specifications" className="mt-16 pt-14 scroll-mt-28" style={{ borderTop: BORDER }}>
-          <p className="font-sans uppercase tracking-[0.18em] mb-10" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
+          <p className="font-sans uppercase tracking-[0.18em] mb-10 numu-muted numu-small">
             Technical specifications
           </p>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-px" style={{ backgroundColor: 'rgba(128,128,128,0.12)' }}>
@@ -1640,7 +1644,7 @@ export function FoldDetail() {
               { field: 'End of life', value: 'Bio-based material; end-of-life route confirmed for the chosen finish' },
             ].map(spec => (
               <div key={spec.field} className="px-6 py-7" style={{ backgroundColor: 'rgba(26,23,20,0.03)' }}>
-                <p className="font-sans uppercase tracking-[0.12em] mb-2.5" style={{ fontSize: '0.75rem', opacity: 0.68 }}>{spec.field}</p>
+                <p className="font-sans uppercase tracking-[0.12em] mb-2.5 numu-muted numu-small">{spec.field}</p>
                 <p className="font-sans" style={{ fontSize: '0.9375rem', opacity: 0.78 }}>{spec.value}</p>
               </div>
             ))}
@@ -1658,7 +1662,7 @@ export function BuiltWorkDetail() {
       <VSection id="installations">
         <VLabel text="Built work" />
         <VHeading text="Built, grown, documented." />
-        <p className="font-sans leading-[1.75] max-w-2xl" style={{ fontSize: '1rem', opacity: 0.84 }}>
+        <p className="font-sans leading-[1.75] max-w-2xl numu-muted numu-body">
           Full-scale prototypes grown in NUMU&apos;s Dubai lab, alongside an earlier collaborative installation involving Andy Cartier. The earlier work predates NUMU; prototypes and visualisations are identified separately.
         </p>
         <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-start">
@@ -1666,7 +1670,7 @@ export function BuiltWorkDetail() {
             <BeyondSlideshow />
             <VLabel text="Netherlands — 2020 · Earlier collaborative work" />
             <p className="font-display text-xl md:text-2xl mt-1">Beyond Chrysant</p>
-            <p className="font-sans mt-3 leading-[1.7]" style={{ fontSize: '1rem', opacity: 0.84 }}>
+            <p className="font-sans mt-3 leading-[1.7] numu-muted numu-body">
               Experimental mycelium wall by Colllective: Andy Cartier, Nehis Osagie and Dominik Einfalt, with SIGN and Beyond Chrysant. Earlier work using horticultural residues, completed before NUMU was founded.
             </p>
           </div>
@@ -1676,7 +1680,7 @@ export function BuiltWorkDetail() {
             </div>
             <VLabel text="Dubai, UAE — 2026 · Prototype" />
             <p className="font-display text-xl md:text-2xl mt-1">FOLD panels</p>
-            <p className="font-sans mt-3 leading-[1.7]" style={{ fontSize: '1rem', opacity: 0.84 }}>
+            <p className="font-sans mt-3 leading-[1.7] numu-muted numu-body">
               Full-scale FOLD panels grown and finished in the Dubai lab. Acoustic and fire ratings are not yet independently verified; performance figures remain design targets until reports are issued.
             </p>
           </div>
@@ -1686,7 +1690,7 @@ export function BuiltWorkDetail() {
             </div>
             <VLabel text="Dubai, UAE — Ongoing · Production" />
             <p className="font-display text-xl md:text-2xl mt-1">PALMYCO™ batches</p>
-            <p className="font-sans mt-3 leading-[1.7]" style={{ fontSize: '1rem', opacity: 0.84 }}>
+            <p className="font-sans mt-3 leading-[1.7] numu-muted numu-body">
               Repeat growth cycles on regional palm fibre: the material base behind every panel, lamp and commission.
             </p>
           </div>
@@ -1719,17 +1723,17 @@ export function LabBlock() {
   return (
     <>
       {/* Lab Process Feature */}
-      <section id="lab" className="px-6 md:px-12 py-20 md:py-[104px]" style={{ borderTop: BORDER }}>
+      <section id="lab" className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
         <div className="max-w-[1440px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.5fr] gap-12 lg:gap-20 items-start">
             <div>
               <h2 className="font-display mb-8" style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)', lineHeight: 1.05, letterSpacing: '-0.03em' }}>
                 The process, documented.
               </h2>
-              <p className="font-sans leading-[1.75] mb-4" style={{ fontSize: '1rem', opacity: 0.84 }}>
+              <p className="font-sans leading-[1.75] mb-4 numu-muted numu-body">
                 PALMYCO™ is produced in our active production lab. This footage documents the full process cycle — substrate preparation, mycelium inoculation, growth, heat-stabilisation, and finishing. No renders, no simulations. Real production conditions, repeatable process.
               </p>
-              <p className="font-sans uppercase tracking-[0.16em] mt-8" style={{ fontSize: 12, opacity: 0.68 }}>
+              <p className="font-sans uppercase tracking-[0.16em] mt-8 numu-muted numu-small">
                 Duration — 1 min 34 sec
               </p>
             </div>
@@ -1750,10 +1754,10 @@ export function ApplicationsDetail() {
       <VSection id="applications">
         <VLabel text="Applications" />
         <VHeading text="What the material does today, and what comes next." />
-        <p className="font-sans leading-[1.75] mb-3 max-w-2xl" style={{ fontSize: '1rem', opacity: 0.84 }}>
+        <p className="font-sans leading-[1.75] mb-3 max-w-2xl numu-muted numu-body">
           NUMU grows full-scale surface prototypes in Dubai and is developing pressed boards through R&D trials. Thermal insulation and protective packaging remain in development.
         </p>
-        <p className="font-sans leading-[1.75] mb-14 max-w-2xl" style={{ fontSize: '1rem', opacity: 0.84 }}>
+        <p className="font-sans leading-[1.75] mb-14 max-w-2xl numu-muted numu-body">
           PALMYCO™ is explored through surfaces, lighting and furniture. Pressed boards made from spent mushroom substrate are being investigated for events and non-structural interiors; suitability and production arrangements require review.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -1805,20 +1809,20 @@ export function ApplicationsDetail() {
                 </div>
               </div>
               <div className="px-5 py-6">
-                <p className="font-display mb-2" style={{ fontSize: '1.25rem', letterSpacing: '-0.02em', opacity: app.active ? 1 : 0.55 }}>{app.title}</p>
-                <p className="font-sans leading-relaxed" style={{ fontSize: 13, opacity: app.active ? 0.6 : 0.42 }}>{app.tagline}</p>
-                <p className="font-sans uppercase tracking-[0.14em] mt-4" style={{ fontSize: 12, opacity: 0.6 }}>{app.active ? 'View' : 'Read more'} →</p>
+                <p className="font-display mb-2" style={{ fontSize: '1.25rem', letterSpacing: '-0.02em', color: app.active ? undefined : 'var(--ink-secondary)' }}>{app.title}</p>
+                <p className="font-sans leading-relaxed" style={{ fontSize: 15, color: 'var(--ink-secondary)' }}>{app.tagline}</p>
+                <p className="font-sans uppercase tracking-[0.14em] mt-4 numu-muted numu-small">{app.active ? 'View' : 'Read more'} →</p>
               </div>
             </Link>
           ))}
         </div>
         <div id="surf-research" className="mt-12 grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr] gap-6 md:gap-12 p-6 md:p-8 scroll-mt-24" style={{ border: BORDER, backgroundColor: 'rgba(26,23,20,0.025)' }}>
           <div>
-            <p className="font-sans uppercase tracking-[0.16em] mb-3" style={{ fontSize: '0.75rem', opacity: 0.68 }}>In research</p>
+            <p className="font-sans uppercase tracking-[0.16em] mb-3 numu-muted numu-small">In research</p>
             <p className="font-display" style={{ fontSize: 'clamp(1.6rem, 2.6vw, 2.4rem)', lineHeight: 1.05, letterSpacing: '-0.025em' }}>Surf &amp; shaped products.</p>
           </div>
           <div>
-            <p className="font-sans leading-[1.75]" style={{ fontSize: '1rem', opacity: 0.84 }}>
+            <p className="font-sans leading-[1.75] numu-muted numu-body">
               Research into bio-based foam and composite-core materials for surfboards and other shaped products, exploring where naturally grown alternatives could replace selected synthetic components. Research stage: no surf product is offered yet.
             </p>
             <Link href="/#contact" className="font-sans uppercase tracking-[0.14em] inline-block mt-5" style={{ fontSize: '0.75rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.34)', paddingBottom: 4 }}>
@@ -1835,10 +1839,10 @@ export function ManifestoBlock() {
   return (
     <>
       {/* Manifesto */}
-      <section id="manifesto" className="px-6 md:px-12 py-20 md:py-[104px]" style={{ borderTop: BORDER }}>
+      <section id="manifesto" className="px-6 md:px-12 py-16 md:py-24" style={{ borderTop: BORDER }}>
         <div className="max-w-[1440px] mx-auto">
-          <p className="font-sans uppercase tracking-[0.18em] mb-16" style={{ fontSize: '0.75rem', opacity: 0.68 }}>Manifesto</p>
-          <h2 className="font-sans uppercase tracking-[0.14em] mb-14" style={{ fontSize: '0.75rem', opacity: 0.6 }}>What we believe.</h2>
+          <p className="font-sans uppercase tracking-[0.18em] mb-16 numu-muted numu-small">Manifesto</p>
+          <h2 className="font-sans uppercase tracking-[0.14em] mb-14" style={{ fontSize: '0.8125rem', color: 'var(--ink-secondary)' }}>What we believe.</h2>
           <div>
             {[
               'Performance before narrative.',
@@ -1979,7 +1983,8 @@ function VisitorView({
 }) {
   return (
     <>
-      {CHAPTERS.map((chapter, i) => <ChapterGlimpse key={chapter.id} chapter={chapter} index={i} />)}
+      {CHAPTERS.map((chapter, i) => <Fragment key={chapter.id}>{chapter.id === 'fold' && <TileHomeSection />}<ChapterGlimpse chapter={chapter} index={i} /></Fragment>)}
+      <TileInviteCard within="#chapter-fold" />
 
       {/* Project enquiries: a clear brief and a human next step. */}
       <VSection id="contact">
@@ -1991,6 +1996,7 @@ function VisitorView({
               <h3>From your brief to a first conversation</h3>
               <p>We review the application, discuss material samples where useful, and confirm feasibility before preparing a quote.</p>
             </div>
+            <TileContactCard />
             <a className="numu-project-email font-sans" href="mailto:andy@numu.bio">andy@numu.bio <span aria-hidden>↗</span></a>
             <p className="numu-project-location font-sans">Dubai, UAE · Project enquiries</p>
           </div>
@@ -2356,8 +2362,9 @@ export default function PageClient({
                 data-active={(!investorMode && activeChapter === link.id) || undefined}
                 aria-current={!investorMode && activeChapter === link.id ? 'location' : undefined}
                 style={{
-                  fontSize: '0.75rem',
-                  color: investorMode ? 'rgba(245,241,232,0.72)' : 'rgba(26,23,20,0.72)',
+                  fontSize: investorMode ? '0.75rem' : '0.8125rem',
+                  letterSpacing: investorMode ? undefined : '0.06em',
+                  color: investorMode ? 'rgba(245,241,232,0.72)' : 'var(--ink-secondary)',
                   textDecoration: 'none',
                 }}
               >
@@ -2365,7 +2372,7 @@ export default function PageClient({
               </Link>
             ))}
           </div>
-          {!investorMode && <a href="#contact" className="hidden xl:inline-flex font-sans uppercase tracking-[0.14em] numu-nav-link" style={{ fontSize: '.75rem' }}>Contact</a>}
+          {!investorMode && <a href="#contact" className="hidden xl:inline-flex font-sans uppercase tracking-[0.14em] numu-nav-link numu-small">Contact</a>}
           <div className="flex items-center" style={{ border: BORDER, borderRadius: 999, padding: 3 }}>
             {[
               { id: 'explore', label: 'Explore', active: !investorMode, onClick: () => { if (investorMode) switchToVisitor() } },
@@ -2373,7 +2380,7 @@ export default function PageClient({
             ].map(btn => (
               <button
                 key={btn.id} onClick={() => { void btn.onClick() }}
-                className="px-2 md:px-4 py-1.5 font-sans text-label uppercase tracking-[0.1em] rounded-full transition-colors duration-200"
+                className={`px-2 md:px-4 py-1.5 font-sans text-label uppercase tracking-[0.1em] rounded-full transition-colors duration-200${btn.id === 'explore' && !investorMode ? ' max-sm:hidden' : ''}`}
                 disabled={investorStatus === 'loading' && btn.id === 'investor'}
                 style={{ backgroundColor: btn.active ? (investorMode ? 'rgba(245,241,232,0.14)' : 'rgba(26,23,20,0.12)') : 'transparent', cursor: investorStatus === 'loading' && btn.id === 'investor' ? 'wait' : 'pointer', opacity: investorStatus === 'loading' && btn.id === 'investor' ? 0.8 : 1 }}
               >
@@ -2381,6 +2388,7 @@ export default function PageClient({
               </button>
             ))}
           </div>
+          {!investorMode && <TileNavButton />}
         </div>
       </nav>
 

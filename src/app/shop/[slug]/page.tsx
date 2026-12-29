@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 function Label({ children }: { children: React.ReactNode }) {
-  return <p className="font-sans uppercase tracking-[.18em]" style={{ fontSize: '.6875rem', opacity: .6 }}>{children}</p>
+  return <p className="numu-muted numu-small font-sans uppercase tracking-[.18em]">{children}</p>
 }
 
 // Masonry gallery: natural proportions, no cropping and no orphaned rows.
@@ -42,7 +42,7 @@ function GalleryImage({ image, productName }: { image: ProductImage; productName
         <Image src={image.src} alt={image.alt} data-lightbox-caption={`${productName} — ${caption}`} className="block w-full h-auto" sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw" />
         {kind && <span className="catalogue-badge">{kind}</span>}
       </div>
-      {image.caption && <figcaption className="font-sans mt-2" style={{ fontSize: '.72rem', opacity: .58 }}>{image.caption}</figcaption>}
+      {image.caption && <figcaption className="numu-muted numu-small font-sans mt-2">{image.caption}</figcaption>}
     </figure>
   )
 }
@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
     {/* Hero */}
     <section className="px-6 md:px-12 pt-8 md:pt-12 pb-14 md:pb-20">
-      <nav aria-label="Breadcrumb" className="max-w-[1440px] mx-auto font-sans uppercase tracking-[.16em] flex flex-wrap gap-2" style={{ fontSize: '.65rem', opacity: .62 }}>
+      <nav aria-label="Breadcrumb" className="numu-muted numu-small max-w-[1440px] mx-auto font-sans uppercase tracking-[.16em] flex flex-wrap gap-2">
         <Link href="/shop" style={{ color: 'inherit' }}>Objects &amp; Surfaces</Link><span aria-hidden>/</span>
         <Link href={`/shop?family=${encodeURIComponent(product.category)}`} style={{ color: 'inherit' }}>{product.category}</Link>
       </nav>
@@ -102,10 +102,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
         <aside className="numu-product-summary lg:sticky lg:top-24">
           <Label>{product.category} · {stage}</Label>
-          <h1 className="font-display mt-5" style={{ fontSize: longestWord > 10 ? 'clamp(2.4rem,4.2vw,4.6rem)' : 'clamp(3rem,6vw,6.5rem)', lineHeight: 1, letterSpacing: '-.03em', overflowWrap: 'break-word', hyphens: 'manual' }}>{product.name}</h1>
-          <p className="numu-product-subtitle font-sans mt-4" style={{ fontSize: '.95rem', opacity: .62 }}>{product.subtitle}</p>
-          <p className="numu-product-description font-sans mt-8 leading-[1.8]" style={{ fontSize: '1rem', opacity: .74 }}>{product.description}</p>
-          {product.stageNote && <p className="numu-product-stage font-sans mt-6 p-4 leading-[1.65]" style={{ fontSize: '.8rem', border: BORDER, background: 'rgba(26,23,20,.025)', opacity: .82 }}>{product.stageNote}</p>}
+          <h1 className={`font-display numu-title mt-5${longestWord > 10 ? ' numu-long-title' : ''}`}>{product.name}</h1>
+          <p className="numu-muted numu-body numu-product-subtitle font-sans mt-4">{product.subtitle}</p>
+          <p className="numu-muted numu-body numu-product-description font-sans mt-8 leading-[1.8]">{product.description}</p>
+          {product.stageNote && <p className="numu-product-stage numu-body numu-muted font-sans mt-6 p-4">{product.stageNote}</p>}
           <div className="numu-product-action mt-8 pt-7" style={{ borderTop: BORDER }}>
             <p className="font-display" style={{ fontSize: '1.9rem' }}>{productPriceLabel(product)}</p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-4 items-center">
@@ -133,11 +133,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <div className="max-w-[1440px] mx-auto grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-20">
         <div>
           <Label>{physical ? 'The piece' : 'The session'}</Label>
-          <h2 className="font-display mt-5 max-w-2xl" style={{ fontSize: 'clamp(2.2rem,4.2vw,4.2rem)', lineHeight: 1.04, letterSpacing: '-.025em' }}>{product.story}</h2>
+          <h2 className="numu-heading font-display mt-5 max-w-2xl">{product.story}</h2>
         </div>
         <div className="space-y-5">
           {(product.storyParagraphs ?? [product.description]).map(text => (
-            <p key={text.slice(0, 40)} className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: .7 }}>{text}</p>
+            <p key={text.slice(0, 40)} className="numu-muted numu-body font-sans leading-[1.85]">{text}</p>
           ))}
         </div>
       </div>
@@ -150,19 +150,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
             <div>
               <Label>Specification</Label>
-              <h2 className="font-display mt-4" style={{ fontSize: 'clamp(1.9rem,3vw,2.8rem)', lineHeight: 1.05 }}>What is known, and how we know it.</h2>
+              <h2 className="numu-heading font-display mt-4">What is known, and how we know it.</h2>
             </div>
-            <p className="font-sans max-w-md leading-[1.65]" style={{ fontSize: '.78rem', opacity: .6 }}>
+            <p className="numu-muted numu-body font-sans max-w-md leading-[1.65]">
               Each line states its evidence. Design targets are objectives under test, not certified results; nothing here establishes compliance for a specific project.
             </p>
           </div>
           <dl className="product-facts grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {product.specs.map(spec => (
               <div key={spec.label} className="py-5 pr-4">
-                <dt className="font-sans uppercase tracking-[.14em]" style={{ fontSize: '.6875rem', opacity: .66 }}>{spec.label}</dt>
-                <dd className="font-sans mt-3 leading-[1.5]" style={{ fontSize: '.92rem', opacity: .82 }}>{spec.value}</dd>
+                <dt className="numu-muted numu-small font-sans uppercase tracking-[.14em]">{spec.label}</dt>
+                <dd className="numu-muted numu-body font-sans mt-3 leading-[1.5]">{spec.value}</dd>
                 {spec.evidence && spec.evidence !== 'confirmed' && (
-                  <dd className="font-sans mt-2 uppercase tracking-[.12em] spec-evidence" data-evidence={spec.evidence} style={{ fontSize: '.6rem' }}>{EVIDENCE_LABEL[spec.evidence]}</dd>
+                  <dd className="numu-small font-sans mt-2 uppercase tracking-[.12em] spec-evidence" data-evidence={spec.evidence}>{EVIDENCE_LABEL[spec.evidence]}</dd>
                 )}
               </div>
             ))}
@@ -180,7 +180,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {product.variants.filter(variant => variant.description).map(variant => (
               <li key={variant.id} style={{ listStyle: 'none', borderTop: BORDER }} className="pt-4">
                 <p className="font-display" style={{ fontSize: '1.3rem' }}>{variant.name}</p>
-                <p className="font-sans mt-2 leading-[1.65]" style={{ fontSize: '.84rem', opacity: .66 }}>{variant.description}</p>
+                <p className="numu-muted numu-body font-sans mt-2 leading-[1.65]">{variant.description}</p>
               </li>
             ))}
           </ul>
@@ -197,7 +197,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {product.applications.map(application => (
               <li key={application.title} style={{ listStyle: 'none', borderTop: BORDER }} className="pt-4">
                 <p className="font-display" style={{ fontSize: '1.3rem' }}>{application.title}</p>
-                <p className="font-sans mt-2 leading-[1.65]" style={{ fontSize: '.84rem', opacity: .66 }}>{application.text}</p>
+                <p className="numu-muted numu-body font-sans mt-2 leading-[1.65]">{application.text}</p>
               </li>
             ))}
           </ul>
@@ -211,8 +211,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="max-w-[1440px] mx-auto grid lg:grid-cols-[.8fr_1.2fr] gap-10 lg:gap-20">
           <div>
             <Label>{product.inquiry?.cta || 'Request a quote'}</Label>
-            <h2 className="font-display mt-5" style={{ fontSize: 'clamp(2.2rem,4vw,3.8rem)', lineHeight: 1.04, letterSpacing: '-.025em' }}>{product.inquiry?.projectFields ? 'Tell us about your project.' : 'Tell us what you are looking for.'}</h2>
-            <p className="font-sans mt-6 leading-[1.8] max-w-md" style={{ fontSize: '.92rem', opacity: .66 }}>
+            <h2 className="numu-heading font-display mt-5">{product.inquiry?.projectFields ? 'Tell us about your project.' : 'Tell us what you are looking for.'}</h2>
+            <p className="numu-muted numu-body font-sans mt-6 leading-[1.8] max-w-md">
               {interestRequest
                 ? 'Leave your details and what you would like to learn. We will write when dates and the programme are confirmed.'
                 : bookingRequest
@@ -239,7 +239,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 5', background: 'rgba(26,23,20,.05)', ...framing(item.images[0], 4 / 5).frameStyle }}>
                   {item.images[0] && <Image src={item.images[0].src} alt={item.images[0].alt} fill className="object-cover transition-transform duration-700 group-hover:scale-[1.02]" style={framing(item.images[0], 4 / 5).imgStyle} sizes="(max-width:640px) 100vw, 33vw" />}
                 </div>
-                <p className="font-sans uppercase tracking-[.14em] mt-4" style={{ fontSize: '.6rem', opacity: .55 }}>{item.category}</p>
+                <p className="numu-muted numu-small font-sans uppercase tracking-[.14em] mt-4">{item.category}</p>
                 <p className="font-display mt-1" style={{ fontSize: '1.45rem' }}>{item.name}</p>
               </Link>
             ))}

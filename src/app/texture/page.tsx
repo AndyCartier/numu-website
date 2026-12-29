@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { SubpageNav } from '@/components/SubpageNav'
+import TileBand from '@/components/invite/TileBand'
 import TextureKit from '@/components/TextureKit'
 
 const title = 'Free PALMYCO texture for architects | NUMU'
@@ -19,6 +20,7 @@ export default function TexturePage() {
     <main style={{ minHeight: '100vh', backgroundColor: '#f5f1e8', color: '#1a1714' }}>
       <SubpageNav currentPath="/texture" />
       <TextureKit source="texture-page" heading="h1" />
+      <TileBand page="texture" last />
     </main>
   )
 }

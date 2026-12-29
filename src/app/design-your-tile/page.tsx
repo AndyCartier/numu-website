@@ -11,7 +11,7 @@ import './tile-designer.css'
 import Link from 'next/link'
 
 // The share image: the default design's specimen card in landscape (specimen.ts), a visualisation study.
-const SHARE_IMAGE = { url: '/tile-designer/og-design-your-tile.jpg', width: 1200, height: 630, alt: COPY.meta.ogAlt }
+const SHARE_IMAGE = { url: '/tile-designer/design-your-tile-share.jpg', width: 1200, height: 630, alt: COPY.meta.ogAlt }
 /** Raise when the drawing in og/route.tsx changes: preview images are cached for a year under their URL. */
 const OG_VERSION = 3
 

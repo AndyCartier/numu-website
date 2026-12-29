@@ -1,3 +1,5 @@
+import TileBand from '@/components/invite/TileBand'
+import TileInviteCard from '@/components/invite/TileInviteCard'
 import type { Metadata } from 'next'
 import { FoldDetail } from '@/app/PageClient'
 import TextureKit from '@/components/TextureKit'
@@ -66,7 +68,7 @@ const foldProductJsonLd = {
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <p className="font-sans uppercase tracking-[0.18em]" style={{ fontSize: '0.75rem', opacity: 0.68 }}>
+    <p className="numu-muted numu-small font-sans uppercase tracking-[0.18em]">
       {children}
     </p>
   )
@@ -83,15 +85,13 @@ export default function FoldPage() {
           <div className="max-w-2xl">
             <Label>Physical prototype · project enquiries</Label>
             <h1
-              className="font-display mt-5 mb-8"
-              style={{ fontSize: 'clamp(3rem, 8vw, 8rem)', lineHeight: '0.98', letterSpacing: '-0.03em' }}
-            >
+              className="numu-title font-display mt-5 mb-8">
               FOLD
             </h1>
-            <p className="font-sans leading-[1.8] mb-5" style={{ fontSize: '1.05rem', opacity: 0.66 }}>
+            <p className="numu-muted font-sans leading-[1.8] mb-5" style={{ fontSize: '1.05rem' }}>
               FOLD is a modular wall-panel system grown from PALMYCO™, NUMU’s mycelium composite. Made in Dubai for interior spaces.
             </p>
-            <p className="font-sans leading-[1.8]" style={{ fontSize: '0.98rem', opacity: 0.66 }}>
+            <p className="numu-muted numu-body font-sans leading-[1.8]">
               Full-scale prototypes can be reviewed for your project. Acoustic and fire figures are design targets, not certified ratings.
             </p>
             <div className="flex flex-wrap gap-3 mt-7">
@@ -132,17 +132,17 @@ export default function FoldPage() {
           </div>
           <div>
             <Label>Why it matters</Label>
-            <h2 className="font-display mt-5 mb-7" style={{ fontSize: 'clamp(2.2rem, 5vw, 5rem)', lineHeight: '1.02', letterSpacing: '-0.025em' }}>
+            <h2 className="numu-heading font-display mt-5 mb-7">
               A first product, not the whole story.
             </h2>
             <div className="space-y-5">
-              <p className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: 0.66 }}>
+              <p className="numu-muted numu-body font-sans leading-[1.85]">
                 FOLD matters because it proves that regional waste can become a useful, desirable architectural material. It is the first clear application, but it is not the limit of the platform.
               </p>
-              <p className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: 0.6 }}>
+              <p className="numu-muted numu-body font-sans leading-[1.85]">
                 The panel system gives designers a direct way to specify grown matter in interior space, while keeping the material story visible through texture, depth, and warmth.
               </p>
-              <p className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: 0.56 }}>
+              <p className="numu-muted numu-body font-sans leading-[1.85]">
                 From here, the same material logic can move into insulation, packaging, composites, and future construction pathways.
               </p>
             </div>
@@ -154,8 +154,8 @@ export default function FoldPage() {
                 ['Role', 'First architectural product'],
               ].map(([label, value]) => (
                 <div key={label} className="px-5 py-6" style={{ backgroundColor: 'rgba(26,23,20,0.025)' }}>
-                  <p className="font-sans uppercase tracking-[0.14em] mb-3" style={{ fontSize: '0.75rem', opacity: 0.38 }}>{label}</p>
-                  <p className="font-sans leading-snug" style={{ fontSize: '0.9375rem', opacity: 0.72 }}>{value}</p>
+                  <p className="numu-muted numu-small font-sans uppercase tracking-[0.14em] mb-3">{label}</p>
+                  <p className="numu-muted numu-body font-sans leading-snug">{value}</p>
                 </div>
               ))}
             </div>
@@ -167,10 +167,10 @@ export default function FoldPage() {
         <div className="max-w-[1440px] mx-auto">
           <div className="max-w-3xl mb-10">
             <Label>Architectural scale</Label>
-            <h2 className="font-display mt-5 mb-7" style={{ fontSize: 'clamp(2.2rem, 5vw, 5rem)', lineHeight: '1.02', letterSpacing: '-0.025em' }}>
+            <h2 className="numu-heading font-display mt-5 mb-7">
               Built to sit inside real projects.
             </h2>
-            <p className="font-sans leading-[1.85]" style={{ fontSize: '1rem', opacity: 0.62 }}>
+            <p className="numu-muted numu-body font-sans leading-[1.85]">
               FOLD is designed to live inside refined interiors, where performance matters and the material has to hold its own visually. The ambition is quiet confidence, not novelty for its own sake.
             </p>
           </div>
@@ -193,21 +193,21 @@ export default function FoldPage() {
               <Link
                 href="#fold-enquiry"
                 className="font-sans uppercase tracking-[0.14em] inline-block"
-                style={{ fontSize: '0.75rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.8)', paddingBottom: 6 }}
+                style={{ fontSize: '0.8125rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.8)', paddingBottom: 6 }}
               >
                 Request a quote for FOLD →
               </Link>
               <Link
                 href="/shop#moodboards"
                 className="font-sans uppercase tracking-[0.14em] inline-block"
-                style={{ fontSize: '0.75rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.34)', paddingBottom: 6 }}
+                style={{ fontSize: '0.8125rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.34)', paddingBottom: 6 }}
               >
                 View hospitality & workplace studies →
               </Link>
               <Link
                 href="#fold-specifications"
                 className="font-sans uppercase tracking-[0.14em] inline-block"
-                style={{ fontSize: '0.75rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.34)', paddingBottom: 6 }}
+                style={{ fontSize: '0.8125rem', color: 'inherit', textDecoration: 'none', borderBottom: '1px solid rgba(26,23,20,0.34)', paddingBottom: 6 }}
               >
                 Review dimensions &amp; testing →
               </Link>
@@ -227,7 +227,9 @@ export default function FoldPage() {
           <ProductInquiry productId="fold" productName="FOLD" slug="fold" variants={getProduct('fold')?.variants} inquiry={{ cta: 'Send FOLD enquiry', projectFields: true, quantityLabel: 'Approximate area (m²) or module count' }} />
         </div>
       </section>
+      <TileBand page="fold" />
       <ChapterNav current="fold" />
+      <TileInviteCard />
       <div className="mx-auto max-w-[1440px] px-6 md:px-12 pb-16">
         <Link href="/faq" className="font-sans underline underline-offset-4">FOLD testing, lead times and pricing FAQ</Link>
       </div>

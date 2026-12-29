@@ -76,14 +76,14 @@ h1, h2, h3, h4, .font-display {
   display: inline-flex; align-items: center; justify-content: center;
   background: #1a1714; color: #f5f1e8; border: 1px solid #1a1714;
   padding: 13px 18px; font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: .75rem; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .9375rem; font-weight: 500; line-height: 1.3; min-height: 52px; border-radius: 2px;
   text-decoration: none; transition: background-color .2s, color .2s;
 }
 .shop-cta:hover:not(:disabled) { background: transparent; color: #1a1714; }
 .shop-cta:disabled { cursor: not-allowed; }
 
 @media (max-width: 640px) {
-  .shop-cta { width: 100%; min-height: 48px; }
+  .shop-cta { width: 100%; }
   select, input, textarea { font-size: 16px; }
 }
 
@@ -298,11 +298,12 @@ body { font-size: 1.0625rem; }
 input, textarea { caret-color: var(--clay); }
 
 /* Buttons and links: one flat fill, square, decided once. */
-.numu-button { display:inline-flex; align-items:center; gap:12px; min-height:52px; padding:0 24px; background:var(--substrate); color:var(--canvas); font:500 .9375rem/1 var(--font-sans),system-ui,sans-serif; text-decoration:none; transition:background-color .25s var(--ease-out), transform .25s var(--ease-out); }
+.numu-button { border-radius:2px; justify-content:center; display:inline-flex; align-items:center; gap:12px; min-height:52px; padding:0 24px; background:var(--substrate); color:var(--canvas); font:500 .9375rem/1 var(--font-sans),system-ui,sans-serif; text-decoration:none; transition:background-color .25s var(--ease-out), transform .25s var(--ease-out); }
 .numu-button:hover { background:var(--clay-ink); }
 .numu-button:active { transform:translateY(1px); }
 .numu-button span { transition:transform .25s var(--ease-out); }
-.numu-button:hover span { transform:translateY(3px); }
+.numu-button:hover span { transform:translateX(3px); }
+.numu-button[href^="#"]:hover span { transform:translateY(3px); }
 .numu-link { display:inline-flex; align-items:center; gap:8px; min-height:52px; color:inherit; font:500 .9375rem/1 var(--font-sans),system-ui,sans-serif; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:6px; text-decoration-color:rgba(26,23,20,.35); transition:text-decoration-color .25s; }
 .numu-link:hover { text-decoration-color:currentColor; }
 .numu-link span { transition:transform .25s var(--ease-out); }
@@ -458,7 +459,7 @@ svg text[font-family*="fraunces"] { font-family: var(--font-fraunces), Georgia, 
 /* A glimpse of each chapter. */
 .numu-glimpse { scroll-margin-top:var(--nav-h); }
 .numu-glimpse:nth-of-type(even) { background:#efe9de; }
-.numu-glimpse-inner { max-width:1536px; margin-inline:auto; padding:120px 48px; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(40px,6vw,104px); align-items:center; }
+.numu-glimpse-inner { max-width:1536px; margin-inline:auto; padding:96px 48px; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(40px,6vw,104px); align-items:center; }
 .numu-glimpse--flip .numu-glimpse-inner { grid-template-columns:minmax(0,7fr) minmax(0,5fr); }
 .numu-glimpse--flip .numu-glimpse-copy { order:2; }
 .numu-glimpse-copy h2 { font-size:clamp(2.8rem,5.6vw,5.75rem); line-height:.95; letter-spacing:-.035em; font-weight:400; margin:0 0 28px; }
@@ -500,7 +501,7 @@ svg text[font-family*="fraunces"] { font-family: var(--font-fraunces), Georgia, 
   .numu-inside-glimpse { grid-column:2; font-size:.9375rem; }
   .numu-inside-go { grid-column:3; grid-row:1 / span 2; }
   .numu-inside-row:hover, .numu-inside-row:focus-visible { padding-left:0; }
-  .numu-glimpse-inner, .numu-glimpse--flip .numu-glimpse-inner { grid-template-columns:1fr; padding:88px 24px; gap:36px; }
+  .numu-glimpse-inner, .numu-glimpse--flip .numu-glimpse-inner { grid-template-columns:1fr; padding:56px 24px; gap:32px; }
   .numu-glimpse--flip .numu-glimpse-copy { order:0; }
   .numu-chapters-inner { padding:56px 24px 64px; }
   .numu-chapters-next { grid-template-columns:1fr; padding:24px; }
@@ -533,14 +534,14 @@ svg text[font-family*="fraunces"] { font-family: var(--font-fraunces), Georgia, 
   .numu-home-hero h1 { font-size:clamp(2.5rem,7.5vw,4.5rem); }
   .numu-home-hero-intro { margin-top:18px; font-size:1rem; }
   .numu-home-hero-actions { margin-top:22px; gap:10px; }
-  .numu-home-hero-actions .numu-button { font-size:.75rem; padding:13px 16px; }
+  .numu-home-hero-actions .numu-button { padding:12px; }
   .numu-home-hero-note { margin-top:16px; font-size:.8125rem; }
   .numu-home-hero-image { max-height:44svh; }
 }
 
 .numu-home-hero-actions .numu-button:not(.numu-home-primary) { background:transparent; border:1px solid #62584d; color:#1a1714; }
 .numu-home-hero-actions .numu-button:not(.numu-home-primary):hover { background:#e7dfd0; }
-@media(max-width:640px) { .numu-home-hero-actions .numu-button { width:auto; flex:1; justify-content:center; } }
+@media(max-width:640px) { .numu-home-hero-actions .numu-button { width:100%; line-height:1.3; } }
 
 .numu-inquiry-field::placeholder, .numu-contact-email::placeholder { color:#62584d; opacity:1; }
 .numu-inquiry-field:focus-visible { outline:2px solid #62513d; outline-offset:4px; }
@@ -566,14 +567,14 @@ svg text[font-family*="fraunces"] { font-family: var(--font-fraunces), Georgia, 
 .numu-project-contact-intro > p { max-width:36ch; margin-top:24px; line-height:1.75; font-size:1rem; color:#534a40; }
 .numu-project-next { margin-top:44px; max-width:36ch; border-top:1px solid #c8bdad; padding-top:24px; color:#534a40; }
 .numu-project-next h3 { font-size:.9375rem; font-weight:600; }
-.numu-project-next p { margin-top:12px; font-size:.9375rem; line-height:1.7; }
+.numu-project-next p { margin-top:12px; font-size:1rem; line-height:1.7; }
 .numu-project-email { display:inline-flex; gap:24px; margin-top:36px; text-decoration:underline; text-underline-offset:6px; font-size:1.125rem; }
 .numu-project-contact-intro .numu-project-location { font-size:.8125rem; margin-top:16px; color:#62584d; }
 .numu-project-contact-form { padding-top:8px; }
 .numu-project-form label { font-size:.875rem!important; color:#3d352c; }
 .numu-project-form .numu-inquiry-field { border:1px solid #b8ad9d; padding:13px 14px; min-height:48px; background:#fbf8f2; font-size:1rem; line-height:1.5; border-radius:0; }
 .numu-project-form textarea { min-height:152px; resize:vertical; }
-.numu-project-form .shop-cta { background:#1a1714; color:#f5f1e8; border:1px solid #1a1714; min-height:50px; padding:16px 24px; font-size:.8125rem; }
+.numu-project-form .shop-cta { background:#1a1714; color:#f5f1e8; border:1px solid #1a1714; padding:14px 24px; }
 @media(max-width:767px) {
   .numu-welcome-lockup { flex-direction:column; gap:20px; }
   .numu-welcome-wordmark { font-size:clamp(6rem,26vw,10rem); }
@@ -788,3 +789,93 @@ svg text[font-family*="fraunces"] { font-family: var(--font-fraunces), Georgia, 
 .numu-consent div { display:flex; gap:8px; }
 .numu-consent button { min-width:56px; min-height:44px; border:1px solid #1a1714; }
 .numu-consent button:hover { background:#1a1714; color:#f5f1e8; }
+
+/* Shared public chapter typography and reading measure. */
+:root { --ink-secondary:#534a40; }
+.numu-inverse { --ink-secondary:var(--canvas); }
+.numu-title, .numu-heading {
+  text-wrap:balance;
+  letter-spacing:-.03em;
+  overflow-wrap:anywhere;
+}
+.numu-title { font-size:clamp(2.5rem,5.4vw,5rem); line-height:1.04; }
+.numu-heading { font-size:clamp(2rem,3.55vw,3.5rem); line-height:1.08; }
+.numu-muted, .numu-label, .numu-copy { color:var(--ink-secondary); }
+.numu-small, .numu-label, .catalogue-badge { font-size:.8125rem; line-height:1.5; }
+.numu-small.uppercase, .numu-label { letter-spacing:.1em; }
+.numu-label { text-transform:uppercase; }
+.numu-copy, .numu-body { font-size:1rem; line-height:1.65; text-wrap:pretty; }
+.numu-copy { max-width:68ch; font-size:1.0625rem; }
+.numu-copy + .numu-copy { margin-top:1em; }
+.numu-reading, .numu-guide-inner {
+  margin-inline:auto;
+  padding:clamp(56px,6.7vw,96px) 48px;
+}
+.numu-reading { max-width:800px; }
+.numu-reading > section { margin-top:32px; border-top:1px solid #1a171426; padding-top:32px; }
+.numu-reading .numu-label { margin-bottom:12px; }
+.numu-reading .numu-heading { font-size:clamp(1.625rem,3vw,2.25rem); }
+.numu-back { display:inline-block; margin-bottom:32px; font-size:.875rem; text-decoration:underline; text-underline-offset:4px; }
+.connect-contact {
+  display:grid;
+  align-items:center;
+  gap:16px;
+  padding:20px 16px;
+  color:inherit;
+  background:#211c17;
+  border:1px solid #54493a;
+  text-decoration:none;
+}
+.connect-contact:hover { border-color:currentColor; }
+.numu-guide { background:var(--canvas); color:var(--substrate); }
+.numu-guide-inner { max-width:1536px; }
+.numu-guide-media { position:relative; aspect-ratio:4/3; background:var(--oat); }
+.numu-guide-caption { position:absolute; inset:auto 0 0; padding:20px 24px; background:#1a1714da; color:var(--canvas); }
+.numu-secondary { background:transparent; color:var(--substrate); border:1px solid currentColor; }
+.numu-secondary:hover { background:var(--oat); }
+.catalogue-card { display:flex; flex-direction:column; }
+.catalogue-card > :first-child { flex:none; }
+.numu-pilot :is(.text-label,.text-xs) { font-size:.8125rem; }
+.numu-pilot .text-sm { font-size:1rem; }
+.numu-pilot :is(.text-label,.text-xs).uppercase { letter-spacing:.1em; }
+.numu-home-hero { max-width:1536px; }
+.numu-home-hero-note, .numu-kit-body .numu-kit-note { font-size:1rem; }
+
+@media (max-width:767px) {
+  .numu-reading, .numu-guide-inner { padding-inline:24px; }
+  .numu-guide-media { aspect-ratio:1; }
+  .numu-guide-caption { padding:16px; }
+  .numu-guide-inner .numu-button { width:100%; }
+  .numu-title { font-size:clamp(2rem,10.25vw,2.5rem); }
+}
+.numu-long-title { font-size:clamp(2rem,4.2vw,4.6rem); }
+.numu-product-stage { border:1px solid #1a171426; background:var(--oat); }
+.numu-field {
+  display:block;
+  width:100%;
+  margin-top:8px;
+  padding:13px 14px;
+  background:#fbf8f2;
+  border:1px solid #b8ad9d;
+  border-radius:2px;
+  font-size:1rem;
+}
+.numu-pilot-action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:12px 20px;
+  min-height:52px;
+  font-size:.9375rem;
+  font-weight:500;
+  line-height:1.3;
+  border-radius:2px;
+}
+.numu-subpage-nav:not(.is-dark) .mobile-navigation summary,
+nav:has(+ #main-content .numu-home-hero) .mobile-navigation summary { font-size:.8125rem; }
+@media (max-width:640px) {
+  .catalogue-card .numu-body { line-height:1.5; }
+  .catalogue-card .numu-small { letter-spacing:.04em; }
+  .numu-inverse > div:first-child img { opacity:.5 !important; }
+}

@@ -1,3 +1,4 @@
+import { SubpageNav } from '@/components/SubpageNav'
 import type { Metadata } from 'next'
 import Image from '@/components/SafariSafeImage'
 import Link from 'next/link'
@@ -52,43 +53,13 @@ const CONTACTS = [
   },
 ]
 
-const linkStyle = {
-  display: 'grid',
-  gap: '1rem',
-  alignItems: 'center',
-  padding: '1.1rem 1rem',
-  border: '1px solid rgba(198,106,63,0.42)',
-  color: 'inherit',
-  textDecoration: 'none',
-  backgroundColor: 'rgba(198,106,63,0.11)',
-}
-
 export default function ConnectPage() {
   return (
     <main style={{ minHeight: '100vh', backgroundColor: '#1A1612', color: '#EFEAD8' }}>
-      <section
-        style={{
-          minHeight: '100vh',
-          display: 'grid',
-          placeItems: 'center',
-          padding: '2rem 1.25rem',
-          background:
-            'radial-gradient(circle at 50% 15%, rgba(198,106,63,0.16), transparent 34%), linear-gradient(180deg, #1A1612 0%, #110f0d 100%)',
-        }}
-      >
+      <SubpageNav currentPath="/connect" tone="dark" />
+      <section className="numu-reading">
         <div style={{ width: '100%', maxWidth: 680 }}>
-          <Link
-            href="/"
-            style={{
-              display: 'inline-block',
-              marginBottom: '2rem',
-              color: '#807B70',
-              textDecoration: 'none',
-              fontSize: '0.75rem',
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-            }}
-          >
+          <Link href="/" className="numu-back">
             NUMU / Home
           </Link>
 
@@ -131,8 +102,8 @@ export default function ConnectPage() {
 
           <p
             style={{
-              color: '#C66A3F',
-              fontSize: '0.75rem',
+              color: '#dac9ac',
+              fontSize: '0.8125rem',
               letterSpacing: '0.18em',
               textTransform: 'uppercase',
               marginBottom: '1rem',
@@ -140,15 +111,7 @@ export default function ConnectPage() {
           >
             Direct contact
           </p>
-          <h1
-            className="font-display"
-            style={{
-              fontSize: '3.4rem',
-              lineHeight: 0.96,
-              letterSpacing: 0,
-              marginBottom: '1.2rem',
-            }}
-          >
+          <h1 className="font-display numu-title mb-5">
             Reach NUMU.
           </h1>
           <p style={{ color: '#D9D3BF', fontSize: '1rem', lineHeight: 1.8, marginBottom: '2rem' }}>
@@ -156,15 +119,15 @@ export default function ConnectPage() {
             email, direct WhatsApp contact, or Studio Cartier works.
           </p>
 
-          <div style={{ display: 'grid', gap: '0.75rem' }}>
+          <div style={{ display: 'grid', gap: '0.8125rem' }}>
             {CONTACTS.map((contact) => (
-              <a key={contact.label} href={contact.href} className="connect-contact" style={linkStyle}>
+              <a key={contact.label} href={contact.href} className="connect-contact">
                 <span style={{ minWidth: 0 }}>
                   <span
                     style={{
                       display: 'block',
-                      color: '#C66A3F',
-                      fontSize: '0.75rem',
+                      color: '#dac9ac',
+                      fontSize: '0.8125rem',
                       letterSpacing: '0.16em',
                       textTransform: 'uppercase',
                       marginBottom: '0.25rem',
@@ -178,7 +141,7 @@ export default function ConnectPage() {
                   >
                     {contact.value}
                   </span>
-                  <span style={{ display: 'block', color: '#D9D3BF', fontSize: '0.86rem', marginTop: '0.35rem' }}>
+                  <span style={{ display: 'block', color: '#D9D3BF', fontSize: '1rem', marginTop: '0.35rem' }}>
                     {contact.note}
                   </span>
                 </span>
@@ -189,20 +152,20 @@ export default function ConnectPage() {
                     gap: '0.5rem',
                     color: '#EFEAD8',
                     border: '1px solid rgba(239,234,216,0.24)',
-                    padding: '0.65rem 0.75rem',
-                    fontSize: '0.75rem',
+                    padding: '0.65rem 0.8125rem',
+                    fontSize: '0.8125rem',
                     letterSpacing: '0.12em',
                     textTransform: 'uppercase',
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {contact.action} <span aria-hidden="true">-&gt;</span>
+                  {contact.action} <span aria-hidden="true">→</span>
                 </span>
               </a>
             ))}
           </div>
 
-          <p style={{ color: '#807B70', fontSize: '0.75rem', lineHeight: 1.7, marginTop: '2rem' }}>
+          <p style={{ color: '#807B70', fontSize: '0.8125rem', lineHeight: 1.7, marginTop: '2rem' }}>
             QR destination: https://www.numu.bio/connect
           </p>
         </div>

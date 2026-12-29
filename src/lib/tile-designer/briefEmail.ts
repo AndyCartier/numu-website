@@ -223,7 +223,7 @@ export function buildNumuEmail(b: CleanBrief, recorded: boolean | null = null): 
         ].join('\n'),
       },
       signed: false,
-      footer: 'Sent by the tile designer on numu.bio. Internal, please do not forward outside NUMU.',
+      footer: 'Sent from Design your tile on numu.bio. Internal, please do not forward outside NUMU.',
     }),
   }
 }
