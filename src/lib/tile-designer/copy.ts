@@ -75,7 +75,7 @@ export const COPY = {
     manual: 'Your design link',
     roomNote: 'Want a second opinion? Send the link to anyone you are designing with. It opens this tile as it is now.',
   },
-  views: { tile: 'Close up', room: 'In a room', wall: 'On a wall', photo: 'Your wall' },
+  views: { tile: 'Close up', room: 'In a room', wall: 'On a wall', photo: 'Your own wall' },
   shape: {
     blendModeName: 'How the two shapes mix',
     family: 'Choose a shape',
@@ -163,7 +163,7 @@ export const COPY = {
     sunHint: 'Drag the sun to change where the light comes from',
     sunLabel: 'Light. Drag to move it, or use the arrow keys.',
     paintBack: 'Bring things forward',
-    paintHint: 'Brush over anything that stands in front of the wall, like a sofa or a plant, and it will sit in front of the tiles. For a large piece, draw round it and close the loop.',
+    paintHint: 'Brush over an edge to bring it forward. Use the eraser to reveal tiles.',
     brush: 'Brush',
     eraser: 'Eraser',
     clear: 'Clear',

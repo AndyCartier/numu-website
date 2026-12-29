@@ -147,7 +147,14 @@ export class PaintMask {
    * Finish the stroke. A brush stroke that comes back to where it started, round an area, fills that area:
    * the quick way to bring a large piece of furniture forward is to draw round it.
    */
-  endStroke() {
+  cancelStroke() {
+    if (!this.open) return
+    this.ctx.putImageData(this.open.before, 0, 0)
+    this.hasPaint = this.open.hadPaint
+    this.open = null
+  }
+
+  endStroke(allowFill = true) {
     const o = this.open
     this.open = null
     if (!o || !o.path.length) return
@@ -159,7 +166,7 @@ export class PaintMask {
     area = Math.abs(area) / 2
     let closed = false
     const near = Math.max(3 * o.radius, 0.04 * Math.min(this.canvas.width, this.canvas.height))
-    if (!o.erase && len > 8 * o.radius && Math.hypot(ex - sx, ey - sy) < near && area > 6 * o.radius * o.radius) {
+    if (allowFill && !o.erase && len > 8 * o.radius && Math.hypot(ex - sx, ey - sy) < near && area > 6 * o.radius * o.radius) {
       const c = this.ctx
       c.globalCompositeOperation = 'source-over'
       c.fillStyle = '#fff'
@@ -235,6 +242,7 @@ export class PaintMask {
     let bytes = this.undoStack.reduce((n, u) => n + u.img.data.length, 0)
     while (this.undoStack.length > 1 && bytes > 48e6) bytes -= this.undoStack.shift()!.img.data.length
   }
+  get depth() { return this.undoStack.length }
   get canUndo() { return this.undoStack.length > 0 }
 
   /** Take back the last stroke, fill or clear. */
@@ -264,8 +272,8 @@ export class PaintMask {
     if (!erase) this.hasPaint = true
   }
 
-  clear() {
-    if (this.hasPaint) {
+  clear(force = false) {
+    if (force || this.hasPaint) {
       this.remember(this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height), [0, 0, this.canvas.width, this.canvas.height], true)
     }
     this.fillBlack()

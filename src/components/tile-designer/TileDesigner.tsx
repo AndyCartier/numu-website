@@ -178,7 +178,8 @@ export default function TileDesigner() {
   const [detail, setDetail] = useState(1)
   const narrow = useSyncExternalStore(onNarrow, () => window.matchMedia(NARROW).matches)
   // A confirmed photo is the visitor's wall: it stays on the stage in Send.
-  const wallConfirmed = photoStep === 'view'
+  const [photoAction,setPhotoAction]=useState<string>(COPY.photo.looksGood)
+  const wallConfirmed = photoStep === 'view' || photoStep === 'objects'
   const view = chapter === 'photo' || (chapter === 'send' && wallConfirmed) ? 'photo' : chapter === 'room' || chapter === 'send' ? 'room'
     : chapter === 'size' || (chapter === 'finish' && mixing) ? 'wall' : 'tile'
   const [visited, setVisited] = useState<Set<Step>>(() => new Set<Step>(start.visited))
@@ -539,7 +540,7 @@ export default function TileDesigner() {
       roomImg = stampCanvas(await renderWallFlat({ geometry: wallGeo ?? (await loadTileSolid())(hf, dSize), layout: lay, finishes: cells, light: { elevationDeg: 28 }, seed: shape.seed, pxW: 1500, pxH: 1000 }), { name: w.name, values: w.values, code: studyCode(design) })
       map = { cols: lay.cols, rows: lay.rows, cells }
     }
-    const photo = usePhoto ? ((await photoRef.current?.getPhoto()) ?? null) : null
+    const photo = usePhoto ? ((await photoRef.current?.original()) ?? null) : null
     if (usePhoto && (!photo || consentedPhotoId !== photoRef.current?.photoId())) throw new Error('The photo changed while sending')
     return {
       design,
@@ -588,11 +589,11 @@ export default function TileDesigner() {
   const backToPhoto = photoStep !== 'upload' && view !== 'photo' && (
     <button type="button" className="td-ghost" onClick={() => jump('photo')}>{STAGE_COPY.photoTools}</button>
   )
-  const confirmPhoto = chapter === 'photo' && photoStep === 'place' ? {
-    label: COPY.photo.looksGood,
+  const confirmPhoto = chapter === 'photo' && photoStep !== 'upload' ? {
+    label: photoStep==='view'?'Send this design':photoAction,
     run: () => {
+      if(photoStep==='view') return jump('send')
       photoRef.current?.confirm()
-      track.current?.querySelector<HTMLElement>('[data-chapter="photo"]')?.focus({ preventScroll: true })
     },
   } : null
   const roomFrame = roomPlate && requestedPlateUrl && wallGeo ? {
@@ -655,10 +656,11 @@ export default function TileDesigner() {
           <div className={`td-canvas td-photo-layer${chapter === 'send' ? ' is-still' : ''}`} inert={view !== 'photo'}>
             {PhotoWall && <PhotoWall ref={photoRef} reveal={wallConfirmed ? reveal : undefined} stamp={stampWords} geometry={wallGeo} layout={photoLayout} finishes={photoFinishes}
               seed={dShape.seed} onWallSizeChange={(w, h) => setPhotoWallMm([w, h])} onStepChange={photoChanged}
-              toolsEl={toolsEl} confirmOutside detail={view === 'photo' ? detail : 1} imgLabel={studyName(COPY.views.photo)} className="td-canvas" />}
+              toolsEl={toolsEl} active={chapter==="photo"} onAction={setPhotoAction} confirmOutside detail={view === 'photo' ? detail : 1} imgLabel={studyName(COPY.views.photo)} className="td-canvas" />}
           </div>
           <p className={`td-nogl${noGl ? ' is-on' : ''}`} role="status">{COPY.noWebgl}</p>
         </div>
+        {chapter==='room'&&<button type="button" className="td-primary td-try-wall" onClick={()=>jump('photo')}>Try it on your own wall</button>}
         <div className="td-study-bar">
           <div className="td-signature"><StageMark />{label}</div>
           <StageZoom stage={stageRef} tile={tileRef} camera={camera} frame={[chapter, designCode, mixing, autoFit, dimensions, roomId, lightId, photoStep, photoId, photoWallMm].join('|')} onRest={setDetail} />
@@ -717,15 +719,11 @@ export default function TileDesigner() {
                 {c.id === 'photo' && (
                   <>
                     {/* The way back sits beside the heading, so nothing below moves when it comes and goes. */}
-                    <div className="td-chapter-head">
+                    {photoStep==='upload' && <>
                       <h2>{COPY.views.photo}</h2>
-                      {chapter !== 'send' && backToPhoto}
-                    </div>
-                    <p className="td-description">{COPY.room.photoNote}</p>
-                    {photoStep === 'upload' && (
-                      <button type="button" className="td-ghost" onClick={choosePhoto} disabled={!PhotoWall}>{STAGE_COPY.choosePhoto}</button>
-                    )}
-                    <div className="td-tools" ref={setToolsEl} hidden={photoStep === 'upload'} />
+                      <button type="button" className="td-primary td-choose" onClick={choosePhoto} disabled={!PhotoWall}>Choose a photo</button>
+                    </>}
+                    <div className="td-tools" ref={setToolsEl} />
                   </>
                 )}
                 {c.id === 'send' && (
@@ -733,7 +731,7 @@ export default function TileDesigner() {
                     {TileBriefForm && showForms && <TileBriefForm onName={setDesigner} getDesignParts={getDesignParts} getCard={getCard} card={card}
                       packLink={LEAD_FLAGS.designSheet && <PackLink design={design} room={roomId} light={lightId}
                         wallMm={photoWallMm} snapshot={wallConfirmed ? () => photoRef.current?.snapshot() : undefined} />}
-                      photoId={photoId} photoOnWall={wallConfirmed} getThumb={() => photoRef.current?.getPhoto(240) ?? Promise.resolve(null)}
+                      photoId={photoId} photoOnWall={wallConfirmed} getThumb={() => photoRef.current?.original(240) ?? Promise.resolve(null)}
                       backToPhoto={backToPhoto} room={roomSendState} shareLink={getShareLink}
                       wallMm={dimensions === PLAIN_WALL_MM ? undefined : dimensions} onSent={() => setSent(true)} />}
                     {ShareKit && showForms && geometry && (

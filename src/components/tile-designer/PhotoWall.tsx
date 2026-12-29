@@ -29,6 +29,8 @@ import { COPY } from '@/lib/tile-designer/copy'
 import { KnownLengthField, KnownLengthMarks, startMark, type KnownMark } from './photo/KnownLength'
 import { contactShadow } from './photo/contactShadow'
 import { PaintMask } from './photo/PaintBack'
+import ObjectLayer from './photo/ObjectLayer'
+import { add, fillMask, overlaps, type Shape } from './photo/shapes'
 import Loupe from './photo/Loupe'
 import { blobReader, boundedResize, jpegComplete, readImageHeader } from '@/lib/tile-designer/imageHeader'
 
@@ -43,8 +45,10 @@ export type PhotoWallProps = {
   onStepChange?: (step: PhotoStep) => void
   /** The hint and the controls render here (under the stage) when given; otherwise under the photo. */
   toolsEl?: HTMLElement | null
-  /** The parent shows "This is my wall" itself (the bar under the panel) and calls confirm(). */
+  /** The parent pins the current action under the panel and calls confirm(). */
   confirmOutside?: boolean
+  active?: boolean
+  onAction?: (label:string)=>void
   /** How far the resting view is zoomed in (PlateView detail). */
   detail?: number
   /** Accessible name of the composited view, including "Visualisation study". */
@@ -54,7 +58,7 @@ export type PhotoWallProps = {
   className?: string
 }
 
-export type PhotoStep = 'upload' | 'place' | 'view'
+export type PhotoStep = 'upload' | 'place' | 'objects' | 'view'
 
 export type PhotoWallHandle = {
   /** Composited JPEG data URL, stamped bottom-left (delegates to PlateView). Null unless the visitor is on the composited view. */
@@ -62,8 +66,10 @@ export type PhotoWallHandle = {
   /** The composite without the wall label, for pictures saved on the device only (PlateView.still). Null unless on the composited view. */
   still(long: number): Promise<{ canvas: HTMLCanvasElement; focus: [number, number] } | null>
   /** The visitor's original photo, downscaled to max 1600 px (or to the long side given, for a thumbnail). */
+  original(long?: number): Promise<string | null>
+  /** Full-strength render, independent of the editing preview. */
   getPhoto(long?: number): Promise<string | null>
-  /** The corners are on the wall: the same as "This is my wall". */
+  /** Run the current step action. */
   confirm(): void
   hasPhoto(): boolean
   /** A new number each time a photo is loaded, null when there is none. Consent to attach is tied to it. */
@@ -144,7 +150,7 @@ async function decodeFile(file: File): Promise<CanvasImageSource & { width: numb
 }
 
 const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall(props, ref) {
-  const { className } = props
+  const { className, onAction } = props
 
   const [step, setStep] = useState<Step>('upload')
   const [error, setError] = useState<string | null>(null)
@@ -153,7 +159,6 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   /** The wall finder's ranked guesses for this photo; "Try another wall" steps through them. */
   const guessesRef = useRef<Pt[][]>([])
   const guessAt = useRef(0)
-  const [guessCount, setGuessCount] = useState(0)
   const [measurement, setMeasurement] = useState<Measurement>(initialMeasurement)
   /** One known length marked on the wall; while it is set it gives the wall's width instead of `measurement`. */
   const [mark, setMark] = useState<KnownMark | null>(null)
@@ -167,7 +172,28 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   const [erase, setErase] = useState(false)
   const [brush, setBrush] = useState(0.35)
   const [hasPaint, setHasPaint] = useState(false)
-  const [canUndoPaint, setCanUndoPaint] = useState(false)
+  const [shapes,setShapes] = useState<Shape[]>([])
+  const [selected, setSelected] = useState(-1)
+  const [fade, setFade] = useState(55)
+  const [preview, setPreview] = useState(false)
+  const [message, announce] = useState('')
+  const [undoCount, setUndoCount] = useState(0)
+  const edits = useRef<{ shapes: Shape[]; selected: number; paint: boolean }[]>([])
+  const eraser = useRef<PaintMask | null>(null)
+  const combined = useRef<HTMLCanvasElement | null>(null)
+  const objects = step === 'objects'
+  const composite = objects || step === 'view'
+  const populated = shapes.length > 0 || hasPaint
+  const transparency = objects && (paintOn || selected >= 0 || preview) ? fade : 0
+  const mainLabel = objects ? paintOn ? 'Done brushing' : populated ? 'Next: size and light' : 'Add object' : T.looksGood
+  useEffect(() => { onAction?.(mainLabel) }, [mainLabel, onAction])
+  useEffect(() => {
+    if (props.active === false && objects) {
+      setSelected(-1)
+      setPreview(false)
+      setPaintOn(false)
+    }
+  }, [props.active, objects])
   const [dropping, setDropping] = useState(false)
   const [cursor, setCursor] = useState<Pt | null>(null)
 
@@ -224,6 +250,11 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
 
   useEffect(() => {
     props.onStepChange?.(step)
+    if (props.active) {
+      const section = props.toolsEl?.closest<HTMLElement>('[data-chapter]')
+      section?.scrollIntoView({block:'start',behavior:'instant'})
+      section?.focus({preventScroll:true})
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
 
@@ -297,9 +328,21 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       setMeasurement(initialMeasurement)
       setMark(null)
       maskRef.current = new PaintMask(w, h)
+      eraser.current = new PaintMask(w,h)
+      combined.current = document.createElement('canvas')
+      combined.current.width=w
+      combined.current.height=h
+      edits.current=[]
+      setUndoCount(0)
+      setShapes([])
+      setSelected(-1)
+      setPreview(false)
+      setFade(55)
+      setErase(false)
+      setBrush(.35)
+      announce('')
       setMaskVersion((v) => v + 1)
       setHasPaint(false)
-      setCanUndoPaint(false)
       setPaintOn(false)
       const gen = photoGen.current
       setBlob(null)
@@ -317,9 +360,9 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       const areaOf = (g: Pt[]) => Math.abs(g.reduce((acc, q, i) => { const n = g[(i + 1) % g.length]; return acc + q[0] * n[1] - n[0] * q[1] }, 0)) / 2
       const inset: Pt[] = [[0.18 * w, 0.16 * h], [0.82 * w, 0.16 * h], [0.82 * w, 0.84 * h], [0.18 * w, 0.84 * h]]
       const guesses = suggestWalls(pixelsRef.current).filter((g) => g.length === 4 && areaOf(g) >= 0.04 * w * h)
-      guessesRef.current = guesses.length ? guesses : [inset]
+      const full: Pt[] = [[0,0],[w,0],[w,h],[0,h]]
+      guessesRef.current = guesses.length > 1 ? guesses : guesses.length ? [guesses[0],inset] : [inset,full]
       guessAt.current = 0
-      setGuessCount(guessesRef.current.length)
       setQuad(guessesRef.current[0])
       historyRef.current = []
       setCanUndo(false)
@@ -424,7 +467,6 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     keyRun.current = { idx: i, t: now }
     const c = live.current.quad[i]
     moveCorner(i, [c[0] + v[0] * unit, c[1] + v[1] * unit])
-    setLoupeIdx(i)
   }
 
   // ---- steps --------------------------------------------------------------------------------
@@ -456,10 +498,8 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       })
     }
     setPaintOn(false)
-    setStep('view')
+    setStep('objects')
   }
-
-  confirmRef.current = confirmWall
 
   const backToCorners = () => {
     setSamples(null)
@@ -477,7 +517,10 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     setSamples(null)
     setPaintOn(false)
     setHasPaint(false)
-    setCanUndoPaint(false)
+    eraser.current=null
+    combined.current=null
+    edits.current=[]
+    setShapes([])
     setError(null)
     setStep('upload')
   }
@@ -538,12 +581,15 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   }
   const brushRadius = () => 12 + brush * 70
   // A toggle that swaps one button for another hands focus to the new one, so keyboard users stay in place.
-  const refocus = (sel: string) => requestAnimationFrame(() => document.querySelector<HTMLElement>(sel)?.focus())
+  const refocus = (sel: string) => requestAnimationFrame(() => document.querySelector<HTMLElement>(sel)?.focus({preventScroll:true}))
   const onPaintDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary) return
     e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
     const p = toPhoto(e)
     strokeRef.current = p
+    eraser.current?.beginStroke(brushRadius(), !erase)
+    eraser.current?.stroke(...p, ...p, brushRadius(), !erase)
     maskRef.current?.beginStroke(brushRadius(), erase)
     maskRef.current?.stroke(p[0], p[1], p[0], p[1], brushRadius(), erase)
     setHasPaint(!!maskRef.current?.hasPaint)
@@ -551,57 +597,144 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     requestRedraw()
   }
   const onPaintMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary) return
     const p = toPhoto(e)
     setCursor(p)
     const s = strokeRef.current
     if (!s) return
+    eraser.current?.stroke(...s, ...p, brushRadius(), !erase)
     maskRef.current?.stroke(s[0], s[1], p[0], p[1], brushRadius(), erase)
     strokeRef.current = p
     requestRedraw()
   }
-  const onPaintUp = () => {
-    if (!strokeRef.current) return
-    strokeRef.current = null
-    maskRef.current?.endStroke()
-    setHasPaint(!!maskRef.current?.hasPaint)
-    setCanUndoPaint(!!maskRef.current?.canUndo)
+  const record = (paint = false) => {
+    const stack = edits.current
+    stack.push({ shapes, selected, paint })
+    // PaintMask evicts old strokes by byte size. Never undo beyond either mask.
+    let depth = Math.min(maskRef.current?.depth ?? 0, eraser.current?.depth ?? 0)
+    for (let i = stack.length - 1; i >= 0; i--) {
+      if (stack[i].paint && --depth < 0) { stack.splice(0, i + 1); break }
+    }
+    setUndoCount(stack.length)
+  }
+  const refreshPaint = () => {
+    setHasPaint(!!(maskRef.current?.hasPaint || eraser.current?.hasPaint))
     requestRedraw()
+  }
+  const onPaintUp = (e: ReactPointerEvent) => {
+    if (!e.isPrimary || !strokeRef.current) return
+    strokeRef.current = null
+    if (e.type === 'pointercancel') {
+      maskRef.current?.cancelStroke()
+      eraser.current?.cancelStroke()
+    } else {
+      maskRef.current?.endStroke()
+      eraser.current?.endStroke(false)
+      record(true)
+    }
+    refreshPaint()
+    setCursor(null)
   }
   const clearPaint = () => {
-    maskRef.current?.clear()
-    setHasPaint(false)
-    setCanUndoPaint(!!maskRef.current?.canUndo)
+    maskRef.current?.clear(true)
+    eraser.current?.clear(true)
+    record(true)
+    refreshPaint()
+    announce('Brush cleared.')
+  }
+  const select = (index: number) => {
+    setSelected(index)
+    setPreview(false)
+    announce(index < 0 ? 'Selection cleared.' : `Object ${index + 1} selected.`)
+  }
+  const change = (index: number, shape: Shape | null, note: string) => {
+    record()
+    const next = shapes.slice()
+    if (shape) next[index] = shape
+    else next.splice(index, 1)
+    setShapes(next)
+    select(shape ? index : -1)
+    announce(note)
     requestRedraw()
   }
-  const undoPaint = () => {
-    maskRef.current?.undo()
-    setHasPaint(!!maskRef.current?.hasPaint)
-    setCanUndoPaint(!!maskRef.current?.canUndo)
-    requestRedraw()
+  const addObject = () => {
+    if (!dim || !wrapRef.current) return
+    if (shapes.length >= 8) return announce('8 objects is the most. Use the brush for the rest.')
+    const offset = shapes.length * 24 * dim.w / wrapRef.current.getBoundingClientRect().width
+    change(shapes.length, add(quad, dim, offset), 'Object added.')
+    refocus('.td-object-layer .td-point')
   }
+  const undoEdit = () => {
+    const last = edits.current.pop()
+    if (!last) return
+    if (last.paint) {
+      maskRef.current?.undo()
+      eraser.current?.undo()
+    }
+    setShapes(last.shapes)
+    select(last.selected)
+    setUndoCount(edits.current.length)
+    refreshPaint()
+    announce('Edit undone.')
+  }
+  const leaveObjects = (back = false) => {
+    select(-1)
+    setPaintOn(false)
+    if (back) backToCorners()
+    else setStep('view')
+  }
+  confirmRef.current = objects ? paintOn ? () => {
+    setPaintOn(false)
+    setPreview(false)
+    refocus('.td-pt-paint')
+  } : populated ? () => leaveObjects() : addObject : confirmWall
+
+  useEffect(() => {
+    if (!props.active) return
+    const key = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return
+      if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return
+      if (objects && e.key === 'Escape') select(-1)
+      if ((objects || step === 'place') && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        if (objects) undoEdit()
+        else undo()
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+  const foreground = useMemo(() => {
+    const canvas = combined.current
+    if (!canvas || !maskRef.current || !eraser.current || !populated) return null
+    fillMask(canvas, shapes, maskRef.current.canvas, eraser.current.canvas)
+    return canvas
+    // PaintMask mutates its canvas in place, maskVersion marks each new frame.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shapes, populated, maskVersion])
 
   // ---- contact shadow -------------------------------------------------------------------------
 
   // Drawn on entry, on leaving the brush and once the sun rests, never while something is being dragged.
   const [shadowRun, setShadowRun] = useState(0)
-  const shadowFrom = `${Math.round(light.azimuthDeg / 10)}|${softOverhead}|${maskVersion}`
+  const shadowFrom = `${widthMm}|${hMm}|${Math.round(light.azimuthDeg / 10)}|${softOverhead}|${maskVersion}`
   const shadowMade = useRef('')
   useEffect(() => {
-    if (step !== 'view' || paintOn || shadowMade.current === shadowFrom) return
+    if (!composite || paintOn || shadowMade.current === shadowFrom) return
     const t = window.setTimeout(() => setShadowRun((v) => v + 1), 300)
     return () => window.clearTimeout(t)
-  }, [step, paintOn, shadowFrom])
+  }, [composite, paintOn, shadowFrom])
   const shadow = useMemo(() => {
-    if (step !== 'view' || !dim || wallQuad.length !== 4) return null
+    if (!composite || !dim || wallQuad.length !== 4) return null
     shadowMade.current = shadowFrom
-    return contactShadow({ mask: hasPaint ? maskRef.current?.canvas ?? null : null, w: dim.w, h: dim.h, quad: wallQuad, widthM: widthMm / 1000, heightM: hMm / 1000, azimuthDeg: light.azimuthDeg, directed: !softOverhead })
+    return contactShadow({ mask: foreground, w: dim.w, h: dim.h, quad: wallQuad, widthM: widthMm / 1000, heightM: hMm / 1000, azimuthDeg: light.azimuthDeg, directed: !softOverhead })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, dim, wallQuad, shadowRun])
 
   // ---- the visitor plate ---------------------------------------------------------------------
 
   const plate = useMemo<WallPlate | null>(() => {
-    if (step !== 'view' || !blobUrl || !dim || wallQuad.length !== 4) return null
+    if (!composite || !blobUrl || !dim || wallQuad.length !== 4) return null
     return {
       format: 'numu-wall-plate',
       version: 1,
@@ -618,7 +751,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       camera: { verticalFovDeg: (2 * Math.atan(dim.h / 2 / focalPx) * 180) / Math.PI },
       light: shadow ? { ...estimate.light, occlusion: { src: shadow } } : estimate.light,
     } as WallPlate
-  }, [step, blobUrl, dim, wallQuad, widthMm, hMm, focalPx, estimate, shadow])
+  }, [composite, blobUrl, dim, wallQuad, widthMm, hMm, focalPx, estimate, shadow])
 
   // ---- handle for the parent ----------------------------------------------------------------
 
@@ -628,8 +761,12 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       hasPhoto: () => !!photoRef.current,
       photoId: () => (photoRef.current ? photoGen.current : null),
       wallPointAt: (x: number, y: number) => (live.current.step === 'view' && !live.current.paintOn ? plateRef.current?.wallPointAt(x, y) ?? null : null),
-      confirm: () => { if (live.current.step === 'place') confirmRef.current() },
+      confirm: () => { confirmRef.current() },
       async getPhoto(long = 1600) {
+        const frame = await plateRef.current?.still(long)
+        return frame ? toJpeg(frame.canvas, 0.8) : null
+      },
+      async original(long = 1600) {
         const photo = photoRef.current
         if (!photo) return null
         const s = Math.min(1, long / Math.max(photo.width, photo.height))
@@ -641,11 +778,11 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
         return toJpeg(c, 0.8)
       },
       async snapshot() {
-        if (live.current.step !== 'view') return null
+        if (!plateRef.current) return null
         return (await plateRef.current?.snapshot()) ?? null
       },
       async still(long: number) {
-        if (live.current.step !== 'view') return null
+        if (!plateRef.current) return null
         return (await plateRef.current?.still(long)) ?? null
       },
     }),
@@ -672,13 +809,15 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
           }}
           className={`td-drop${dropping ? ' is-dropping' : ''}`}
         >
-          <svg width="44" height="44" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <rect x="5" y="8" width="30" height="24" rx="3" stroke="currentColor" strokeWidth="1.5" />
-            <circle cx="14" cy="16" r="2.5" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M5 28l9-8 7 6 5-4 9 7" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
+          <span className="td-example">
+            <svg viewBox="0 0 2560 1707" aria-hidden="true">
+              <image href="/tile-designer/rooms/lobby/day-thumb.webp" width="2560" height="1707"/>
+              <polygon points="342,283 2127,338 2127,1289 342,1332" stroke="white" strokeWidth="22" strokeDasharray="64 36" fill="#ffffff15"/>
+            </svg>
+            Example
+          </span>
           <span className="td-drop-title">{T.addPhoto}</span>
-          <span className="td-drop-sub">{T.addPhotoSub}</span>
+          <span className="td-drop-sub">{COPY.room.photoNote}</span>
           <input
             type="file"
             accept="image/*"
@@ -689,8 +828,8 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
             }}
           />
         </label>
-        <div className="td-drop-foot">
-          <label className="td-ghost td-file-btn">
+        {props.toolsEl && createPortal(<div className="td-drop-foot">
+          <label className="td-primary td-file-btn">
             {T.takePhoto}
             <input
               type="file"
@@ -703,12 +842,13 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
               }}
             />
           </label>
+          <button type="button" className="td-ghost td-library" onClick={()=>document.querySelector<HTMLInputElement>('.td-drop input')?.click()}>Choose from library</button>
           {error && (
             <p role="alert" className="td-note">
               {error}
             </p>
           )}
-        </div>
+        </div>,props.toolsEl)}
       </div>
     )
   }
@@ -722,38 +862,36 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   const fitW = placing ? dim.w / (dim.w + 2 * band) : 1
   const fitH = placing ? dim.h / (dim.h + 2 * band) : 1
 
-  // Under the photo, in one order: what to do, how wide the wall is, then the actions with the main one last.
+  const chosen = shapes[selected]
+  const cycle = (direction: number) => select(selected < 0 ? direction > 0 ? 0 : shapes.length - 1 : (selected + direction + shapes.length) % shapes.length)
   const tools = (
     <div className="td-pt">
-      <p className="td-pt-hint" aria-live="polite">
-        {placing ? T.placeHint : paintOn ? T.paintHint : PHOTO_COPY.direction}
-        {placing && <span className="td-pt-hint2">{T.placeHint2}</span>}
-      </p>
-      {viewing && !paintOn && (
-        <PhotoLightTools warmth={warmth} setWarmth={setWarmth} reset={matchPhoto}
-          overhead={softOverhead} />
-      )}
-      {!paintOn && <PhotoScale width={widthMm} height={hMm} limited={limited} axis={markedMm ? 'width' : measurement.axis} apply={(m) => { setMark(null); setMeasurement(m) }} />}
-      {placing && <KnownLengthField mark={mark} usable={!!markedMm} start={() => { setMark(startMark(wallQuad, widthMm, dim)); refocus('#photo-known') }}
-        stop={() => { setMark(null); setMeasurement({ axis: 'width', mm: widthMm }); refocus('.td-known-on') }} setMm={(mm) => setMark((v) => v && { ...v, mm })} />}
-      <div className="td-pt-actions">
-        {placing && (
-          <>
-            <button type="button" onClick={() => { if (canUndo) undo() }} aria-disabled={!canUndo} className="td-ghost">{T.undo}</button>
-            {guessCount > 1 && <button type="button" onClick={nextGuess} className="td-ghost td-pt-another">{T.anotherWall}</button>}
-            <button type="button" onClick={reset} className="td-ghost">{T.changePhoto}</button>
-            {!props.confirmOutside && <button type="button" onClick={confirmWall} className="td-primary td-pt-main">{T.looksGood}</button>}
-          </>
-        )}
-        {viewing && !paintOn && (
-          <>
-            <button type="button" aria-pressed={false} onClick={() => { setPaintOn(true); refocus('.td-pt-main') }} className="td-ghost td-pt-paint">{T.paintBack}</button>
-            <button type="button" onClick={backToCorners} className="td-ghost">{T.adjust}</button>
-            <button type="button" onClick={reset} className="td-ghost">{T.changePhoto}</button>
-          </>
-        )}
-        {viewing && paintOn && (
-          <>
+      <div className="td-step-line" aria-live="polite">
+        {!placing && <button type="button" onClick={() => objects ? leaveObjects(true) : setStep('objects')}>Back</button>}
+        <span className="td-sub">Step {placing ? 1 : objects ? 2 : 3} of 3</span>
+      </div>
+      <h2>{placing ? 'Mark the wall' : objects ? 'Bring objects to the front' : 'Size and light'}</h2>
+      {placing && <>
+        <p className="td-pt-hint">{T.placeHint}<span className="td-pt-hint2">{T.placeHint2}</span></p>
+        <div className="td-pt-actions">
+          <button type="button" disabled={!canUndo} onClick={undo} className="td-ghost">Undo</button>
+          <button type="button" onClick={nextGuess} className="td-ghost">{T.anotherWall}</button>
+          <button type="button" onClick={reset} className="td-ghost">{T.changePhoto}</button>
+        </div>
+      </>}
+      {objects && <>
+        <label className="td-fade-control">Tiles
+          <input type="range" min="0" max="100" value={transparency} aria-label="Tiles / Photo" aria-valuetext={`Tiles ${100 - transparency}%`}
+            style={{ ['--td-fill' as string]: transparency + '%' }} onChange={e => { setFade(+e.target.value); setPreview(true) }} />
+          Photo
+        </label>
+        <p className="td-pt-hint" aria-live="polite">
+          {paintOn ? T.paintHint : shapes.length ? 'Drag points. Tap an edge to add one. Tap a point to remove it.' : 'Outline furniture or plants to keep them in front of the tiles.'}
+          {chosen && !overlaps(chosen, quad) && <span className="td-pt-hint2">This object is off the wall, so it changes nothing.</span>}
+          <span className={message.includes('most') || message.includes('needs') ? 'td-pt-hint2' : 'td-sr'}>{message}</span>
+        </p>
+        <div className="td-pt-actions">
+          {paintOn ? <>
             <div role="radiogroup" aria-label={T.paintBack} className="td-seg">
               {[
                 { label: T.brush, v: false },
@@ -770,17 +908,33 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
                 style={{ ['--td-fill' as string]: `${Math.round(brush * 100)}%` }} />
               <span aria-hidden="true">{T.broad}</span>
             </label>
-            <button type="button" onClick={() => { if (canUndoPaint) undoPaint() }} aria-disabled={!canUndoPaint} className="td-ghost">{T.undoStroke}</button>
-            <button type="button" onClick={() => { if (hasPaint) clearPaint() }} aria-disabled={!hasPaint} className="td-ghost">{T.clear}</button>
-            <button type="button" aria-pressed={true} onClick={() => { setPaintOn(false); refocus('.td-pt-paint') }} className="td-primary td-pt-main">{T.paintBack}</button>
-          </>
-        )}
-      </div>
-      {error && (
-        <p role="alert" className="td-note">
-          {error}
-        </p>
-      )}
+          </> : <>
+            {populated && <button type="button" className="td-ghost" onClick={addObject}>Add object</button>}
+            <button type="button" className="td-ghost td-pt-paint" onClick={() => { setPaintOn(true); refocus('.td-pt [role=radio]') }}>Brush edges</button>
+          </>}
+          <button type="button" className="td-ghost" disabled={!undoCount} onClick={undoEdit}>Undo</button>
+          {paintOn && <button type="button" disabled={!hasPaint} className="td-ghost" onClick={clearPaint}>Clear brush</button>}
+        </div>
+        {!paintOn && !populated && <button type="button" className="td-skip" onClick={() => leaveObjects()}>Nothing stands in front</button>}
+        {!paintOn && shapes.length > 0 && <div className="td-object-row">
+          <button type="button" aria-label="Previous object" onClick={() => cycle(-1)}>‹</button>
+          <span>{chosen ? `Object ${selected + 1} of ${shapes.length}` : 'Select object'}</span>
+          <button type="button" aria-label="Next object" onClick={() => cycle(1)}>›</button>
+          {chosen && <button type="button" className="td-remove" onClick={() => change(selected, null, 'Object removed.')}>Remove object</button>}
+        </div>}
+        {!paintOn && chosen && <div className="td-object-row">Edges
+          {['Straight', 'Soft'].map((label, i) => <button type="button" key={label} aria-pressed={chosen.soft === !!i} className="td-ghost"
+            onClick={() => { if (chosen.soft !== !!i) change(selected, { ...chosen, soft: !!i }, label + ' edges.') }}>{label}</button>)}
+        </div>}
+      </>}
+      {viewing && <>
+        <PhotoScale width={widthMm} height={hMm} limited={limited} axis={markedMm ? 'width' : measurement.axis} apply={(m) => { setMark(null); setMeasurement(m) }} />
+        <KnownLengthField mark={mark} usable={!!markedMm} start={() => { setMark(startMark(wallQuad, widthMm, dim)); refocus('#photo-known') }}
+          stop={() => { setMark(null); setMeasurement({ axis: 'width', mm: widthMm }); refocus('.td-known-on') }} setMm={(mm) => setMark((v) => v && { ...v, mm })} />
+        <p className="td-pt-hint">{PHOTO_COPY.direction}</p>
+        <PhotoLightTools warmth={warmth} setWarmth={setWarmth} reset={matchPhoto} overhead={softOverhead} />
+      </>}
+      {!props.confirmOutside && !viewing && <button type="button" className="td-primary" onClick={() => confirmRef.current()}>{mainLabel}</button>}
     </div>
   )
 
@@ -803,7 +957,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
         {placing && (
           <canvas ref={viewRef} width={dim.w} height={dim.h} className="absolute inset-0 block h-full w-full" aria-hidden="true" />
         )}
-        {viewing && (
+        {composite && (
           <div className={`absolute inset-0${shadowRun ? ' td-pw-keep' : ''}`} role="img" aria-label={props.imgLabel}>
             <PlateView
               ref={plateRef}
@@ -812,7 +966,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
               light={light}
               warmth={warmth}
               softOverhead={softOverhead}
-              foregroundCanvas={hasPaint ? maskRef.current?.canvas ?? null : null}
+              foregroundCanvas={foreground}
               maskVersion={maskVersion}
               geometry={props.geometry}
               layout={props.layout}
@@ -876,7 +1030,11 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
           </>
         )}
 
-        {placing && mark && <KnownLengthMarks mark={mark} dim={dim} photo={photoRef.current} toPhoto={toPhoto} onChange={setMark} />}
+        {objects && blobUrl && <div className="td-photo-fade absolute inset-0 pointer-events-none"
+          style={{backgroundImage:`url("${blobUrl}")`,backgroundSize:'100% 100%',opacity:transparency/100}}/>}
+        {objects && !paintOn && <ObjectLayer dim={dim} quad={quad} photo={photoRef.current}
+          shapes={shapes} selected={selected} select={select} change={change} announce={announce} toPhoto={toPhoto}/>}
+        {viewing && props.active && mark && <KnownLengthMarks mark={mark} dim={dim} photo={photoRef.current} toPhoto={toPhoto} onChange={setMark} />}
 
         {viewing && !paintOn && sunClamped && (
           <button
@@ -888,7 +1046,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
             onPointerCancel={() => (dragRef.current = null)}
             onKeyDown={onSunKey}
             className="td-sun"
-            style={{ left: pct(sunClamped[0], dim.w), top: pct(sunClamped[1], dim.h), touchAction: 'none' }}
+            style={{ left: `clamp(24px, ${pct(sunClamped[0], dim.w)}, 100% - 24px)`, top: `clamp(24px, ${pct(sunClamped[1], dim.h)}, 100% - 24px)`, touchAction: 'none' }}
           >
             <svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true">
               <circle cx="13" cy="13" r="4.5" fill="currentColor" />
@@ -911,7 +1069,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
           </button>
         )}
 
-        {viewing && paintOn && (
+        {objects && paintOn && (
           <div
             className="absolute inset-0 z-20 cursor-none"
             style={{ touchAction: 'none' }}
@@ -920,7 +1078,6 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
             onPointerUp={onPaintUp}
             onPointerCancel={onPaintUp}
             onPointerLeave={() => {
-              onPaintUp()
               setCursor(null)
             }}
           >

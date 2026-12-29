@@ -679,3 +679,54 @@ body:has(.td-studio) { overflow-x: clip; }
 .td-signature:has(.td-label[data-send]) .td-mark { display: none; }
 .td-send-head img.td-card-thumb { object-position: top; }
 .td-send-head .td-card-thumb { block-size: auto; aspect-ratio: 1.04; }
+
+/* Visitor photo */
+.td-stage .td-try-wall {position:absolute; left:var(--td-inset); bottom:126px; height:48px; box-shadow:0 2px 12px #0003}
+.td-photo-layer.is-still :is(.td-photo-fade,.td-object-layer,.td-handle,.td-pw-fit .z-20) {display:none}
+.td-example {display:grid; gap:5px; font-size:13px; width:min(240px,100%)}
+.td-example svg {display:block; width:100%; border-radius:6px}
+.td-drop-foot :is(.td-library,.td-file-btn) {display:none}
+.td-track > [data-chapter="photo"] {min-height:calc(100svh - var(--td-start)); padding-block:16px 94px; gap:16px}
+.td-pt {gap:10px}
+.td-pt h2 {font:500 clamp(30px,2.7vw,46px)/1.04 var(--td-display); letter-spacing:-.025em; margin-bottom:6px}
+.td-step-line,.td-object-row,.td-fade-control {display:flex; align-items:center; gap:10px}
+.td-step-line {min-height:44px; justify-content:space-between}
+.td-step-line button,.td-skip,.td-object-row button {min-width:44px; min-height:44px; cursor:pointer}
+.td-skip,.td-step-line button,.td-remove {text-decoration:underline; text-underline-offset:4px}
+.td-fade-control {height:44px; font-size:14px; position:sticky; top:var(--td-start); z-index:1; background:var(--td-ground)}
+.td-fade-control input {flex:1; min-width:0; height:44px}
+.td-pt .td-ghost {padding-inline:13px; font-size:14px}
+.td-object-row {font-size:14px; gap:6px}
+.td-object-row button[aria-label] {font-size:24px}
+.td-object-row .td-remove {margin-left:auto}
+.td-object-row button[aria-pressed=true] {outline:1px solid currentColor; outline-offset:-2px}
+.td-cue-confirm .td-primary,.td-drop-foot .td-file-btn,.td-drop-foot .td-library,.td-chapter .td-choose {width:100%; height:52px}
+.td-pw.is-placing .td-handle span {width:28px;height:28px}
+.td-object-layer .td-handle {width:44px;height:44px}
+.td-object-layer .td-handle span {background:#35D0E8; color:#1A1714; width:14px; height:14px; border-radius:0}
+.td-object-layer .td-grip span {display:grid;place-items:center; width:25px;height:25px; border-radius:50%; font-size:20px}
+@media (prefers-reduced-motion:no-preference) { .td-photo-fade {transition:opacity 200ms ease} }
+@media (max-width:899px) and (min-height:541px), (max-width:659px) {
+  .td-stage .td-try-wall {left:auto; right:12px; top:12px; bottom:auto}
+  .td-example {width:180px; line-height:16px}
+  .td-photo-layer .td-pw-upload {padding:6px 10px 60px}
+  .td-drop {padding:4px;gap:4px;min-height:0}
+  .td-drop-sub {font-size:13px;line-height:16px}
+  .td-drop-foot :is(.td-library,.td-file-btn) {display:inline-flex}
+  .td-chapter .td-choose {display:none}
+  .td-track > [data-chapter="photo"] {padding-top:8px}
+  .td-pt {gap:6px}
+  .td-pt h2 {font-size:26px;margin:0}
+  .td-pt .td-ghost {padding-inline:10px}
+}
+.td-pt .td-pt-actions {order:0}
+.td-stage[data-view="photo"] .td-viewport {touch-action:pan-y pinch-zoom}
+@media (max-height:740px) and (max-width:899px) {
+  .td-example svg {height:min(14svh,108px)}
+}
+.td-pt .td-pt-width {order:0}
+.td-pt .td-pt-brush {height:44px}
+.td-pt .td-step-line {min-height:36px}
+.td-pt .td-step-line button {margin-block:-4px}
+.td-object-layer .td-handle:focus-visible {outline:none!important;box-shadow:none!important}
+.td-object-layer .td-handle:focus-visible span {box-shadow:0 0 0 2px #1a1714,0 0 0 4px #f5f1e8}
