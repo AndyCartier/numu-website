@@ -6,6 +6,8 @@ import { LEAD_CHANGES_BEFORE_OFFER, LEAD_CHANGE_GAP_MS, LEAD_FLAGS } from '@/lib
 import { LEAD_ROLES, sheetLink, type PackWall } from '@/lib/tile-designer/leadPack'
 import { designLink, encodeDesign } from '@/lib/tile-designer/share'
 import type { TileDesign } from '@/lib/tile-designer/types'
+import { PACK_COPY } from '@/lib/tile-designer/copyRound2'
+import ShareLink from './ShareLink'
 import './lead.css'
 
 /**
@@ -88,17 +90,17 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
     return (
       <section className="td-lead is-done" aria-labelledby={`${id}-done`}>
         <h2 className="td-lead-title" id={`${id}-done`} ref={doneRef} tabIndex={-1}>{sent.sent ? fill(COPY.sent, { email: sent.email }) : COPY.sentNoEmail}</h2>
-        {!sent.sent && (
-          <label className="td-field">
-            <span className="td-field-label">{COPY.linkLabel}</span>
-            <input readOnly value={sent.link} onFocus={e => e.currentTarget.select()} className="td-input td-input-link" />
-          </label>
-        )}
-        <div className="td-lead-actions">
-          {sent.sheet && <a className="td-ghost" href={sent.sheet} target="_blank" rel="noopener">{COPY.sheet}</a>}
-          {onToBrief && <button type="button" className="td-ghost" onClick={onToBrief}>{COPY.toBriefBtn}</button>}
-        </div>
+        {sent.sent && <p className="td-note">{COPY.junk}</p>}
+        {/* Everything the email holds is here too, so nothing depends on it arriving. */}
+        <label className="td-field">
+          <span className="td-field-label">{COPY.linkLabel}</span>
+          <input readOnly value={sent.link} onFocus={e => e.currentTarget.select()} className="td-input td-input-link" />
+        </label>
+        <ShareLink getLink={() => sent.link}>
+          {sent.sheet && <a className="td-ghost" href={sent.sheet} target="_blank" rel="noopener">{PACK_COPY.open}</a>}
+        </ShareLink>
         {onToBrief && <p className="td-note">{COPY.toBrief}</p>}
+        {onToBrief && <div className="td-lead-actions"><button type="button" className="td-ghost" onClick={onToBrief}>{COPY.toBriefBtn}</button></div>}
       </section>
     )
   }

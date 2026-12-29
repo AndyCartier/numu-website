@@ -211,7 +211,7 @@ export const COPY = {
     needName: 'Please tell us your name.', needEmail: 'Please check your email address.', needLocation: 'Please tell us the city or country.',
     thanks: 'Thank you. NUMU has your design.',
     thanksReply: "We'll review your design and reply with next steps to {email}.",
-    thanksNote: 'An email with your design link is on its way to the same address.',
+    thanksNote: "An email with your design link is on its way to the same address. Can't find it? Check your junk folder.",
     /** When the visitor's copy could not be sent: no inbox promise. */
     thanksNoteNoCopy: 'Keep your design link. It reopens your tile exactly as you left it.',
     shareNext: 'Share it with anyone you are designing with.',
@@ -241,6 +241,7 @@ export const COPY = {
     privacy: 'Privacy',
     needEmail: 'Please check your email address.',
     sent: 'Sent to {email}. It can take a minute to arrive.',
+    junk: "Can't find it? Check your junk folder.",
     /** The lead was kept but the email did not go out: promise nothing about the inbox. */
     sentNoEmail: 'We kept your design, but the email did not go out just now. Your link below reopens it.',
     sheet: 'Open the printable sheet',
