@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { FoldDetail } from '@/app/PageClient'
+import TextureKit from '@/components/TextureKit'
 import ChapterNav from '@/components/ChapterNav'
 import Image from '@/components/SafariSafeImage'
 import Link from 'next/link'
@@ -215,6 +216,7 @@ export default function FoldPage() {
         </div>
       </section>
       <FoldDetail />
+      <TextureKit source="fold" />
       <section id="fold-enquiry" className="px-6 md:px-12 py-16 md:py-24 scroll-mt-28" style={{ borderTop: BORDER }}>
         <div className="max-w-[1440px] mx-auto grid lg:grid-cols-[.8fr_1.2fr] gap-10 lg:gap-20">
           <div>

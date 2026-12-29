@@ -763,3 +763,28 @@ svg text[font-family*="fraunces"] { font-family: var(--font-fraunces), Georgia, 
 .iv-chart-axis-cash>span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
 .iv-funding-group h4>span { white-space:nowrap; }
 @media(max-width:800px) { .iv-model-stats strong { font-size:clamp(1.2rem,6vw,1.65rem); } .iv-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); } .iv-metrics button { padding:12px 6px; } }
+
+/* Texture kit: one email field, instant download. */
+.numu-kit { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(32px,5vw,88px); align-items:center; max-width:1536px; margin-inline:auto; padding:80px 48px; color:var(--substrate); scroll-margin-top:80px; }
+.numu-kit-swatch { aspect-ratio:4/3; background:#e4ded6 url('/images/texture-kit/palmyco-swatch.jpg') center/512px; }
+.numu-kit-body > * { max-width:36rem; }
+.numu-kit-body h1, .numu-kit-body h2 { font-size:clamp(2.2rem,4.4vw,4.25rem); line-height:1.02; letter-spacing:-.025em; }
+.numu-kit-body p { margin-top:20px; font-size:1rem; line-height:1.6; color:#534a40; }
+.numu-kit-body form, .numu-kit-done { margin-top:32px; }
+.numu-kit-row { display:flex; gap:12px; }
+.numu-kit-row input { flex:1; min-width:0; min-height:52px; padding:0 18px; border:1px solid #8a7f72; border-radius:0; background:#fbf8f2; color:inherit; font-size:1rem; }
+.numu-kit-row .numu-button { justify-content:center; white-space:nowrap; }
+.numu-kit-body .numu-kit-note { margin-top:14px; font-size:.875rem; color:#62584d; }
+.numu-kit-body .numu-kit-error { margin-top:14px; font-size:.9375rem; color:#8c2f1b; }
+.numu-kit a:not(.numu-button), .numu-consent a { text-decoration:underline; text-underline-offset:4px; }
+@media (max-width: 860px) {
+  .numu-kit { grid-template-columns:1fr; padding:56px 24px; }
+  .numu-kit-swatch { aspect-ratio:16/9; }
+}
+@media (max-width: 520px) { .numu-kit-row { flex-direction:column; } .numu-kit-row input { flex:none; } }
+
+/* Analytics choice: a quiet strip, only shown to visitors in Europe. */
+.numu-consent { position:fixed; left:16px; bottom:16px; z-index:60; display:flex; align-items:center; gap:20px; max-width:calc(100vw - 32px); padding:12px 12px 12px 18px; background:#f5f1e8; color:#1a1714; border:1px solid #8a7f72; font-size:.875rem; line-height:1.45; }
+.numu-consent div { display:flex; gap:8px; }
+.numu-consent button { min-width:56px; min-height:44px; border:1px solid #1a1714; }
+.numu-consent button:hover { background:#1a1714; color:#f5f1e8; }

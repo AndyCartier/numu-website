@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ProductInquiry as InquiryConfig, ProductVariant } from '@/lib/commerce/catalogue'
+import { trackLead } from '@/lib/analytics'
 import { NUMU_NAP } from '@/lib/siteFacts'
 
 type Props = {
@@ -82,7 +83,7 @@ export default function ProductInquiry({ productId, productName, slug, variants,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, kind: general ? 'project' : 'product', productId, productName: general ? payload.productName : productName, slug, sourcePage: productUrl }),
       })
-      if (response.ok) { try { sessionStorage.removeItem(draftKey) } catch {} setStatus('sent'); return }
+      if (response.ok) { try { sessionStorage.removeItem(draftKey) } catch {} setStatus('sent'); trackLead(general ? 'project' : booking ?? 'product', general ? 'project-form' : productId || slug); return }
       const result = await response.json().catch(() => ({}))
       setError(response.status === 400 && typeof result.error === 'string' ? result.error : 'Your message could not be sent from the website just now.')
       setStatus('error')

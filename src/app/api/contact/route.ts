@@ -5,7 +5,7 @@ import { Resend } from 'resend'
 import { getAllowedOriginHosts, isLocalDevelopmentHost } from '@/lib/site'
 import { NOTIFY_FROM, logEmailError, notificationHeaders, notificationHtml } from '@/lib/email'
 import { findOrCreateGrowLead, growSequenceSent, recordGrowSequence, recordLead, type LeadSource } from '@/lib/leads'
-import { growDelays, growEmailOne, growEmailThree, growEmailTwo, guideUrl, requestAutoReply } from '@/lib/growEmails'
+import { growDelays, growEmailOne, growEmailThree, growEmailTwo, guideUrl, requestAutoReply, textureKitEmail } from '@/lib/growEmails'
 import { createGuideToken } from '@/lib/guideLink'
 
 const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL || 'andy@numu.bio'
@@ -37,6 +37,11 @@ const REQUEST_META = {
     heading: 'New growability test sign-up',
     followUp: 'Email 1 sent now; emails 2 and 3 are scheduled.',
   },
+  texture_kit: {
+    subject: 'New texture kit download, NUMU',
+    heading: 'New texture kit download',
+    followUp: 'They were told to expect at most one personal note from you.',
+  },
 } as const
 
 const LEAD_SOURCE: Record<keyof typeof REQUEST_META, LeadSource> = {
@@ -44,6 +49,7 @@ const LEAD_SOURCE: Record<keyof typeof REQUEST_META, LeadSource> = {
   project: 'website-project',
   samples: 'website-samples',
   grow_test: 'website-grow-test',
+  texture_kit: 'website-texture-kit',
 }
 
 function getResend() {
@@ -198,7 +204,7 @@ async function handlePost(req: Request) {
   })
 
   if (!process.env.RESEND_API_KEY) {
-    return storedInPipeline ? json({ ok: true }) : json({ error: 'Email service unavailable' }, 503)
+    return storedInPipeline ? json({ ok: true, emailSent: false }) : json({ error: 'Email service unavailable' }, 503)
   }
 
   const resend = getResend()
@@ -211,6 +217,7 @@ async function handlePost(req: Request) {
   const sourceTag = sanitizeSourceTag(source)
   const htmlEmail = email.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
   const timestamp = new Date().toUTCString()
+  let emailSent = false
 
   try {
     await sendEmail({
@@ -234,8 +241,8 @@ async function handlePost(req: Request) {
     })
 
     // Automatic reply to the requester for project and samples requests (deck requests stay manual).
-    if (requestType === 'project' || requestType === 'samples') {
-      const reply = requestAutoReply(requestType)
+    if (requestType === 'project' || requestType === 'samples' || requestType === 'texture_kit') {
+      const reply = requestType === 'texture_kit' ? textureKitEmail() : requestAutoReply(requestType)
       const replyResult = await resend.emails
         .send({
           from: FOUNDER_FROM_EMAIL,
@@ -249,9 +256,10 @@ async function handlePost(req: Request) {
         })
         .catch((e: unknown) => ({ data: null, error: { message: String(e) } }))
       if (replyResult.error) logEmailError(`${requestType} auto-reply`, replyResult.error)
+      else emailSent = true
     }
 
-    return json({ ok: true })
+    return json({ ok: true, emailSent })
   } catch {
     return json({ error: 'Failed to send' }, 500)
   }

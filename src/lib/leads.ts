@@ -11,6 +11,7 @@ export type LeadSource =
   | 'website-project'
   | 'website-samples'
   | 'website-investor-deck'
+  | 'website-texture-kit'
 
 type LeadInput = {
   email: string

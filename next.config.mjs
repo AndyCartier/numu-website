@@ -2,21 +2,24 @@ import { fileURLToPath } from 'node:url'
 
 /** @type {import('next').NextConfig} */
 const scriptSrc = process.env.NODE_ENV === 'production'
-  ? "script-src 'self' 'unsafe-inline'"
-  : "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+  ? "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com"
+  : "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com"
+
+// Google Analytics hosts, from Google's CSP guide. Advertising hosts are left out on purpose.
+const googleAnalytics = 'https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.google.com'
 
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
   "frame-ancestors 'none'",
   "form-action 'self'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob: ${googleAnalytics}`,
   "font-src 'self' data:",
   "media-src 'self' blob:",
   "object-src 'none'",
   scriptSrc,
   "style-src 'self' 'unsafe-inline'",
-  "connect-src 'self' ws: wss: https://vitals.vercel-insights.com",
+  `connect-src 'self' ws: wss: https://vitals.vercel-insights.com ${googleAnalytics}`,
   "worker-src 'self' blob:",
 ].join('; ')
 

@@ -13,6 +13,7 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion'
+import { trackLead } from '@/lib/analytics'
 
 const CHARCOAL = '#1A1714'
 const CREAM = '#F5F1E8'
@@ -605,6 +606,7 @@ export default function GrowClient() {
         return
       }
       applySignupResult(await res.json().catch(() => ({})))
+      trackLead('grow_test', 'grow-landing')
       setStatus('idle')
       setPhase('test')
       setTimeout(() => scrollTo(guideRef.current), 60)
@@ -698,6 +700,7 @@ export default function GrowClient() {
         body: JSON.stringify({ email, website: '', requestType: 'samples', source: `grow-result-${brief?.score ?? 0}` }),
       })
       setSampleStatus(res.ok ? 'sent' : 'error')
+      if (res.ok) trackLead('samples', 'grow-result')
     } catch {
       setSampleStatus('error')
     }

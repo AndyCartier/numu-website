@@ -1,4 +1,5 @@
 import { SITE_URL } from '@/lib/site'
+import { TEXTURE_KIT_PATH } from '@/lib/textureKit'
 
 // Copy for the "Can Your Packaging Be Grown?" sequence and the request auto-replies.
 // Drafts approved in outline by Andy (21 Nov); every line must stay true.
@@ -130,5 +131,21 @@ export function requestAutoReply(requestType: 'project' | 'samples'): Email {
     subject: requestType === 'samples' ? 'We received your sample request' : 'We received your project inquiry',
     text: plain(paragraphs, REQUEST_FOOTER_TEXT),
     html: layout(paragraphs, REQUEST_FOOTER_TEXT),
+  }
+}
+
+export function textureKitEmail(): Email {
+  const link = `${SITE_URL}${TEXTURE_KIT_PATH}`
+  const footer = 'You asked for this kit at numu.bio. NUMU, Dubai, UAE.'
+  const paragraphs = [
+    'Hello,',
+    'Here is the PALMYCO texture kit: a seamless 2K colour map with height and normal maps, and a one-page note on how to use it.',
+    `<a href="${link}" style="color:#4a3f34;font-weight:bold;">Download the texture kit</a>`,
+    'If you place it in a project, reply with the render. I would like to see it, and I can tell you what is feasible to grow.',
+  ]
+  return {
+    subject: 'Your PALMYCO texture kit',
+    text: plain(paragraphs, footer).replace('Download the texture kit', `Download the texture kit: ${link}`),
+    html: layout(paragraphs, footer),
   }
 }

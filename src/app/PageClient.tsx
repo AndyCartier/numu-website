@@ -22,6 +22,7 @@ import CollectionFeatures, { HomeIntroduction } from '@/components/CollectionFea
 import MobileNav from '@/components/MobileNav'
 import ImageDialog from '@/components/ImageDialog'
 import { DESIGN } from '@/lib/design'
+import { trackLead } from '@/lib/analytics'
 import HomeHero from '@/components/HomeHero'
 import HomeWelcome from '@/components/HomeWelcome'
 import ProductInquiry from '@/components/shop/ProductInquiry'
@@ -192,6 +193,7 @@ function DirectContactForm({
 
       setStatus('sent')
       setEmail('')
+      trackLead(requestType, source)
     } catch {
       setStatus('error')
     }

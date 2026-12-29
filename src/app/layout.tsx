@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter'
 import ScrollReveal from '@/components/ScrollReveal'
 import { Fraunces, Inter } from 'next/font/google'
 import { DESIGN } from '@/lib/design'
+import Analytics from '@/components/Analytics'
 import Eggs from '@/components/eggs/Eggs'
 import './globals.css'
 
@@ -131,6 +132,7 @@ export default function RootLayout({
         <GlobalImageLightbox />
         <ScrollReveal />
         <BreadcrumbJsonLd />
+        <Analytics />
         {DESIGN.eggs && <Eggs />}
       </body>
     </html>

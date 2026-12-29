@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { AnalyticsSwitch } from '@/components/Analytics'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy — NUMU',
@@ -49,7 +50,7 @@ export default function PrivacyPage() {
           Privacy for inquiry and investor requests.
         </h1>
         <p style={{ ...bodyStyle, maxWidth: 680, marginBottom: '3rem' }}>
-          Effective May 24, 2026. Updated 21 November 2026. This site is operated by NUMU in Dubai, UAE. If you contact us through this website, we collect only the information needed to respond to your request and manage the relationship that follows.
+          Effective May 24, 2026. Updated 29 December 2026. This site is operated by NUMU in Dubai, UAE. If you contact us through this website, we collect only the information needed to respond to your request and manage the relationship that follows.
         </p>
 
         <section style={{ borderTop: '1px solid rgba(26,23,20,0.12)', paddingTop: '2rem', marginTop: '2rem' }}>
@@ -62,7 +63,7 @@ export default function PrivacyPage() {
         <section style={{ borderTop: '1px solid rgba(26,23,20,0.12)', paddingTop: '2rem', marginTop: '2rem' }}>
           <p style={sectionTitleStyle}>How We Use It</p>
           <p style={bodyStyle}>
-            We use submitted information to reply to project inquiries, sample requests, and investor deck requests, to prevent spam or abusive traffic, and to maintain basic operational records for business follow-up. We also use your email to send the pilot guide and the two short follow-up emails you signed up for, and an automatic confirmation when you send a project or sample request.
+            We use submitted information to reply to project inquiries, sample requests, and investor deck requests, to prevent spam or abusive traffic, and to maintain basic operational records for business follow-up. We also use your email to send the pilot guide and the two short follow-up emails you signed up for, and an automatic confirmation when you send a project or sample request. If you download the texture kit, we email you the link and may send one personal note.
           </p>
         </section>
 
@@ -71,6 +72,14 @@ export default function PrivacyPage() {
           <p style={bodyStyle}>
             Website requests are processed through our website infrastructure and email service providers. At the time of writing, this site is hosted on Vercel, emails are delivered through Resend, and website requests and test results are stored in a database hosted by Supabase in the EU (Frankfurt region). We do not sell personal information or use submitted inquiry emails for unrelated advertising lists without further permission.
           </p>
+        </section>
+
+        <section id="analytics" style={{ borderTop: '1px solid rgba(26,23,20,0.12)', paddingTop: '2rem', marginTop: '2rem' }}>
+          <p style={sectionTitleStyle}>Analytics</p>
+          <p style={bodyStyle}>
+            We use Google Analytics to see which pages are read and which forms are sent. It sets cookies and shares technical data with Google, such as your browser, approximate location and the pages you visit. We do not send Google your email address, name or message, and advertising features are off. Visitors in Europe are asked first. Everyone can switch it off here.
+          </p>
+          <AnalyticsSwitch />
         </section>
 
         <section style={{ borderTop: '1px solid rgba(26,23,20,0.12)', paddingTop: '2rem', marginTop: '2rem' }}>

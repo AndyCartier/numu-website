@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/connect', priority: 0.7, changeFrequency: 'monthly' as const },
     { path: '/acoustic-panels-dubai', priority: 0.9, changeFrequency: 'weekly' as const },
     { path: '/fold', priority: 0.78, changeFrequency: 'monthly' as const },
+    { path: '/texture', priority: 0.7, changeFrequency: 'monthly' as const },
     { path: '/faq', priority: 0.7, changeFrequency: 'monthly' as const },
     { path: '/thermal-insulation-uae', priority: 0.8, changeFrequency: 'weekly' as const },
     { path: '/mycelium-packaging-uae', priority: 0.8, changeFrequency: 'weekly' as const },

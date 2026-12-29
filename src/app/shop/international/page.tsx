@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { SubpageNav } from '@/components/SubpageNav'
 import { useCart } from '@/components/shop/CartProvider'
+import { trackLead } from '@/lib/analytics'
 import { getProduct } from '@/lib/commerce/catalogue'
 
 function InquiryForm() {
@@ -21,6 +22,7 @@ function InquiryForm() {
     try {
     const result = await fetch('/api/shop/inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, cartLines: cartRequest ? lines : undefined, kind: project ? 'project' : 'international', productId: product?.id, productName: product?.name, slug: product?.slug, sourcePage: window.location.href }) })
     setStatus(result.ok ? 'sent' : 'error')
+    if (result.ok) trackLead(project ? 'project' : 'international', product?.slug ?? 'order-form')
     } catch {
       setStatus('error')
     }
