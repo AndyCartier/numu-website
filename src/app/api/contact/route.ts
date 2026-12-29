@@ -171,7 +171,7 @@ async function handleGrowSignup(email: string, source: string) {
 async function handlePost(req: Request) {
   if (!isAllowedSubmissionOrigin(req)) return json({ error: 'Forbidden' }, 403)
 
-  const quota = await enforceRateLimit(req, 'contact', 5)
+  const quota = await enforceRateLimit(req, 'contact', 5, 600, 'memory')
   if (quota) return quota
   const body = await readJsonObject(req)
 

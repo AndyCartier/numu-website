@@ -52,6 +52,9 @@ async function run() {
   assert.equal(keys[0], keys[1]); assert(!keys[0].includes('192.0.2.1'))
   const down = load('src/lib/requestSecurity.ts', { env, fetch: async () => new Response('', { status: 503 }) })
   await assert.rejects(down.enforceRateLimit(hosted('x'), 'contact', 1), e => e.status === 503)
+  // Lead forms opt into a per-instance limit when the shared store is down; others stay closed.
+  assert.equal(await down.enforceRateLimit(hosted('x'), 'contact', 1, 600, 'memory'), null)
+  assert.equal((await down.enforceRateLimit(hosted('x'), 'contact', 1, 600, 'memory')).status, 429)
   const absent = load('src/lib/requestSecurity.ts', { env: { VERCEL: '1' } })
   await assert.rejects(absent.enforceRateLimit(hosted('x'), 'contact', 1), e => e.status === 503)
 

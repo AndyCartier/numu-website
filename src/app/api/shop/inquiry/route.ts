@@ -27,7 +27,7 @@ const json = (body: Record<string, unknown>, status = 200) => NextResponse.json(
 
 async function handlePost(req: Request) {
   if (!allowed(req)) return json({ error: 'Forbidden' }, 403)
-  const quota = await enforceRateLimit(req, 'inquiry', 5)
+  const quota = await enforceRateLimit(req, 'inquiry', 5, 600, 'memory')
   if (quota) return quota
   const body = await readJsonObject(req)
   if (!body || body.website || !KINDS.some(kind => kind === body.kind)) return json({ error: 'Invalid request' }, 400)

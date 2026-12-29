@@ -51,6 +51,7 @@ async function rest(path: string, init: RequestInit = {}) {
       ...init,
       headers: { ...headers(config.key), ...(init.headers ?? {}) },
       cache: 'no-store',
+      signal: AbortSignal.timeout(4000),
     })
   } catch {
     return null
