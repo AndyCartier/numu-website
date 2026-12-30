@@ -189,12 +189,13 @@ function wovenBands(w: number, count: number, p: Record<string, number>) {
 }
 
 function dunes(w: number, r: Rng, p: Record<string, number>) {
-  const count = Math.max(1, Math.round(w / lerp(48, 100, p.size)))
+  const count = Math.max(1, Math.round(w / 70))
   const f = softNoise(r, w, 2), g = softNoise(r, w, 3)
-  const wind = lerp(0.2, 1.5, p.wind), lean = lerp(0.1, 0.45, p.lean)
+  const wind = lerp(0.2, 1.5, p.wind), lean = lerp(-0.55, 0.55, p.lean)
   const sample: Sample = (x, y) => {
     const q = TAU * (count * y + x) / w + wind * f(x, y)
-    return (0.5 + 0.5 * Math.sin(q + lean * Math.sin(q))) * lerp(1, 0.35 + 0.65 * smooth(-0.9, 0.7, g(x, y)), p.wind)
+    const ridge = 0.5 + 0.5 * Math.sin(q + lean * Math.sin(q))
+    return ridge ** lerp(3, 0.7, p.size) * lerp(1, 0.35 + 0.65 * smooth(-0.9, 0.7, g(x, y)), p.wind)
   }
   return { sample, featureMm: w / count / 2.4 }
 }

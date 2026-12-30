@@ -5,8 +5,9 @@
  */
 import { ROUND2_FAMILIES } from './copyRound2'
 import { MOULD } from './limits'
+import { RECIPE_DEFAULTS } from './patterns/recipes'
 import { GENERATOR_DEFAULTS } from './patterns/generators'
-import { NEW_FAMILY_IDS, isGenerated, type NewFamilyId } from './patterns/ids'
+import { NEW_FAMILY_IDS, type NewFamilyId } from './patterns/ids'
 import type { FamilyDef, FamilyId, ShapeSpec, TileDesign } from './types'
 
 export const FAMILIES: FamilyDef[] = [
@@ -126,15 +127,15 @@ const NEW_FAMILY_COPY: Record<NewFamilyId, [name: string, blurb: string, organic
   dots: ['Growing dots', 'Rounded dots vary in size across the tile.', false],
   bricks: ['Soft bricks', 'Staggered bricks with rounded edges.', true],
   herringbone: ['Herringbone', 'Alternating raised bars meet at right angles.', false],
-  river: ['River', 'Curved paths meet and split across the tile.', true],
-  petals: ['Target petals', 'Petals turn around a central point.', false],
+  river: ['River', 'One winding line runs across the tile.', true],
+  petals: ['Target petals', 'Petals turn around a central point, one figure per tile.', false],
   pebbles: ['Pebbles', 'Soft mounds scattered across the surface.', true],
   rings: ['Linked rings', 'Rounded loops overlap in a regular grid.', false],
   blocks: ['Warped blocks', 'Rounded squares follow a gently bending grid.', false],
-  crosses: ['Tilted crosses', 'A diagonal grid of rounded crosses.', false],
+  crosses: ['Tilted crosses', 'Rounded crosses tilt together.', false],
 }
 
-const PATTERN_CONTROLS: Partial<Record<NewFamilyId, Pick<FamilyDef, 'controls' | 'presets'>>> = {
+const PATTERN_CONTROLS: Record<NewFamilyId, Pick<FamilyDef, 'controls' | 'presets'>> = {
   labyrinth: {
     controls: [
       { key: 'size', label: 'Paths', left: 'Fine', right: 'Broad', default: GENERATOR_DEFAULTS.labyrinth.size },
@@ -207,19 +208,122 @@ const PATTERN_CONTROLS: Partial<Record<NewFamilyId, Pick<FamilyDef, 'controls' |
       { name: 'Rims', controls: { size: 0.95, crowd: 0.2, bowl: 0.05 } },
     ],
   },
+  dunes: {
+    controls: [
+      { key: 'size', label: 'Ridges', left: 'Narrow', right: 'Wide', default: GENERATOR_DEFAULTS.dunes.size },
+      { key: 'wind', label: 'Wind', left: 'Calm', right: 'Strong', default: GENERATOR_DEFAULTS.dunes.wind },
+      { key: 'lean', label: 'Lean', left: 'Left', right: 'Right', default: GENERATOR_DEFAULTS.dunes.lean },
+    ],
+    presets: [
+      { name: 'Breeze', controls: GENERATOR_DEFAULTS.dunes },
+      { name: 'Gust', controls: { size: 0.1, wind: 1, lean: 0.2 } },
+    ],
+  },
+  dots: {
+    controls: [
+      { key: 'size', label: 'Size', left: 'Small', right: 'Large', default: RECIPE_DEFAULTS.dots.size },
+      { key: 'mix', label: 'Mix', left: 'Even', right: 'Varied', default: RECIPE_DEFAULTS.dots.mix },
+    ],
+    presets: [
+      { name: 'Growth', controls: RECIPE_DEFAULTS.dots },
+      { name: 'Even', controls: { size: 0.4, mix: 0 } },
+    ],
+  },
+  bricks: {
+    controls: [
+      { key: 'size', label: 'Size', left: 'Small', right: 'Large', default: RECIPE_DEFAULTS.bricks.size },
+      { key: 'soft', label: 'Edges', left: 'Firm', right: 'Soft', default: RECIPE_DEFAULTS.bricks.soft },
+      { key: 'mix', label: 'Mix', left: 'Even', right: 'Varied', default: RECIPE_DEFAULTS.bricks.mix },
+    ],
+    presets: [
+      { name: 'Stagger', controls: RECIPE_DEFAULTS.bricks },
+      { name: 'Cushions', controls: { size: 1, soft: 1, mix: 0.1 } },
+    ],
+  },
+  herringbone: {
+    controls: [
+      { key: 'size', label: 'Size', left: 'Small', right: 'Large', default: RECIPE_DEFAULTS.herringbone.size },
+      { key: 'soft', label: 'Edges', left: 'Firm', right: 'Soft', default: RECIPE_DEFAULTS.herringbone.soft },
+    ],
+    presets: [
+      { name: 'Chevron', controls: RECIPE_DEFAULTS.herringbone },
+      { name: 'Slats', controls: { size: 0.2, soft: 0.9 } },
+    ],
+  },
+  river: {
+    controls: [
+      { key: 'width', label: 'Width', left: 'Thin', right: 'Thick', default: RECIPE_DEFAULTS.river.width },
+      { key: 'bend', label: 'Bend', left: 'Slight', right: 'Strong', default: RECIPE_DEFAULTS.river.bend },
+    ],
+    presets: [
+      { name: 'Meander', controls: RECIPE_DEFAULTS.river },
+      { name: 'Stream', controls: { width: 0.2, bend: 0.25 } },
+    ],
+  },
+  petals: {
+    controls: [
+      { key: 'size', label: 'Size', left: 'Small', right: 'Large', default: RECIPE_DEFAULTS.petals.size },
+      { key: 'turn', label: 'Turn', left: 'Straight', right: 'Tilted', default: RECIPE_DEFAULTS.petals.turn },
+    ],
+    presets: [
+      { name: 'Bloom', controls: RECIPE_DEFAULTS.petals },
+      { name: 'Pinwheel', controls: { size: 0.9, turn: 0.7 } },
+    ],
+  },
+  pebbles: {
+    controls: [
+      { key: 'size', label: 'Size', left: 'Small', right: 'Large', default: RECIPE_DEFAULTS.pebbles.size },
+      { key: 'mix', label: 'Mix', left: 'Even', right: 'Varied', default: RECIPE_DEFAULTS.pebbles.mix },
+    ],
+    presets: [
+      { name: 'Beach', controls: RECIPE_DEFAULTS.pebbles },
+      { name: 'Gravel', controls: { size: 0.2, mix: 0.2 } },
+    ],
+  },
+  rings: {
+    controls: [
+      { key: 'size', label: 'Size', left: 'Small', right: 'Large', default: RECIPE_DEFAULTS.rings.size },
+      { key: 'width', label: 'Width', left: 'Thin', right: 'Thick', default: RECIPE_DEFAULTS.rings.width },
+    ],
+    presets: [
+      { name: 'Links', controls: RECIPE_DEFAULTS.rings },
+      { name: 'Loops', controls: { size: 0.9, width: 0.2 } },
+    ],
+  },
+  blocks: {
+    controls: [
+      { key: 'size', label: 'Size', left: 'Small', right: 'Large', default: RECIPE_DEFAULTS.blocks.size },
+      { key: 'bend', label: 'Bend', left: 'Slight', right: 'Strong', default: RECIPE_DEFAULTS.blocks.bend },
+      { key: 'soft', label: 'Edges', left: 'Firm', right: 'Soft', default: RECIPE_DEFAULTS.blocks.soft },
+    ],
+    presets: [
+      { name: 'Ripple', controls: RECIPE_DEFAULTS.blocks },
+      { name: 'Pillows', controls: { size: 1, bend: 0.1, soft: 1 } },
+    ],
+  },
+  crosses: {
+    controls: [
+      { key: 'size', label: 'Size', left: 'Small', right: 'Large', default: RECIPE_DEFAULTS.crosses.size },
+      { key: 'turn', label: 'Turn', left: 'Straight', right: 'Tilted', default: RECIPE_DEFAULTS.crosses.turn },
+      { key: 'width', label: 'Width', left: 'Thin', right: 'Thick', default: RECIPE_DEFAULTS.crosses.width },
+    ],
+    presets: [
+      { name: 'Tilt', controls: RECIPE_DEFAULTS.crosses },
+      { name: 'Plus', controls: { size: 0.5, turn: 0, width: 0.8 } },
+    ],
+  },
 }
 
 export const NEW_FAMILIES: FamilyDef[] = NEW_FAMILY_IDS.map(id => {
   const [name, blurb, organic] = NEW_FAMILY_COPY[id]
-  const settings = PATTERN_CONTROLS[id] ?? { controls: [], presets: [], defaults: isGenerated(id) ? GENERATOR_DEFAULTS[id] : {} }
-  return { id, name, blurb, organic, ...settings }
+  return { id, name, blurb, organic, ...PATTERN_CONTROLS[id] }
 })
 
-export const PICKER_FAMILIES = [...FAMILIES, ...NEW_FAMILIES.filter(f => f.controls.length)]
+export const PICKER_FAMILIES = [...FAMILIES, ...NEW_FAMILIES]
 
 export function selectFamily(shape: ShapeSpec, primary: FamilyId): Partial<ShapeSpec> {
   const next: Partial<ShapeSpec> = { primary, secondary: shape.secondary === primary ? null : shape.secondary }
-  if (primary !== shape.primary && (primary === 'weave' || primary === 'drops')) next.borderMm = 0
+  if (primary !== shape.primary && ['weave', 'drops', 'dots', 'herringbone'].includes(primary)) next.borderMm = 0
   return next
 }
 

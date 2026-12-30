@@ -114,6 +114,16 @@ export function FamilyGlyph({ id }: { id: FamilyId }) {
       {id === 'drops' && [4, 8, 12].map(r => <circle key={r} {...s} cx="19" cy="21" r={r} />)}
       {id === 'grain' && [8, 13, 18, 23, 28].map(x => <path key={x} {...s} d={`M${x} 7c9 12 -5 14 0 26`} />)}
       {id === 'craters' && <><circle {...s} cx="15" cy="16" r="8" /><circle {...s} cx="27" cy="26" r="6" /><circle {...s} cx="29" cy="11" r="3" /><circle {...s} cx="12" cy="30" r="3" /></>}
+      {id === 'dunes' && [12, 20, 28].map(y => <path key={y} {...s} d={`M6 ${y}c10 -12 18 12 28 0`} />)}
+      {id === 'dots' && [9, 20, 31].map((x, i) => <circle key={x} {...s} cx={x} cy="20" r={2 + i * 1.5} />)}
+      {id === 'bricks' && <path {...s} d="M6 8h28v24H6zM6 16h28M6 24h28M20 8v8m0 8v8M13 16v8m14 -8v8" />}
+      {id === 'herringbone' && [7, 15, 23].map(y => <path key={y} {...s} d={`M7 ${y + 10}l13 -10 13 10`} />)}
+      {id === 'river' && <path {...s} d="M20 5C52 20 -12 20 20 35" />}
+      {id === 'petals' && [0, 60, 120, 180, 240, 300].map(a => <ellipse key={a} {...s} transform={`rotate(${a} 20 20)`} cx="20" cy="10" rx="3" ry="5" />)}
+      {id === 'pebbles' && <><circle {...s} cx="13" cy="14" r="6" /><circle {...s} cx="26" cy="24" r="8" /><circle {...s} cx="11" cy="28" r="3" /></>}
+      {id === 'rings' && [14, 26].map(x => <circle key={x} {...s} cx={x} cy="20" r="9" />)}
+      {id === 'blocks' && [8, 21].map(x => <rect key={x} {...s} x={x} y={x - 1} width="12" height="12" rx="3" transform="rotate(-12 20 20)" />)}
+      {id === 'crosses' && <path {...s} transform="rotate(27 20 20)" d="M6 20h28M20 6v28" />}
     </svg>
   )
 }

@@ -69,7 +69,7 @@ type Change = { to: 'size' | 'height' | 'turn'; amount: number } & (
 )
 type Layer = {
   grid: Grid
-  shape: { type: keyof typeof SHAPES; size?: number; height?: number; turn?: number }
+  shape: { type: keyof typeof SHAPES; size?: number; height?: number; turn?: number; soft?: number; width?: number }
   change?: Change[]
   invert?: boolean
   combine?: keyof typeof COMBINE
@@ -158,21 +158,38 @@ function box(x: number, y: number, a: number, b: number, radius: number) {
 
 const flat = (distance: number, shoulder: number) => smooth(-distance / shoulder)
 const SHAPES = {
-  dome: (x, y, z) => max(0, 1 - (hypot(x, y) / (0.5 * z)) ** 2) ** 0.8,
+  dome: (x, y, z) => smooth(1 - (hypot(x, y) / (0.5 * z)) ** 2),
   disc: (x, y, z) => flat(hypot(x, y) - 0.5 * z, 0.16),
-  brick: (x, y, z) => flat(box(x, y, 0.5 * z, 0.25 * z, 0.07), 0.13),
-  block: (x, y, z) => flat(box(x, y, 0.5 * z, 0.5 * z, 0.1), 0.16),
+  brick: (x, y, z, soft) => {
+    const shoulder = z * (0.1 + 0.14 * soft)
+    return flat(box(x, y, 0.5 * z, 0.25 * z, shoulder), shoulder)
+  },
+  block: (x, y, z, soft) => {
+    const shoulder = z * (0.12 + 0.26 * soft)
+    return flat(box(x, y, 0.5 * z, 0.5 * z, shoulder), shoulder)
+  },
   diamond: (x, y, z) => flat((abs(x) + abs(y) * 0.6 - 0.5 * z) * 0.8, 0.2),
-  ring: (x, y, z) => max(0, 1 - ((hypot(x, y) - 0.34 * z) / 0.17) ** 2) ** 1.2,
-  petal: (x, y, z) => smooth((0.6 * z - hypot(x, abs(y) + 0.3 * z)) / (0.3 * z)),
+  ring: (x, y, z, width) => {
+    y *= 1.65
+    const r = hypot(x, y)
+    const band = max(0, 1 - ((r - 0.46 * z) / (0.155 + 0.16 * width)) ** 2)
+    // Opposite slopes at a crossing give one loop the higher crest.
+    return band ** 2 * (0.89 + 0.22 * x * y / max(0.01, r * r))
+  },
+  petal: (x, y, z) => smooth(1 - (x / (0.49 * z)) ** 2 - (y / (0.29 * z)) ** 2),
   hexagon: (x, y, z) => flat(max(abs(y) * Q + abs(x) * 0.5, abs(x)) - 0.47 * z, 0.15),
-  cross: (x, y, z) => flat(min(box(x, y, 0.5 * z, 0.17, 0.08), box(x, y, 0.17, 0.5 * z, 0.08)), 0.15),
+  cross: (x, y, z, width) => {
+    const r = z * (0.135 + 0.105 * width)
+    const a = flat(box(x, y, 0.5 * z, r, r), r)
+    const b = flat(box(y, x, 0.5 * z, r, r), r)
+    return a + b - a * b
+  },
   arcs: (x, y) => {
     if (abs(x) > 0.5 || abs(y) > 0.5) return 0
     const d = min(abs(hypot(x - 0.5, y - 0.5) - 0.5), abs(hypot(x + 0.5, y + 0.5) - 0.5)) / 0.2
     return max(0, 1 - d * d) ** 1.2
   },
-} satisfies Record<string, (x: number, y: number, z: number) => number>
+} satisfies Record<string, (x: number, y: number, z: number, amount: number) => number>
 
 function change(m: Change, site: Site, tile: SizeSpec, t: Matrix, ti: Matrix) {
   const [u, v] = ap(ti, site.x, site.y)
@@ -225,7 +242,7 @@ function layer(l: Layer, tile: SizeSpec, t: Matrix, ti: Matrix, seed: number): S
   }
   const profile = SHAPES[l.shape.type]
   const arcs = l.shape.type === 'arcs'
-  const k = 14
+  const k = l.shape.type === 'ring' ? 8 : 14
   return (x, y) => {
     const [u, v] = ap(ti, x, y)
     // Use the nearest period so the same motifs can be sampled outside the tile.
@@ -240,7 +257,7 @@ function layer(l: Layer, tile: SizeSpec, t: Matrix, ti: Matrix, seed: number): S
     for (const motif of motifs) {
       const dx = x - motif.x, dy = y - motif.y
       const [a, b, c, d] = motif.transform
-      const h = motif.height * profile(a * dx + b * dy, c * dx + d * dy, motif.size)
+      const h = motif.height * profile(a * dx + b * dy, c * dx + d * dy, motif.size, l.shape.soft ?? l.shape.width ?? 0.5)
       if (arcs) peak = max(peak, h)
       else if (h > 1e-6) sum += exp(k * h) - 1
     }
@@ -274,4 +291,45 @@ export function recipeField(recipe: Recipe, tile: SizeSpec, seed: number) {
     return clamp(h)
   }
   return { height, depthMm: min(25, recipe.depthMm ?? 18) }
+}
+
+// Measure the distance to a repeating sine curve in millimetres.
+export function riverField(tile: SizeSpec, p: Record<string, number>) {
+  const [w, , shift, h] = translations(tile)
+  const span = min(w, h)
+  const radius = span * (0.055 + 0.065 * p.width)
+  const amplitude = span * (0.04 + 0.21 * p.bend)
+  const frequency = TAU / h
+  const height: Sample = (x, y) => {
+    const column = round(x / w)
+    x -= column * w
+    y -= column * shift
+    if (abs(x) > amplitude + radius) return 0
+    let best = radius * radius, offset = 0
+    // Only the section within one radius can contribute to this sample.
+    for (let i = -10; i <= 10; i++) {
+      const dy = i * radius / 10
+      const dx = x - amplitude * sin(frequency * (y + dy))
+      const d = dx * dx + dy * dy
+      if (d < best) {
+        best = d
+        offset = dy
+      }
+    }
+    if (best >= radius * radius) return 0
+    // Refine the closest point between samples for a smooth crest.
+    for (let i = 0; i < 3; i++) {
+      const phase = frequency * (y + offset)
+      const centre = amplitude * sin(phase)
+      const slope = amplitude * frequency * cos(phase)
+      const dx = x - centre
+      const curvature = 1 + slope * slope + dx * centre * frequency * frequency
+      if (curvature <= 0) break
+      offset -= (offset - dx * slope) / curvature
+      const delta = x - amplitude * sin(frequency * (y + offset))
+      best = min(best, delta * delta + offset * offset)
+    }
+    return (1 - best / (radius * radius)) ** 2
+  }
+  return { height, depthMm: min(18, radius * 0.6) }
 }

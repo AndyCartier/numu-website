@@ -152,14 +152,15 @@ function checkJoins(field, size, label) {
   }
 }
 
-for (const id of ['labyrinth', 'weave', 'whirl', 'drops', 'grain', 'craters']) {
-  const family = NEW_FAMILIES.find(f => f.id === id)
+for (const family of NEW_FAMILIES) {
+  const { id } = family
   const shape = { ...defaultDesignShape(), ...selectFamily(defaultDesignShape(), id), depth: 0.5 }
-  const repeats = id !== 'whirl' && id !== 'drops'
+  const repeats = !['whirl', 'drops', 'petals'].includes(id)
   test(`${id} presets and frame`, () => {
-    assert.equal(shape.borderMm === 0, id === 'weave' || id === 'drops')
+    assert.equal(shape.borderMm === 0, ['weave', 'drops', 'herringbone', 'dots'].includes(id))
     if (!repeats) assert.match(family.blurb, /one figure per tile/)
-    assert.equal(family.controls.length, 3)
+    if (['labyrinth', 'weave', 'whirl', 'drops', 'grain', 'craters'].includes(id)) assert.equal(family.controls.length, 3)
+    else assert.ok([2, 3].includes(family.controls.length))
     assert.ok(family.presets.length >= 2 && family.presets.length <= 3)
     for (const { controls } of family.presets) {
       assert.deepEqual(Object.keys(controls).sort(), Object.keys(defaultControls(id)).sort())

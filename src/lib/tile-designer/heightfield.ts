@@ -32,7 +32,7 @@ import { clampBorderMm, MOULD } from './limits'
 import { measureFeatures, surfaceStats } from './mouldCheck'
 import { hash2i, makeSoftField, mulberry32 } from './noise'
 import { patternField } from './patterns/field'
-import { isGenerated, isNewFamily, type NewFamilyId } from './patterns/ids'
+import { isNewFamily, type NewFamilyId } from './patterns/ids'
 import { arcCounts, cellGrids, cofferGrids, cofferInset, cushionCounts, hexGroups, isHoneycomb, quarterGrids, ribCounts, ribDirections, ribSpan, rung, type GridCount } from './steps'
 import type { FamilyId, Heightfield, ShapeSpec, SizeSpec } from './types'
 
@@ -1369,7 +1369,6 @@ function steppedFamily(id: Exclude<FamilyId, NewFamilyId>, ct: Record<string, nu
 
 // Leave room either side of the generator's natural depth.
 const PATTERN_BOLD = 1.4
-const naturalDepth = (id: FamilyId) => isNewFamily(id) && isGenerated(id) && id !== 'dunes'
 
 function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
   const ct = controlsFor(shape, id)
@@ -1378,7 +1377,7 @@ function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: numb
     const field = patternField(id, { outline, widthMm: cx.W, heightMm: cx.H }, cx.seed, ct)
     return {
       params: ct,
-      ampMm: field.depthMm * (naturalDepth(id) ? PATTERN_BOLD : 1),
+      ampMm: field.depthMm * PATTERN_BOLD,
       fill: (grid, out) => forEachNode(grid, (k, x, y) => { out[k] = field.height(x, y) }),
     }
   }
@@ -1734,11 +1733,12 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
   const continuous = shape.reliefVersion === 4
   const secondary = sec && !(blend <= 0 && (mode === 'fade' || continuous)) ? shape.secondary : null
   const pattern = isNewFamily(shape.primary) || (!!secondary && isNewFamily(secondary))
-  // Whirl and Drops continue into the padding without repeating.
-  const repeat = shape.primary !== 'whirl' && shape.primary !== 'drops' && secondary !== 'whirl' && secondary !== 'drops'
+  // Whirl, Drops and Target petals continue into the padding without repeating.
+  const repeat = shape.primary !== 'whirl' && shape.primary !== 'drops' && shape.primary !== 'petals' &&
+    secondary !== 'whirl' && secondary !== 'drops' && secondary !== 'petals'
   const flush = cx.borderMm === 0
   const unit = cx.hex ? cx.spanY : gcdMm(cx.W, cx.H)
-  const c = flush && cx.hex && repeat && naturalDepth(shape.primary)
+  const c = flush && cx.hex && repeat && isNewFamily(shape.primary)
     ? hexPatternCell(unit, requested)
     : flush && unit ? unit / Math.ceil(unit / requested) : requested
   const pad = flush ? Math.ceil(64 / c) : 0
@@ -1917,7 +1917,7 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
     lastBuildStats.attempts = pass - firstPass + 1
     lastBuildStats.last = `feat ${feat.minFeatureMm.toFixed(2)} ${feat.minKind} cvx ${surf.minConvexRadiusMm.toFixed(2)} ccv ${surf.minConcaveRadiusMm.toFixed(2)} edge ${surf.minEdgeFilletMm.toFixed(2)} slope ${surf.maxSlope.toFixed(2)}`
     const whisper = clamp(WHISPER_MM / (maxH * s), WHISPER_MIN, 0.65)
-    const f = naturalDepth(shape.primary) && !secondary
+    const f = isNewFamily(shape.primary) && !secondary
       ? s * lerp(2 - PATTERN_BOLD, PATTERN_BOLD, depth) / PATTERN_BOLD
       : s * (continuous ? lerp(whisper, 1, depth * (1.3 - 0.3 * depth)) : depthFactor(maxH * s, depth))
     for (let k = 0; k < N; k++) w[k] = mask[k] ? w[k] * f : 0
