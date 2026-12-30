@@ -118,8 +118,8 @@ export const FAMILIES: FamilyDef[] = [
 const NEW_FAMILY_COPY: Record<NewFamilyId, [name: string, blurb: string, organic: boolean]> = {
   labyrinth: ['Labyrinth', 'Winding paths with soft shoulders.', true],
   weave: ['Weave', 'Bands pass over and under one another.', false],
-  whirl: ['Whirl', 'Curved arms open out from a quiet centre.', false],
-  drops: ['Drops', 'Ripples meet and cross the surface.', true],
+  whirl: ['Whirl', 'Curved arms spiral out from the eye, one figure per tile.', false],
+  drops: ['Drops', 'Ripples meet and cross, one figure per tile.', true],
   grain: ['Wood grain', 'Fine ridges bend around knots.', true],
   craters: ['Craters', 'Rounded rims surround shallow bowls.', true],
   dunes: ['Dunes', 'Long ridges rise and fall in waves.', true],
@@ -134,10 +134,94 @@ const NEW_FAMILY_COPY: Record<NewFamilyId, [name: string, blurb: string, organic
   crosses: ['Tilted crosses', 'A diagonal grid of rounded crosses.', false],
 }
 
+const PATTERN_CONTROLS: Partial<Record<NewFamilyId, Pick<FamilyDef, 'controls' | 'presets'>>> = {
+  labyrinth: {
+    controls: [
+      { key: 'size', label: 'Paths', left: 'Fine', right: 'Broad', default: GENERATOR_DEFAULTS.labyrinth.size },
+      { key: 'islands', label: 'Islands', left: 'Joined', right: 'Broken', default: GENERATOR_DEFAULTS.labyrinth.islands },
+      { key: 'comb', label: 'Order', left: 'Wandering', right: 'Combed', default: GENERATOR_DEFAULTS.labyrinth.comb },
+    ],
+    presets: [
+      { name: 'Maze', controls: GENERATOR_DEFAULTS.labyrinth },
+      { name: 'Islets', controls: { size: 0.6, islands: 1, comb: 0.1 } },
+      { name: 'Furrows', controls: { size: 0.12, islands: 0.15, comb: 1 } },
+    ],
+  },
+  weave: {
+    controls: [
+      { key: 'size', label: 'Bands', left: 'Fine', right: 'Broad', default: GENERATOR_DEFAULTS.weave.size },
+      { key: 'band', label: 'Weave', left: 'Open', right: 'Tight', default: GENERATOR_DEFAULTS.weave.band },
+      { key: 'flat', label: 'Bands', left: 'Round', right: 'Flat', default: GENERATOR_DEFAULTS.weave.flat },
+    ],
+    presets: [
+      { name: 'Basket', controls: GENERATOR_DEFAULTS.weave },
+      { name: 'Lattice', controls: { size: 1, band: 0, flat: 0.05 } },
+      { name: 'Ribbon', controls: { size: 0, band: 1, flat: 1 } },
+    ],
+  },
+  whirl: {
+    controls: [
+      { key: 'arms', label: 'Arms', left: 'Few', right: 'Many', default: GENERATOR_DEFAULTS.whirl.arms },
+      { key: 'twist', label: 'Turn', left: 'Slight', right: 'Strong', default: GENERATOR_DEFAULTS.whirl.twist },
+      { key: 'offset', label: 'Eye', left: 'Centred', right: 'Aside', default: GENERATOR_DEFAULTS.whirl.offset },
+    ],
+    presets: [
+      { name: 'Spiral', controls: GENERATOR_DEFAULTS.whirl },
+      { name: 'Pinwheel', controls: { arms: 0, twist: 0.9, offset: 0 } },
+      { name: 'Fan', controls: { arms: 0.75, twist: 0.1, offset: 1 } },
+    ],
+  },
+  drops: {
+    controls: [
+      { key: 'size', label: 'Rings', left: 'Fine', right: 'Broad', default: GENERATOR_DEFAULTS.drops.size },
+      { key: 'drops', label: 'Drops', left: 'One', right: 'Many', default: GENERATOR_DEFAULTS.drops.drops },
+      { key: 'fade', label: 'Fade', left: 'Far', right: 'Near', default: GENERATOR_DEFAULTS.drops.fade },
+    ],
+    presets: [
+      { name: 'Ripples', controls: GENERATOR_DEFAULTS.drops },
+      { name: 'Pool', controls: { size: 0.85, drops: 0, fade: 0.15 } },
+      { name: 'Rain', controls: { size: 0.15, drops: 1, fade: 0.9 } },
+    ],
+  },
+  grain: {
+    controls: [
+      { key: 'size', label: 'Grain', left: 'Fine', right: 'Broad', default: GENERATOR_DEFAULTS.grain.size },
+      { key: 'knots', label: 'Knots', left: 'None', right: 'Many', default: GENERATOR_DEFAULTS.grain.knots },
+      { key: 'wave', label: 'Flow', left: 'Calm', right: 'Lively', default: GENERATOR_DEFAULTS.grain.wave },
+    ],
+    presets: [
+      { name: 'Timber', controls: GENERATOR_DEFAULTS.grain },
+      { name: 'Reeds', controls: { size: 0, knots: 0, wave: 0.15 } },
+      { name: 'Burl', controls: { size: 1, knots: 1, wave: 0.8 } },
+    ],
+  },
+  craters: {
+    controls: [
+      { key: 'size', label: 'Size', left: 'Small', right: 'Large', default: GENERATOR_DEFAULTS.craters.size },
+      { key: 'crowd', label: 'Crowd', left: 'Sparse', right: 'Full', default: GENERATOR_DEFAULTS.craters.crowd },
+      { key: 'bowl', label: 'Bowls', left: 'Shallow', right: 'Deep', default: GENERATOR_DEFAULTS.craters.bowl },
+    ],
+    presets: [
+      { name: 'Basins', controls: GENERATOR_DEFAULTS.craters },
+      { name: 'Pits', controls: { size: 0.15, crowd: 1, bowl: 1 } },
+      { name: 'Rims', controls: { size: 0.95, crowd: 0.2, bowl: 0.05 } },
+    ],
+  },
+}
+
 export const NEW_FAMILIES: FamilyDef[] = NEW_FAMILY_IDS.map(id => {
   const [name, blurb, organic] = NEW_FAMILY_COPY[id]
-  return { id, name, blurb, organic, controls: [], presets: [], defaults: isGenerated(id) ? GENERATOR_DEFAULTS[id] : {} }
+  const settings = PATTERN_CONTROLS[id] ?? { controls: [], presets: [], defaults: isGenerated(id) ? GENERATOR_DEFAULTS[id] : {} }
+  return { id, name, blurb, organic, ...settings }
 })
+
+export const PICKER_FAMILIES = [...FAMILIES, ...NEW_FAMILIES.filter(f => f.controls.length)]
+
+export function selectFamily(shape: ShapeSpec, primary: FamilyId): Partial<ShapeSpec> {
+  const next: Partial<ShapeSpec> = { primary, secondary: shape.secondary === primary ? null : shape.secondary }
+  if (primary !== shape.primary && (primary === 'weave' || primary === 'drops')) next.borderMm = 0
+  return next
+}
 
 const BY_ID: Record<FamilyId, FamilyDef> = [...FAMILIES, ...NEW_FAMILIES].reduce(
   (acc, f) => {

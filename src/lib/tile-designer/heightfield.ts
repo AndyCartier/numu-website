@@ -32,7 +32,7 @@ import { clampBorderMm, MOULD } from './limits'
 import { measureFeatures, surfaceStats } from './mouldCheck'
 import { hash2i, makeSoftField, mulberry32 } from './noise'
 import { patternField } from './patterns/field'
-import { isNewFamily, type NewFamilyId } from './patterns/ids'
+import { isGenerated, isNewFamily, type NewFamilyId } from './patterns/ids'
 import { arcCounts, cellGrids, cofferGrids, cofferInset, cushionCounts, hexGroups, isHoneycomb, quarterGrids, ribCounts, ribDirections, ribSpan, rung, type GridCount } from './steps'
 import type { FamilyId, Heightfield, ShapeSpec, SizeSpec } from './types'
 
@@ -1367,6 +1367,10 @@ function steppedFamily(id: Exclude<FamilyId, NewFamilyId>, ct: Record<string, nu
   }
 }
 
+// Leave room either side of the generator's natural depth.
+const PATTERN_BOLD = 1.4
+const naturalDepth = (id: FamilyId) => isNewFamily(id) && isGenerated(id) && id !== 'dunes'
+
 function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
   const ct = controlsFor(shape, id)
   if (isNewFamily(id)) {
@@ -1374,7 +1378,7 @@ function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: numb
     const field = patternField(id, { outline, widthMm: cx.W, heightMm: cx.H }, cx.seed, ct)
     return {
       params: ct,
-      ampMm: field.depthMm,
+      ampMm: field.depthMm * (naturalDepth(id) ? PATTERN_BOLD : 1),
       fill: (grid, out) => forEachNode(grid, (k, x, y) => { out[k] = field.height(x, y) }),
     }
   }
@@ -1714,6 +1718,14 @@ function lap(name: string, t0: number): number {
   return t
 }
 
+// A hex neighbour shifts by half a tile vertically and sqrt(3) times that
+// horizontally. Keep both shifts close to whole cells through the filters.
+function hexPatternCell(half: number, requested: number) {
+  let rows = Math.ceil(half / requested)
+  while (Math.abs(rows * SQRT3 - Math.round(rows * SQRT3)) > 0.03) rows++
+  return half / rows
+}
+
 export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: number }): Heightfield {
   const requested = clamp(opts?.cellMm ?? 2.5, 0.5, 10)
   lastBuildStats.ms = {}
@@ -1726,7 +1738,9 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
   const repeat = shape.primary !== 'whirl' && shape.primary !== 'drops' && secondary !== 'whirl' && secondary !== 'drops'
   const flush = cx.borderMm === 0
   const unit = cx.hex ? cx.spanY : gcdMm(cx.W, cx.H)
-  const c = flush && unit ? unit / Math.ceil(unit / requested) : requested
+  const c = flush && cx.hex && repeat && naturalDepth(shape.primary)
+    ? hexPatternCell(unit, requested)
+    : flush && unit ? unit / Math.ceil(unit / requested) : requested
   const pad = flush ? Math.ceil(64 / c) : 0
   const nx = Math.ceil(cx.bbW / c - 1e-6) + 1 + 2 * pad
   const ny = Math.ceil(cx.bbH / c - 1e-6) + 1 + 2 * pad
@@ -1903,7 +1917,9 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
     lastBuildStats.attempts = pass - firstPass + 1
     lastBuildStats.last = `feat ${feat.minFeatureMm.toFixed(2)} ${feat.minKind} cvx ${surf.minConvexRadiusMm.toFixed(2)} ccv ${surf.minConcaveRadiusMm.toFixed(2)} edge ${surf.minEdgeFilletMm.toFixed(2)} slope ${surf.maxSlope.toFixed(2)}`
     const whisper = clamp(WHISPER_MM / (maxH * s), WHISPER_MIN, 0.65)
-    const f = s * (continuous ? lerp(whisper, 1, depth * (1.3 - 0.3 * depth)) : depthFactor(maxH * s, depth))
+    const f = naturalDepth(shape.primary) && !secondary
+      ? s * lerp(2 - PATTERN_BOLD, PATTERN_BOLD, depth) / PATTERN_BOLD
+      : s * (continuous ? lerp(whisper, 1, depth * (1.3 - 0.3 * depth)) : depthFactor(maxH * s, depth))
     for (let k = 0; k < N; k++) w[k] = mask[k] ? w[k] * f : 0
     tt = lap('check', tt)
     // A scaled surface can expose a different local section. Check the

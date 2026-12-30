@@ -12,7 +12,7 @@ registerHooks({
 })
 
 const { defaultWall } = await import('./arrangement.ts')
-const { NEW_FAMILIES, defaultControls, defaultDesignShape } = await import('./families.ts')
+const { NEW_FAMILIES, defaultControls, defaultDesignShape, selectFamily } = await import('./families.ts')
 const { buildHeightfield } = await import('./heightfield.ts')
 const { checkMould } = await import('./mouldCheck.ts')
 const { decodeDesign, encodeDesign, sanitizeDesign } = await import('./share.ts')
@@ -121,4 +121,76 @@ for (const { id } of NEW_FAMILIES) {
       }
     }
   })
+}
+
+function checkJoins(field, size, label) {
+  const { nx, ny, cellMm, continuation: { pad, data } } = field
+  const at = (i, j) => data[(j + pad) * (nx + 2 * pad) + i + pad]
+  for (let i = 0; i < nx; i++) {
+    for (const j of [-1, 0, 1]) assert.equal(at(i, j), at(i, ny - 1 + j), label)
+  }
+  if (size.outline !== 'hexagon') {
+    for (let j = 0; j < ny; j++) {
+      for (const i of [-1, 0, 1]) assert.equal(at(i, j), at(nx - 1 + i, j), label)
+    }
+    return
+  }
+  // The slanted edges fall between grid samples.
+  const sample = (x, y) => {
+    const u = (nx - 1) / 2 + x / cellMm, v = (ny - 1) / 2 + y / cellMm
+    const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j
+    const line = row => (1 - a) * at(i, row) + a * at(i + 1, row)
+    return (1 - b) * line(j) + b * line(j + 1)
+  }
+  const dy = size.widthMm / 2, dx = Math.sqrt(3) * dy
+  for (let y = 0; y <= dy; y += 2) {
+    const x = (size.widthMm - y) / Math.sqrt(3)
+    for (const sign of [-1, 1]) {
+      const gap = Math.abs(sample(x, sign * y) - sample(x - dx, sign * (y - dy)))
+      assert.ok(gap < 0.25, `${label} gap ${gap}`)
+    }
+  }
+}
+
+for (const id of ['labyrinth', 'weave', 'whirl', 'drops', 'grain', 'craters']) {
+  const family = NEW_FAMILIES.find(f => f.id === id)
+  const shape = { ...defaultDesignShape(), ...selectFamily(defaultDesignShape(), id), depth: 0.5 }
+  const repeats = id !== 'whirl' && id !== 'drops'
+  test(`${id} presets and frame`, () => {
+    assert.equal(shape.borderMm === 0, id === 'weave' || id === 'drops')
+    if (!repeats) assert.match(family.blurb, /one figure per tile/)
+    assert.equal(family.controls.length, 3)
+    assert.ok(family.presets.length >= 2 && family.presets.length <= 3)
+    for (const { controls } of family.presets) {
+      assert.deepEqual(Object.keys(controls).sort(), Object.keys(defaultControls(id)).sort())
+      const d = design({ ...shape, controls: { [id]: controls } })
+      assert.deepEqual(decodeDesign(encodeDesign(d)).shape.controls[id], controls)
+    }
+  })
+  for (const { key } of family.controls) {
+    const withValue = (value, borderMm) => ({ ...shape, borderMm, controls: { [id]: { [key]: value } } })
+    test(`${id} ${key} clears the mould and meets its neighbours`, () => {
+      for (const size of sizes) for (const borderMm of [0, 12]) for (const value of [0, 0.5, 1]) {
+        const spec = withValue(value, borderMm)
+        const field = buildHeightfield(spec, size)
+        const result = checkMould(field, spec, size)
+        const label = `${id} ${key} ${value} ${size.outline} frame ${borderMm}`
+        assert.ok(result.ok && result.maxDepthMm > 0, `${label} ${JSON.stringify(result)}`)
+        if (!borderMm && repeats) checkJoins(field, size, label)
+      }
+    })
+    test(`${id} ${key} changes gradually`, () => {
+      let previous, depth
+      for (let i = 0; i <= 20; i++) {
+        const { data } = buildHeightfield(withValue(i / 20, shape.borderMm), sizes[0])
+        const peak = data.reduce((a, b) => Math.max(a, b), 0)
+        if (previous) {
+          const change = data.reduce((sum, h, k) => sum + Math.abs(h - previous[k]), 0) / data.length
+          assert.ok(change <= 0.2 * Math.max(depth, peak), `step ${i} moved ${change} mm`)
+        }
+        previous = data
+        depth = peak
+      }
+    })
+  }
 }
