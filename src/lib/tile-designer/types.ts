@@ -6,7 +6,9 @@
  * Visitor-facing controls are normalised 0..1 and carry feel words, never numbers.
  */
 
-export type FamilyId = 'pillow' | 'fluted' | 'terrace' | 'cell' | 'coffer' | 'arc' | 'voronoi' | 'quarter'
+import type { NewFamilyId } from './patterns/ids'
+
+export type FamilyId = 'pillow' | 'fluted' | 'terrace' | 'cell' | 'coffer' | 'arc' | 'voronoi' | 'quarter' | NewFamilyId
 export type OutlineId = 'square' | 'rectangle' | 'hexagon'
 export type FinishId = 'ivory' | 'rust' | 'dark'
 export type ArrangementMode = 'single' | 'checker' | 'scatter' | 'drift'
@@ -22,6 +24,8 @@ export type FamilyDef = {
   blurb: string
   /** Two to four controls. */
   controls: ControlDef[]
+  /** Default parameters for families without sliders yet. */
+  defaults?: Readonly<Record<string, number>>
   /** Three presets, each a full set of control values. */
   presets: { name: string; controls: Record<string, number> }[]
   /** True for families where a "vary" button (new seed) makes sense. */

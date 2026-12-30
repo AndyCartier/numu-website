@@ -5,6 +5,8 @@
  */
 import { ROUND2_FAMILIES } from './copyRound2'
 import { MOULD } from './limits'
+import { GENERATOR_DEFAULTS } from './patterns/generators'
+import { NEW_FAMILY_IDS, isGenerated, type NewFamilyId } from './patterns/ids'
 import type { FamilyDef, FamilyId, ShapeSpec, TileDesign } from './types'
 
 export const FAMILIES: FamilyDef[] = [
@@ -113,7 +115,31 @@ export const FAMILIES: FamilyDef[] = [
   ...ROUND2_FAMILIES,
 ]
 
-const BY_ID: Record<FamilyId, FamilyDef> = FAMILIES.reduce(
+const NEW_FAMILY_COPY: Record<NewFamilyId, [name: string, blurb: string, organic: boolean]> = {
+  labyrinth: ['Labyrinth', 'Winding paths with soft shoulders.', true],
+  weave: ['Weave', 'Bands pass over and under one another.', false],
+  whirl: ['Whirl', 'Curved arms open out from a quiet centre.', false],
+  drops: ['Drops', 'Ripples meet and cross the surface.', true],
+  grain: ['Wood grain', 'Fine ridges bend around knots.', true],
+  craters: ['Craters', 'Rounded rims surround shallow bowls.', true],
+  dunes: ['Dunes', 'Long ridges rise and fall in waves.', true],
+  dots: ['Growing dots', 'Rounded dots vary in size across the tile.', false],
+  bricks: ['Soft bricks', 'Staggered bricks with rounded edges.', true],
+  herringbone: ['Herringbone', 'Alternating raised bars meet at right angles.', false],
+  river: ['River', 'Curved paths meet and split across the tile.', true],
+  petals: ['Target petals', 'Petals turn around a central point.', false],
+  pebbles: ['Pebbles', 'Soft mounds scattered across the surface.', true],
+  rings: ['Linked rings', 'Rounded loops overlap in a regular grid.', false],
+  blocks: ['Warped blocks', 'Rounded squares follow a gently bending grid.', false],
+  crosses: ['Tilted crosses', 'A diagonal grid of rounded crosses.', false],
+}
+
+export const NEW_FAMILIES: FamilyDef[] = NEW_FAMILY_IDS.map(id => {
+  const [name, blurb, organic] = NEW_FAMILY_COPY[id]
+  return { id, name, blurb, organic, controls: [], presets: [], defaults: isGenerated(id) ? GENERATOR_DEFAULTS[id] : {} }
+})
+
+const BY_ID: Record<FamilyId, FamilyDef> = [...FAMILIES, ...NEW_FAMILIES].reduce(
   (acc, f) => {
     acc[f.id] = f
     return acc
@@ -126,8 +152,9 @@ export function getFamily(id: FamilyId): FamilyDef {
 }
 
 export function defaultControls(id: FamilyId): Record<string, number> {
-  const out: Record<string, number> = {}
-  for (const c of getFamily(id).controls) out[c.key] = c.default
+  const family = getFamily(id)
+  const out: Record<string, number> = { ...family.defaults }
+  for (const c of family.controls) out[c.key] = c.default
   return out
 }
 
@@ -157,8 +184,13 @@ const OLD_DEFAULTS: Partial<Record<FamilyId, Record<string, number>>> = {
 /** Control values for a family with every key present and clamped to 0..1 (missing keys take defaults). */
 export function controlsFor(shape: ShapeSpec, id: FamilyId): Record<string, number> {
   const given = shape.controls?.[id] ?? {}
+  const family = getFamily(id)
   const out: Record<string, number> = {}
-  for (const c of getFamily(id).controls) {
+  for (const [key, fallback] of Object.entries(family.defaults ?? {})) {
+    const value = given[key]
+    out[key] = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback
+  }
+  for (const c of family.controls) {
     const v = given[c.key]
     out[c.key] = typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v))
       : (shape.reliefVersion !== 4 && OLD_DEFAULTS[id]?.[c.key]) || c.default

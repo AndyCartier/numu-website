@@ -1,5 +1,6 @@
 import { clampBorderMm, clampJointMm, MOULD } from './limits'
 import { handMap, PLAIN_WALL_MM } from './layout'
+import { isNewFamily, NEW_FAMILY_IDS } from './patterns/ids'
 import type { ArrangementMode, FamilyId, FinishId, OutlineId, SizeSpec, TileDesign } from './types'
 
 /**
@@ -7,6 +8,7 @@ import type { ArrangementMode, FamilyId, FinishId, OutlineId, SizeSpec, TileDesi
  * then base64url encoded. Decoding validates everything: anything unknown is rejected
  * (ids, wrong types) or clamped (numbers). Nothing here throws.
  *
+ * Version 5 adds pattern ids and stores the relief version separately.
  * Version 4 selects continuous relief controls. Earlier links retain their original profiles.
  * Version 3 appends the frame width and extends the family and joint ranges. Version 2 keys hand-set tiles from the middle of the wall ("dc,dr", layout.ts handMap). 1 keyed them by
  * "col,row" of whatever wall was on screen; those keys are read as tiles of the plain wall, which is where an
@@ -15,6 +17,7 @@ import type { ArrangementMode, FamilyId, FinishId, OutlineId, SizeSpec, TileDesi
 
 const OLD_FAMILIES: FamilyId[] = ['pillow', 'fluted', 'terrace', 'cell', 'coffer', 'arc']
 const FAMILIES: FamilyId[] = [...OLD_FAMILIES, 'voronoi', 'quarter']
+const ALL_FAMILIES: FamilyId[] = [...FAMILIES, ...NEW_FAMILY_IDS]
 const OUTLINES: OutlineId[] = ['square', 'rectangle', 'hexagon']
 const FINISHES: FinishId[] = ['ivory', 'rust', 'dark']
 const ARRANGEMENTS: ArrangementMode[] = ['single', 'checker', 'scatter', 'drift']
@@ -67,7 +70,7 @@ export function sanitizeDesign(raw: unknown): TileDesign | null {
     const { shape, size, wall } = raw
     if (!isRecord(shape) || !isRecord(size) || !isRecord(wall)) return null
 
-    const families = raw.v === 3 ? FAMILIES : OLD_FAMILIES
+    const families = raw.v === 3 ? ALL_FAMILIES : OLD_FAMILIES
     const border = raw.v === 3 ? num(shape.borderMm) : MOULD.borderMm
     if (border === null) return null
     const borderMm = r3(clampBorderMm(border))
@@ -188,11 +191,16 @@ function fromBase64Url(s: string): string | null {
   }
 }
 
+function hasNewFamily(shape: TileDesign['shape']) {
+  return isNewFamily(shape.primary) || (shape.secondary !== null && isNewFamily(shape.secondary))
+    || Object.keys(shape.controls).some(isNewFamily)
+}
+
 /**
  * Compact positional layout (all values rounded to 3 decimals):
  * [version, primary, secondary(-1 none), blend, blendMode, depth, softness, seed,
  *  outline, width/50, height/50, arrangement, finish, checkerA, checkerB, mixW, mixO, mixB,
- *  drift, shuffleSeed, joint, controls, overrides, borderMm]
+ *  drift, shuffleSeed, joint, controls, overrides, borderMm, reliefVersion (version 5)]
  * controls = [[family, [key, value, key, value ...]] ...]; overrides = flat [dc, dr, finish ...] (hand keys).
  * Versions 1 and 2 omit borderMm. Version 1 uses absolute overrides [col, row, finish ...].
  */
@@ -200,10 +208,12 @@ export function encodeDesign(d: TileDesign): string {
   const c = sanitizeDesign(d)
   if (!c) return ''
   const { shape, size, wall } = c
-  const controls = FAMILIES.filter(f => shape.controls[f]).map(f => {
+  const extended = hasNewFamily(shape)
+  const families = extended ? ALL_FAMILIES : FAMILIES
+  const controls = families.filter(f => shape.controls[f]).map(f => {
     const flat: Array<string | number> = []
     for (const [k, v] of Object.entries(shape.controls[f]!)) flat.push(k, v)
-    return [FAMILIES.indexOf(f), flat]
+    return [families.indexOf(f), flat]
   })
   const overrides: number[] = []
   for (const [key, f] of Object.entries(wall.overrides)) {
@@ -211,13 +221,14 @@ export function encodeDesign(d: TileDesign): string {
     overrides.push(dc, dr, FINISHES.indexOf(f))
   }
   const packed = [
-    shape.reliefVersion ?? 3, FAMILIES.indexOf(shape.primary), shape.secondary ? FAMILIES.indexOf(shape.secondary) : -1, shape.blend, BLEND_MODES.indexOf(shape.blendMode),
+    extended ? 5 : shape.reliefVersion ?? 3, families.indexOf(shape.primary), shape.secondary ? families.indexOf(shape.secondary) : -1, shape.blend, BLEND_MODES.indexOf(shape.blendMode),
     shape.depth, shape.softness, shape.seed,
     OUTLINES.indexOf(size.outline), size.widthMm / 50, size.heightMm / 50,
     ARRANGEMENTS.indexOf(wall.arrangement), FINISHES.indexOf(wall.finish), FINISHES.indexOf(wall.checker[0]), FINISHES.indexOf(wall.checker[1]),
     wall.mix.ivory, wall.mix.rust, wall.mix.dark, DRIFTS.indexOf(wall.driftDirection), wall.shuffleSeed, wall.jointMm,
     controls, overrides, shape.borderMm,
   ]
+  if (extended) packed.push(shape.reliefVersion ?? 3)
   return toBase64Url(JSON.stringify(packed))
 }
 
@@ -229,19 +240,22 @@ export function decodeDesign(s: string): TileDesign | null {
     const text = fromBase64Url(s)
     if (!text) return null
     const a: unknown = JSON.parse(text)
-    if (!Array.isArray(a) || ![1, 2, 3, 4].includes(a[0]) || a.length !== (a[0] >= 3 ? 24 : 23)) return null
-    const families = a[0] >= 3 ? FAMILIES : OLD_FAMILIES
+    if (!Array.isArray(a) || ![1, 2, 3, 4, 5].includes(a[0])) return null
+    const extended = a[0] === 5
+    if (a.length !== (extended ? 25 : a[0] >= 3 ? 24 : 23)) return null
+    if (extended && ((a[24] !== 3 && a[24] !== 4) || toBase64Url(text) !== s)) return null
+    const families = extended ? ALL_FAMILIES : a[0] >= 3 ? FAMILIES : OLD_FAMILIES
 
     const controls: Record<string, Record<string, unknown>> = {}
     if (!Array.isArray(a[21]) || a[21].length > families.length) return null
     for (const entry of a[21]) {
       if (!Array.isArray(entry) || entry.length !== 2 || !Array.isArray(entry[1]) || entry[1].length % 2 !== 0) return null
       const fam = pick(families, entry[0])
-      if (!fam) return null
+      if (!fam || (extended && Object.hasOwn(controls, fam))) return null
       const values: Record<string, unknown> = {}
       for (let i = 0; i < entry[1].length; i += 2) {
         const key = entry[1][i]
-        if (typeof key !== 'string' || BLOCKED_KEYS.has(key)) return null
+        if (typeof key !== 'string' || BLOCKED_KEYS.has(key) || (extended && Object.hasOwn(values, key))) return null
         values[key] = entry[1][i + 1]
       }
       controls[fam] = values
@@ -253,7 +267,9 @@ export function decodeDesign(s: string): TileDesign | null {
     for (let i = 0; i < flat.length; i += 3) {
       const col = flat[i], row = flat[i + 1]
       if (!Number.isInteger(col) || !Number.isInteger(row)) return null
-      overrides[`${col},${row}`] = pick(FINISHES, flat[i + 2])
+      const key = `${col},${row}`
+      if (extended && Object.hasOwn(overrides, key)) return null
+      overrides[key] = pick(FINISHES, flat[i + 2])
     }
 
     const secondary = a[2] === -1 ? null : pick(families, a[2])
@@ -262,15 +278,16 @@ export function decodeDesign(s: string): TileDesign | null {
     const hMm = typeof a[10] === 'number' ? a[10] * 50 : NaN
 
     // Version 1 overrides are "col,row" keys; sanitizeDesign converts them.
-    return sanitizeDesign({
+    const design = sanitizeDesign({
       v: Math.min(3, a[0]),
-      shape: { reliefVersion: a[0], borderMm: a[23], primary: pick(families, a[1]), secondary, blend: a[3], blendMode: pick(BLEND_MODES, a[4]), depth: a[5], softness: a[6], seed: a[7], controls },
+      shape: { reliefVersion: extended ? a[24] : a[0], borderMm: a[23], primary: pick(families, a[1]), secondary, blend: a[3], blendMode: pick(BLEND_MODES, a[4]), depth: a[5], softness: a[6], seed: a[7], controls },
       size: { outline: pick(OUTLINES, a[8]), widthMm: wMm, heightMm: hMm },
       wall: {
         arrangement: pick(ARRANGEMENTS, a[11]), finish: pick(FINISHES, a[12]), checker: [pick(FINISHES, a[13]), pick(FINISHES, a[14])],
         mix: { ivory: a[15], rust: a[16], dark: a[17] }, driftDirection: pick(DRIFTS, a[18]), shuffleSeed: a[19], jointMm: a[20], overrides,
       },
     })
+    return extended && design && !hasNewFamily(design.shape) ? null : design
   } catch {
     return null
   }

@@ -31,6 +31,8 @@ import { gridOrigin, insetSignedDistance, normSize, outlineSignedDistance, tileB
 import { clampBorderMm, MOULD } from './limits'
 import { measureFeatures, surfaceStats } from './mouldCheck'
 import { hash2i, makeSoftField, mulberry32 } from './noise'
+import { patternField } from './patterns/field'
+import { isNewFamily, type NewFamilyId } from './patterns/ids'
 import { arcCounts, cellGrids, cofferGrids, cofferInset, cushionCounts, hexGroups, isHoneycomb, quarterGrids, ribCounts, ribDirections, ribSpan, rung, type GridCount } from './steps'
 import type { FamilyId, Heightfield, ShapeSpec, SizeSpec } from './types'
 
@@ -1340,7 +1342,7 @@ function cofferPockets(ct: Record<string, number>, cx: Ctx): Resolved {
 }
 
 /** Version 4 controls: every slider position is one drawn pattern, never a mix of two. Whole counts come from steps.ts. */
-function steppedFamily(id: FamilyId, ct: Record<string, number>, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
+function steppedFamily(id: Exclude<FamilyId, NewFamilyId>, ct: Record<string, number>, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
   switch (id) {
     case 'pillow': {
       const count = rung(cushionCounts(cx), ct.cushions)
@@ -1367,6 +1369,15 @@ function steppedFamily(id: FamilyId, ct: Record<string, number>, cx: Ctx, zoneAt
 
 function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
   const ct = controlsFor(shape, id)
+  if (isNewFamily(id)) {
+    const outline = cx.hex ? 'hexagon' : cx.W === cx.H ? 'square' : 'rectangle'
+    const field = patternField(id, { outline, widthMm: cx.W, heightMm: cx.H }, cx.seed, ct)
+    return {
+      params: ct,
+      ampMm: field.depthMm,
+      fill: (grid, out) => forEachNode(grid, (k, x, y) => { out[k] = field.height(x, y) }),
+    }
+  }
   if (shape.reliefVersion === 4) return steppedFamily(id, ct, cx, zoneAt)
   switch (id) {
     case 'pillow':
