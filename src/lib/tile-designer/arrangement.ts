@@ -100,19 +100,34 @@ function quotas(mix: FinishMix, n: number): Record<FinishId, number> {
   return { ivory: q[0], rust: q[1], dark: q[2] }
 }
 
+const neighbourCache = new WeakMap<WallCell[], number[][]>()
+
 /** Neighbour lists by distance (centres closer than ~1.6 tile pitches). */
-function neighbours(cells: WallCell[]): number[][] {
-  const n = cells.length
+export function neighbours(cells: WallCell[]): number[][] {
+  const cached = neighbourCache.get(cells)
+  if (cached) return cached
+
+  // Consecutive centres give an upper bound for the first grid.
   let pitch = Infinity
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      const d = Math.hypot(cells[i].x - cells[j].x, cells[i].y - cells[j].y)
-      if (d > 0.5 && d < pitch) pitch = d
-    }
+  const measure = (i: number, j: number) => {
+    const d = Math.hypot(cells[i].x - cells[j].x, cells[i].y - cells[j].y)
+    if (d > 0.5 && d < pitch) pitch = d
   }
-  if (!Number.isFinite(pitch)) return cells.map(() => [])
+  for (let i = 1; i < cells.length; i++) measure(i - 1, i)
+  nearby(cells, pitch, (i, j) => {
+    if (j > i) measure(i, j)
+  })
+
+  const lists = cells.map((): number[] => [])
   const r = pitch * 1.6
-  // Bucket grid so large walls stay fast.
+  if (Number.isFinite(r)) nearby(cells, r, (i, j) => {
+    if (Math.hypot(cells[i].x - cells[j].x, cells[i].y - cells[j].y) <= r) lists[i].push(j)
+  })
+  neighbourCache.set(cells, lists)
+  return lists
+}
+
+function nearby(cells: WallCell[], r: number, visit: (i: number, j: number) => void) {
   const buckets = new Map<string, number[]>()
   const bk = (x: number, y: number) => `${Math.floor(x / r)},${Math.floor(y / r)}`
   cells.forEach((c, i) => {
@@ -121,21 +136,16 @@ function neighbours(cells: WallCell[]): number[][] {
     if (arr) arr.push(i)
     else buckets.set(k, [i])
   })
-  return cells.map((c, i) => {
+  cells.forEach((c, i) => {
     const bx = Math.floor(c.x / r)
     const by = Math.floor(c.y / r)
-    const out: number[] = []
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
         const arr = buckets.get(`${bx + dx},${by + dy}`)
         if (!arr) continue
-        for (const j of arr) {
-          if (j === i) continue
-          if (Math.hypot(c.x - cells[j].x, c.y - cells[j].y) <= r) out.push(j)
-        }
+        for (const j of arr) if (j !== i) visit(i, j)
       }
     }
-    return out
   })
 }
 

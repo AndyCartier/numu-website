@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { registerHooks } from 'node:module'
 registerHooks({ resolve(spec, ctx, next) { if (spec.startsWith('.') && !/\.[cm]?[jt]s$/.test(spec)) { try { return next(`${spec}.ts`, ctx) } catch { /* fall through */ } } return next(spec, ctx) } })
-const { assignFinishes, defaultWall, finishStages, FINISH_ORDER } = await import('./arrangement.ts')
+const { assignFinishes, defaultWall, finishStages, neighbours, FINISH_ORDER } = await import('./arrangement.ts')
 const { layoutWall } = await import('./layout.ts')
 const { defaultDesignShape } = await import('./families.ts')
 void defaultDesignShape
@@ -26,4 +26,23 @@ test('drift: White is never beside Brown, and the age rises along it', () => {
     if (w.driftDirection === 'horizontal') { const half = f => { const v = l.cells.filter(f).map(c => s[`${c.col},${c.row}`]); return v.reduce((x, y) => x + y, 0) / v.length }; assert.ok(half(c => c.x < W / 3) + .8 < half(c => c.x > W * 2 / 3)) }
   }
   assert.equal(bad, 0, `${bad} of ${seen}`)
+})
+test('large wall neighbours match all pairs in bucket order', () => {
+  const { cells } = layoutWall(sizes[1], 12000, 7500, 40)
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
+  let pitch = Infinity
+  for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) {
+    const d = distance(cells[i], cells[j])
+    if (d > .5 && d < pitch) pitch = d
+  }
+  const r = pitch * 1.6
+  const bucket = v => Math.floor(v / r)
+  const expected = cells.map((c, i) => {
+    const list = []
+    cells.forEach((other, j) => { if (i !== j && distance(c, other) <= r) list.push(j) })
+    return list.sort((a, b) => bucket(cells[a].y) - bucket(cells[b].y) || bucket(cells[a].x) - bucket(cells[b].x))
+  })
+  const actual = neighbours(cells)
+  assert.deepEqual(actual, expected)
+  assert.equal(neighbours(cells), actual)
 })
