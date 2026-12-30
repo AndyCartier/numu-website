@@ -726,16 +726,14 @@ export default function GrowClient() {
       </div>
       <div className="pointer-events-none fixed inset-0 z-40 opacity-[0.07] mix-blend-multiply" style={{ backgroundImage: GRAIN }} aria-hidden="true" />
 
-      <motion.header {...fadeUp(0)} className="relative z-10 flex items-center justify-between px-6 md:px-12 py-5" style={{ borderBottom: BORDER }}>
-        <Link href="/" className="font-display text-xl tracking-wide">NUMU</Link>
-        <span className="uppercase text-label tracking-[0.18em] numu-muted">PALMYCO · Packaging pilot</span>
-      </motion.header>
-
       <section className="relative z-10 grid lg:grid-cols-[0.92fr_1.08fr] gap-6 lg:gap-16 px-6 md:px-12 pt-8 md:pt-16 pb-14 max-w-[1536px] mx-auto items-center">
         <div>
           <motion.p {...fadeUp(0.05)} className="uppercase text-label tracking-[0.2em] mb-5 flex items-center gap-3" style={{ color: WARM_DARK }}>
             <span className="inline-block w-8 h-px" style={{ backgroundColor: WARM_DARK }} aria-hidden="true" />
-            Circular protective packaging · Made in the UAE
+            <span>
+              <span className="block mb-1 tracking-[0.18em] numu-muted">PALMYCO · Packaging pilot</span>
+              Circular protective packaging · Made in the UAE
+            </span>
           </motion.p>
           <RevealWords text="See your product in a grown insert" className="font-display text-[2.7rem] leading-[1.02] sm:text-6xl xl:text-[4.5rem] mb-6 tracking-[-0.01em]" />
           <motion.p {...fadeUp(0.7)} className="text-base sm:text-lg max-w-lg mb-5 md:mb-8" style={{ opacity: 0.82, lineHeight: 1.6 }}>
