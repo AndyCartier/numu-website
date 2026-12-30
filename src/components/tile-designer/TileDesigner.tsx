@@ -39,6 +39,7 @@ import RoomStage from './stage/RoomStage'
 import { LEAD_FLAGS } from '@/lib/tile-designer/leadFlags'
 import LeadCapture, { useLeadOffer } from './LeadCapture'
 import FirstFinish from './FirstFinish'
+import GrownLoop from './GrownLoop'
 import { STAGE_COPY } from '@/lib/tile-designer/copyRound2'
 import { chapterFor, CHAPTERS, steps as STEPS, type ChapterId } from './stage/chapters'
 import { useChapterScroll } from './stage/useChapterScroll'
@@ -701,9 +702,13 @@ export default function TileDesigner() {
                 {c.id === 'shape' && (
                   <>
                     <div className="td-about">
-                      <p className="td-kicker" aria-hidden="true">{COPY.title}</p>
-                      <p className="td-maker">{STAGE_COPY.maker}</p>
-                      <p className="td-maker">Pick a shape and send. Everything else is optional.</p>
+                      <GrownLoop ready={drawn && intro.phase !== 'playing'} hex={size.outline === 'hexagon'} />
+                      <div>
+                        <p className="td-kicker" aria-hidden="true">{COPY.title}</p>
+                        <p className="td-maker">{STAGE_COPY.maker}</p>
+                        <p className="td-maker">Grown from plant fibre and mycelium, then dried.</p>
+                        <p className="td-maker">Pick a shape and send.<span> Everything else is optional.</span></p>
+                      </div>
                     </div>
                     <ChapterHeading title={COPY.shape.family} apply={() => {
                       const reset = selectFamily(shape, defaults.shape.primary, frameTouched)
