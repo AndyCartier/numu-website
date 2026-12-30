@@ -246,7 +246,7 @@ const PATTERN_CONTROLS: Record<NewFamilyId, Pick<FamilyDef, 'controls' | 'preset
       { key: 'soft', label: 'Edges', left: 'Firm', right: 'Soft', default: RECIPE_DEFAULTS.herringbone.soft },
     ],
     presets: [
-      { name: 'Chevron', controls: RECIPE_DEFAULTS.herringbone },
+      { name: 'Parquet', controls: RECIPE_DEFAULTS.herringbone },
       { name: 'Slats', controls: { size: 0.2, soft: 0.9 } },
     ],
   },
