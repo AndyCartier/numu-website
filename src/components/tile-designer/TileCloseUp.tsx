@@ -612,7 +612,7 @@ let flat: T.WebGLRenderer | null = null
  */
 const FLAT_LOOK: Record<FinishId, { gain: number; warm: [number, number, number] }> = {
   ivory: { gain: 1.28, warm: [1, 0.955, 0.875] },
-  rust: { gain: 1.5, warm: [1, 0.77, 0.6] },
+  rust: { gain: 1.28, warm: [1, 0.955, 0.875] },
   dark: { gain: 1.31, warm: [1, 0.945, 0.87] },
 }
 const devFlat = () => (process.env.NODE_ENV === 'development' && typeof window !== 'undefined' ? (window as { __tdFlatLook?: Partial<Record<FinishId, { gain: number; warm: [number, number, number] }>> }).__tdFlatLook : undefined)

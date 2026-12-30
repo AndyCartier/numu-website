@@ -24,6 +24,10 @@ const contentSecurityPolicy = [
 ].join('; ')
 
 const nextConfig = {
+  // This route reads no project files when hosted, and tracing them put it over the function size limit.
+  outputFileTracingExcludes: {
+    '/api/investor-content': ['public/**/*', 'docs/**/*', '_references/**/*'],
+  },
   turbopack: { root: fileURLToPath(new URL('.', import.meta.url)) },
   images: {
     // Keep the vulnerable built-in optimizer disabled until Next.js is upgraded.
