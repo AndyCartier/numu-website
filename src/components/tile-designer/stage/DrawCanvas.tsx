@@ -6,6 +6,12 @@ import type { Drawing, DrawStroke, Heightfield, SizeSpec } from '@/lib/tile-desi
 import { faceStyle, paint, previewPicture, shade } from './drawPicture'
 
 type Brush = Omit<DrawStroke, 'pts'>
+
+function thin(points: DrawStroke['pts']): DrawStroke['pts'] {
+  let pts = simplify(points)
+  for (let tolerance = 2; pts.length > 400; tolerance *= 2) pts = simplify(points, tolerance)
+  return pts
+}
 type Props = {
   size: SizeSpec
   drawing: Drawing
@@ -84,9 +90,7 @@ export function DrawCanvas({ size, drawing, brush, change, field }: Props) {
   }, [drawing, field, size])
 
   function stroke(points: DrawStroke['pts'], tool: Brush): Drawing {
-    let pts = simplify(points)
-    for (let tolerance = 2; pts.length > 400; tolerance *= 2) pts = simplify(points, tolerance)
-    return { ...drawing, strokes: [...drawing.strokes, { ...tool, pts }] }
+    return { ...drawing, strokes: [...drawing.strokes, { ...tool, pts: thin(points) }] }
   }
 
   function move(event: PointerEvent<HTMLCanvasElement>) {
@@ -103,6 +107,8 @@ export function DrawCanvas({ size, drawing, brush, change, field }: Props) {
     const last = points.at(-1)
     if (last && Math.hypot(x - w / 2 - last[0], h / 2 - y - last[1]) < 1) return
     points.push([x - w / 2, h / 2 - y])
+    // A very long scribble is thinned on the way, so it stays quick.
+    if (points.length >= 1500) points.splice(0, points.length, ...thin(points))
     const point = line.current?.ownerSVGElement?.createSVGPoint()
     if (point) {
       point.x = x

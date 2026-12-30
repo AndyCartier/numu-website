@@ -1,8 +1,7 @@
 import type { ShapeSpec } from './types'
 
 /**
- * Mould limits, agreed with Andy on 23 Dec 2026. Enforced silently by the geometry, never shown to the visitor.
- * Numbers only travel inside the brief email so the team can quote.
+ * Shape limits, applied by the geometry.
  */
 export const MOULD = {
   /** Minimum radius on any crest, valley or pocket edge. */
