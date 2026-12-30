@@ -211,6 +211,10 @@ export const COPY = {
     /** The same two for a photo whose corners were never confirmed: there is no picture of the tiles on it. */
     attachOffPlain: 'Not ticked: your photo stays on your device.',
     attachOnPlain: 'Ticked: your photo goes to NUMU as it is, with a sample room. Your tiles are not on it yet.',
+    terms: 'What I drew or added is my own work, and I accept the', termsLink: 'design terms',
+    termsNote: 'NUMU keeps the rights in its patterns, tool and moulds. Your own drawing stays yours, and NUMU may use it.',
+    needTerms: 'Please tick this to send your design.',
+    show: 'NUMU may show my design online and on social media, with my name', showNote: 'Your choice. We only show it if you tick this.',
     send: 'Send my design to NUMU', sending: 'Sending',
     note: 'NUMU receives your details, this card, your design link and the picture of a sample room with your tiles.',
     notePhoto: 'NUMU receives your details, this card, your design link, your photo and the picture of your tiles on it.',

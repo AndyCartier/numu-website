@@ -204,6 +204,10 @@ export type TileBriefPayload = {
   /** JPEG data URLs, already stamped VISUALISATION STUDY, compressed in the browser. */
   images: { tile: string; room: string; photo?: string }
   attachPhoto: boolean
+  /** Version of the design terms the visitor ticked (designTerms.ts). Required. */
+  designTerms: string
+  /** Separate, optional: NUMU may show the design publicly, credited to the visitor's name. */
+  mayShow: boolean
   /** The wall typed in the Size step, [width, height] in mm. Left out when the visitor did not change it. */
   wallMm?: readonly [number, number]
 }
