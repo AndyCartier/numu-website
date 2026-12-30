@@ -28,10 +28,11 @@
  */
 import { controlsFor } from './families'
 import { gridOrigin, insetSignedDistance, normSize, outlineSignedDistance, tileBounds } from './outline'
-import { clampBorderMm, FRAME_FADE_MM, MOULD } from './limits'
+import { FRAME_FADE_MM, MOULD, shapeBorderMm } from './limits'
 import { checkMould, inwardDistance, measureFeatures, surfaceStats } from './mouldCheck'
 import { hash2i, makeSoftField, mulberry32 } from './noise'
 import { patternField } from './patterns/field'
+import { drawingField } from './drawing/field'
 import { isNewFamily, type NewFamilyId } from './patterns/ids'
 import { arcCounts, cellGrids, cofferGrids, cofferInset, cushionCounts, hexGroups, isHoneycomb, quarterGrids, ribCounts, ribDirections, ribSpan, rung, type GridCount } from './steps'
 import type { FamilyId, Heightfield, ShapeSpec, SizeSpec } from './types'
@@ -1342,7 +1343,7 @@ function cofferPockets(ct: Record<string, number>, cx: Ctx): Resolved {
 }
 
 /** Version 4 controls: every slider position is one drawn pattern, never a mix of two. Whole counts come from steps.ts. */
-function steppedFamily(id: Exclude<FamilyId, NewFamilyId>, ct: Record<string, number>, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
+function steppedFamily(id: Exclude<FamilyId, NewFamilyId | 'drawn'>, ct: Record<string, number>, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
   switch (id) {
     case 'pillow': {
       const count = rung(cushionCounts(cx), ct.cushions)
@@ -1370,11 +1371,12 @@ function steppedFamily(id: Exclude<FamilyId, NewFamilyId>, ct: Record<string, nu
 // Leave room either side of the generator's natural depth.
 const PATTERN_BOLD = 1.4
 
-function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
+function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: number, y: number) => number, cellMm = 2.5): Resolved {
   const ct = controlsFor(shape, id)
-  if (isNewFamily(id)) {
+  if (id === 'drawn' || isNewFamily(id)) {
     const outline = cx.hex ? 'hexagon' : cx.W === cx.H ? 'square' : 'rectangle'
-    const field = patternField(id, { outline, widthMm: cx.W, heightMm: cx.H }, cx.seed, ct)
+    const tile: SizeSpec = { outline, widthMm: cx.W, heightMm: cx.H }
+    const field = id === 'drawn' ? drawingField(shape.drawing, tile, cellMm) : patternField(id, tile, cx.seed, ct)
     return {
       params: ct,
       ampMm: field.depthMm * PATTERN_BOLD,
@@ -1691,17 +1693,17 @@ function softRadius(softness: number): number {
   return lerp(R_CRISP, R_SOFT, clamp(Number.isFinite(softness) ? softness : 0.5, 0, 1))
 }
 
-function prepare(shape: ShapeSpec, size: SizeSpec) {
+function prepare(shape: ShapeSpec, size: SizeSpec, cellMm = 2.5) {
   const softness = clamp(Number.isFinite(shape.softness) ? shape.softness : 0.5, 0, 1)
   // At a shared hexagonal corner three cushion shoulders meet. Start
   // beyond the tight radius that would force the entire tile shallower.
   const cushionSeam = shape.reliefVersion !== undefined && shape.primary === 'pillow' && shape.borderMm === 0 && size.outline === 'hexagon'
   const soft = cushionSeam ? lerp(0.35, 1, softness) : softness
-  const cx = makeCtx(size, shape.seed, soft, clampBorderMm(shape.borderMm))
+  const cx = makeCtx(size, shape.seed, soft, shapeBorderMm(shape))
   const sd = outlineSignedDistance(size)
   const zsd = insetSignedDistance(size, cx.borderMm, ZONE_CORNER)
   const zoneAt = (x: number, y: number) => -zsd(x, y)
-  const prim = resolveFamily(shape.primary, shape, cx, zoneAt)
+  const prim = resolveFamily(shape.primary, shape, cx, zoneAt, cellMm)
   const sec = shape.secondary ? resolveFamily(shape.secondary, shape, cx, zoneAt) : null
   const blend = clamp(Number.isFinite(shape.blend) ? shape.blend : 0.5, 0, 1)
   const mode: 'fade' | 'layer' = shape.blendMode === 'layer' ? 'layer' : 'fade'
@@ -1800,7 +1802,7 @@ function copyFace(field: Heightfield) {
 
 function interpolate(shape: ShapeSpec, size: SizeSpec, cellMm: number): Heightfield | null {
   const atShape = (spec: ShapeSpec): Heightfield => interpolate(spec, size, cellMm) ?? endpoint(spec, size, cellMm)
-  const border = clampBorderMm(shape.borderMm)
+  const border = shapeBorderMm(shape)
   if (border > 0 && border < FRAME_FADE_MM) {
     const flush = atShape({ ...shape, borderMm: 0 })
     const framed = atShape({ ...shape, borderMm: FRAME_FADE_MM })
@@ -1836,7 +1838,7 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
   const pad = field.continuation?.pad ?? 0
   const data = field.continuation?.data ?? field.data
   const distance = pad ? null : inwardDistance(field, size)
-  const edge = clampBorderMm(shape.borderMm) - field.cellMm / 2
+  const edge = shapeBorderMm(shape) - field.cellMm / 2
   let pass = 0
   do {
     blur3(data, field.nx + 2 * pad, field.ny + 2 * pad)
@@ -1854,16 +1856,17 @@ function buildFiltered(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: numbe
   const requested = clamp(opts?.cellMm ?? 2.5, 0.5, 10)
   lastBuildStats.ms = {}
   let tt = now()
-  const { cx, sd, zoneAt, prim, sec, blend, mode, soft } = prepare(shape, size)
+  const { cx, sd, zoneAt, prim, sec, blend, mode, soft } = prepare(shape, size, requested)
   const continuous = shape.reliefVersion !== undefined
   const secondary = sec && !(blend <= 0 && (mode === 'fade' || continuous)) ? shape.secondary : null
-  const pattern = isNewFamily(shape.primary) || (!!secondary && isNewFamily(secondary))
+  const drawn = shape.primary === 'drawn'
+  const pattern = drawn || isNewFamily(shape.primary) || (!!secondary && isNewFamily(secondary))
   // Whirl, Drops and Target petals continue into the padding without repeating.
-  const repeat = shape.primary !== 'whirl' && shape.primary !== 'drops' && shape.primary !== 'petals' &&
+  const repeat = (!drawn || !!shape.drawing?.wrap) && shape.primary !== 'whirl' && shape.primary !== 'drops' && shape.primary !== 'petals' &&
     secondary !== 'whirl' && secondary !== 'drops' && secondary !== 'petals'
   const flush = cx.borderMm === 0
   const unit = cx.hex ? cx.spanY : gcdMm(cx.W, cx.H)
-  const c = flush && cx.hex && repeat && isNewFamily(shape.primary)
+  const c = flush && cx.hex && repeat && (drawn || isNewFamily(shape.primary))
     ? hexPatternCell(unit, requested)
     : flush && unit ? unit / Math.ceil(unit / requested) : requested
   const pad = flush ? Math.ceil(64 / c) : 0
@@ -2043,7 +2046,7 @@ function buildFiltered(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: numbe
     lastBuildStats.attempts = pass - firstPass + 1
     lastBuildStats.last = `feat ${feat.minFeatureMm.toFixed(2)} ${feat.minKind} cvx ${surf.minConvexRadiusMm.toFixed(2)} ccv ${surf.minConcaveRadiusMm.toFixed(2)} edge ${surf.minEdgeFilletMm.toFixed(2)} slope ${surf.maxSlope.toFixed(2)}`
     const whisper = clamp(WHISPER_MM / (maxH * s), WHISPER_MIN, 0.65)
-    const f = isNewFamily(shape.primary) && !secondary
+    const f = (drawn || isNewFamily(shape.primary)) && !secondary
       ? s * lerp(2 - PATTERN_BOLD, PATTERN_BOLD, depth) / PATTERN_BOLD
       : s * (continuous ? lerp(whisper, 1, depth * (1.3 - 0.3 * depth)) : depthFactor(maxH * s, depth))
     for (let k = 0; k < N; k++) w[k] = mask[k] ? w[k] * f : 0

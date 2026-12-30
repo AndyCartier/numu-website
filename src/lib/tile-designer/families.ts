@@ -321,8 +321,12 @@ export const NEW_FAMILIES: FamilyDef[] = NEW_FAMILY_IDS.map(id => {
 
 export const PICKER_FAMILIES = [...FAMILIES, ...NEW_FAMILIES.filter(f => f.id !== 'crosses')]
 
+const drawn: FamilyDef = {
+  id: 'drawn', name: 'Your drawing', blurb: 'A relief traced by hand.', organic: false, controls: [], presets: [],
+}
+
 export function defaultFrame(id: FamilyId) {
-  return isNewFamily(id) ? 0 : MOULD.borderMm
+  return id === 'drawn' || isNewFamily(id) ? 0 : MOULD.borderMm
 }
 
 export function selectFamily(
@@ -330,14 +334,15 @@ export function selectFamily(
   primary: FamilyId,
   frameTouched = shape.borderMm !== undefined && shape.borderMm !== defaultFrame(shape.primary),
 ): Partial<ShapeSpec> {
-  const next: Partial<ShapeSpec> = { primary, secondary: shape.secondary === primary ? null : shape.secondary }
-  if (!frameTouched && primary !== shape.primary && (isNewFamily(primary) || isNewFamily(shape.primary))) {
+  const next: Partial<ShapeSpec> = { primary, secondary: shape.secondary === primary || shape.secondary === 'drawn' ? null : shape.secondary }
+  if (shape.drawing && primary !== 'drawn') next.drawing = undefined
+  if (!frameTouched && primary !== shape.primary && (defaultFrame(primary) === 0 || defaultFrame(shape.primary) === 0)) {
     next.borderMm = defaultFrame(primary)
   }
   return next
 }
 
-const BY_ID: Record<FamilyId, FamilyDef> = [...FAMILIES, ...NEW_FAMILIES].reduce(
+const BY_ID: Record<FamilyId, FamilyDef> = [...FAMILIES, ...NEW_FAMILIES, drawn].reduce(
   (acc, f) => {
     acc[f.id] = f
     return acc

@@ -13,7 +13,7 @@
  * - flat border: everything within the selected frame of the outline must be at height 0.
  */
 import { outlineSignedDistance, gridOrigin } from './outline'
-import { clampBorderMm, FRAME_FADE_MM, MOULD } from './limits'
+import { FRAME_FADE_MM, MOULD, shapeBorderMm } from './limits'
 import type { Heightfield, MouldReport, ShapeSpec, SizeSpec } from './types'
 
 export type FeatureStats = {
@@ -290,7 +290,7 @@ export function checkMould(hf: Heightfield, shape: ShapeSpec, size: SizeSpec): M
   let { nx, ny, data, mask } = hf
   let dIn = inwardDistance(hf, size)
   // Until the frame is fully formed, the relief still continues across the seam.
-  const border = clampBorderMm(shape.borderMm)
+  const border = shapeBorderMm(shape)
   const flush = border === 0 || (shape.reliefVersion === 5 && border < FRAME_FADE_MM && hf.continuation?.partialBorderMm === border)
   if (hf.continuation && flush) {
     // Include both flanks of features straddling a seam. Always measure the

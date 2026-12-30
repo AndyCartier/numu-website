@@ -8,7 +8,7 @@
 
 import type { NewFamilyId } from './patterns/ids'
 
-export type FamilyId = 'pillow' | 'fluted' | 'terrace' | 'cell' | 'coffer' | 'arc' | 'voronoi' | 'quarter' | NewFamilyId
+export type FamilyId = 'pillow' | 'fluted' | 'terrace' | 'cell' | 'coffer' | 'arc' | 'voronoi' | 'quarter' | 'drawn' | NewFamilyId
 export type OutlineId = 'square' | 'rectangle' | 'hexagon'
 export type FinishId = 'ivory' | 'rust' | 'dark'
 export type ArrangementMode = 'single' | 'checker' | 'scatter' | 'drift'
@@ -32,7 +32,25 @@ export type FamilyDef = {
   organic: boolean
 }
 
+export type DrawStroke = {
+  mode: 'raise' | 'carve' | 'erase'
+  profile: 'dome' | 'plateau' | 'groove'
+  widthMm: number
+  height: number
+  soft: number
+  /** Millimetres from the centre, on a 2 mm grid. */
+  pts: [number, number][]
+}
+
+export type Drawing = {
+  symmetry: 'none' | 'mirror' | 'four' | 'six'
+  wrap: boolean
+  base: number
+  strokes: DrawStroke[]
+}
+
 export type ShapeSpec = {
+  drawing?: Drawing
   reliefVersion?: 4 | 5
   /** Omitted by older geometry callers, which use the default frame. */
   borderMm?: number

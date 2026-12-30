@@ -1,3 +1,5 @@
+import type { ShapeSpec } from './types'
+
 /**
  * Mould limits, agreed with Andy on 23 Dec 2026. Enforced silently by the geometry, never shown to the visitor.
  * Numbers only travel inside the brief email so the team can quote.
@@ -21,6 +23,10 @@ export const MOULD = {
 
 export function clampBorderMm(value: number = MOULD.borderMm): number {
   return Number.isFinite(value) ? Math.min(MOULD.borderMm, Math.max(0, value)) : MOULD.borderMm
+}
+
+export function shapeBorderMm(shape: ShapeSpec): number {
+  return shape.primary === 'drawn' && shape.borderMm === undefined ? 0 : clampBorderMm(shape.borderMm)
 }
 
 export function clampJointMm(value: number): number {
