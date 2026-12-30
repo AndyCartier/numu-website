@@ -189,7 +189,8 @@ function scatterMap(wall: WallSpec, layout: WallLayout): Record<string, FinishId
   return out
 }
 
-function driftMap(wall: WallSpec, layout: WallLayout): Record<string, FinishId> {
+/** Drift: the finish per tile and the smooth level (0 White, 1 Orange, 2 Brown) it was taken from. */
+function driftMap(wall: WallSpec, layout: WallLayout, levels?: Record<string, number>): Record<string, FinishId> {
   const out: Record<string, FinishId> = {}
   const W = Math.max(1, layout.wallWidthMm)
   const H = Math.max(1, layout.wallHeightMm)
@@ -226,6 +227,7 @@ function driftMap(wall: WallSpec, layout: WallLayout): Record<string, FinishId> 
     const th = (((c.col * a1 + c.row * a2 + phaseA) % 1) + 1) % 1
     const lv = Math.min(2, Math.max(0, Math.floor(level + th)))
     out[cellKey(c.col, c.row)] = FINISH_ORDER[lv]
+    if (levels) levels[cellKey(c.col, c.row)] = s
   }
   return out
 }
@@ -256,6 +258,35 @@ export function assignFinishes(wall: WallSpec, layout: WallLayout): Record<strin
       if (at !== null && at in out) out[at] = wall.overrides[k]
     }
   }
+  return out
+}
+
+/**
+ * How far each tile has grown, for the shader: White 0 to .5, Orange .5 to 1.5, Brown 1.5 to 2.5, with 0, 1 and 2
+ * the plain finishes. The whole part always belongs to the finish in `map`; only the age within it moves.
+ * Drift ages along its direction, mixed walls lean towards their neighbours, and every tile has its own jitter.
+ */
+export function finishStages(wall: WallSpec, layout: WallLayout, map: Record<string, FinishId>): Record<string, number> {
+  const out: Record<string, number> = {}
+  const levels: Record<string, number> = {}
+  if (wall.arrangement === 'drift') driftMap(wall, layout, levels)
+  const mixed = wall.arrangement === 'checker' || wall.arrangement === 'scatter'
+  const nb = mixed ? neighbours(layout.cells) : null
+  const levelOf = (c: WallCell) => Math.max(0, FINISH_ORDER.indexOf(map[cellKey(c.col, c.row)]))
+  layout.cells.forEach((c, i) => {
+    const k = cellKey(c.col, c.row)
+    const own = levelOf(c)
+    const jitter = rng(wall.shuffleSeed * 7919 + c.col * 613 + c.row * 104729 + 3)() - 0.5
+    let stage: number
+    if (wall.arrangement === 'drift') stage = levels[k] * 1.25 - 0.25 + jitter * 0.16
+    else {
+      let lean = 0
+      if (nb && nb[i].length) lean = nb[i].reduce((s, j) => s + levelOf(layout.cells[j]) - own, 0) / nb[i].length
+      stage = own === 0 ? (mixed ? Math.max(0, lean * 0.3 + jitter * 0.1) : 0) : own + Math.max(-0.3, Math.min(0.3, lean * 0.3)) + jitter * 0.24
+    }
+    const lo = own === 0 ? 0 : own - 0.48
+    out[k] = Math.min(own + (own === 0 ? 0.46 : 0.48), Math.max(lo, stage))
+  })
   return out
 }
 

@@ -370,6 +370,7 @@ export async function createTileMaterial(textures: Parameters<CreateTileMaterial
     shader.fragmentShader = varyings + shared + noiseFunctions + bakeFragment + surface + shader.fragmentShader
       .replace('#include <map_fragment>', colour + pigment + arris)
       .replace('#include <normal_fragment_maps>', bump)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, .34, clamp(gloss,0.,1.));')
       .replace('#include <aomap_fragment>', occlusion)
       .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n'+bakeOutput)
   }
