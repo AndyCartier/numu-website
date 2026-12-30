@@ -137,3 +137,14 @@ export const PACK_COPY = {
   unavailable: 'The pictures could not load. Check that 3D graphics are available, then reload the page.',
   larger: 'View the finish up close',
 } as const
+
+export const DRAW_COPY = {
+  open: 'Draw your own', name: 'Your drawing', edit: 'Edit drawing', done: 'Done',
+  canvas: 'Draw relief on the tile', hint: 'Draw on the tile', example: 'Start from an example',
+  see: 'See it in 3D', back: 'Back to drawing', fit: 'Fit drawing to tile',
+  tools: { raise: 'Raise', carve: 'Carve', erase: 'Erase' },
+  settings: 'Brush settings and symmetry', width: 'Brush size', height: 'Height', edge: 'Edge', edgeScale: 'Soft to crisp', crisp: 'crisp',
+  symmetry: 'Symmetry', copies: { none: 'None', mirror: 'Mirror', four: 'Four', six: 'Six' },
+  wrap: 'Runs on to the next tile', undo: 'Undo', redo: 'Redo', clear: 'Clear',
+  full: 'This drawing is full. Undo a stroke or clear the tile to keep drawing.',
+} as const

@@ -175,7 +175,7 @@ export function useChapterScroll(
     if (cam.out !== cam.goal) run()
     const revealFocus = (event: FocusEvent) => {
       const target = event.target
-      if (!(target instanceof HTMLElement || target instanceof SVGElement) || target.matches('[data-chapter]') || !target.matches(':focus-visible')) return
+      if (!(target instanceof HTMLElement || target instanceof SVGElement) || target.matches('[data-chapter]') || target.closest('.td-draw') || !target.matches(':focus-visible')) return
       const rect = target.getBoundingClientRect()
       if (rect.top < top + 8 || rect.bottom > window.innerHeight - 56) target.scrollIntoView({ block: 'nearest', behavior: 'instant' })
     }

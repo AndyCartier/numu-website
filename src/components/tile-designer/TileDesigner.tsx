@@ -1,8 +1,11 @@
 'use client'
 
+import { DrawEntry } from './stage/DrawEntry'
+import { drawingAtSize, fitDrawing } from '@/lib/tile-designer/drawing/fit'
+import { DRAW_COPY } from '@/lib/tile-designer/copyRound2'
 import { TileAnalytics } from './TileAnalytics'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import type { FamilyId, FinishId, ShapeSpec, SizeSpec, TileDesign, WallCell, WallSpec } from '@/lib/tile-designer/types'
+import type { Drawing, FamilyId, FinishId, ShapeSpec, SizeSpec, TileDesign, WallCell, WallSpec } from '@/lib/tile-designer/types'
 import { checkPlate, type PlateIndex, type WallPlate } from '@/lib/tile-designer/plate'
 import { COPY, fill, specimenWords } from '@/lib/tile-designer/copy'
 import { defaultControls, defaultDesignShape, defaultFrame, selectFamily } from '@/lib/tile-designer/families'
@@ -276,12 +279,22 @@ export default function TileDesigner() {
   }, [roomId, rooms, lightId])
 
   const { shape, size, wall } = design
-  const setShape = (p: Partial<ShapeSpec>) => setDesign(d => ({ ...d, shape: { ...d.shape, reliefVersion: 5, ...p } }))
+  const [savedDrawing, setSavedDrawing] = useState<Drawing>()
+  const setShape = (p: Partial<ShapeSpec>) => {
+    if (shape.drawing && p.primary && p.primary !== 'drawn') setSavedDrawing(shape.drawing)
+    setDesign(d => ({ ...d, shape: { ...d.shape, reliefVersion: 5, ...p } }))
+  }
+  const chooseDrawing = (drawing: Drawing) => setShape({
+    ...selectFamily(shape, 'drawn', frameTouched), secondary: null, drawing,
+  })
   const changeSize = (size: SizeSpec, dims: readonly [number, number], fit: boolean, gap: number) => {
     const jointMm = fit ? fitWall(size, ...dims, gap, 'fit').jointMm : gap
     setDimensions(dims)
     setAutoFit(fit)
-    setDesign(d => ({ ...d, size, wall: { ...d.wall, jointMm } }))
+    setDesign(d => ({
+      ...d, size, wall: { ...d.wall, jointMm },
+      shape: d.shape.drawing ? { ...d.shape, drawing: drawingAtSize(d.shape.drawing, size) } : d.shape,
+    }))
   }
   const setWall = (p: Partial<WallSpec>) => setDesign(d => ({ ...d, wall: { ...d.wall, ...p } }))
 
@@ -425,14 +438,15 @@ export default function TileDesigner() {
   const noticeAt = useRef(`${encodeDesign(start.design)}|${start.step}`)
   const designCode = useMemo(() => encodeDesign(design), [design])
   useEffect(() => { if (notice && noticeAt.current !== `${designCode}|${step}`) setNotice(null) }, [designCode, step]) // eslint-disable-line react-hooks/exhaustive-deps
-  const before = useRef<{ frameTouched: boolean; design: TileDesign; chapter: ChapterId; visited: Set<Step>; dimensions: readonly [number, number]; autoFit: boolean; mixing: boolean } | null>(null)
+  const before = useRef<{ savedDrawing?: Drawing; frameTouched: boolean; design: TileDesign; chapter: ChapterId; visited: Set<Step>; dimensions: readonly [number, number]; autoFit: boolean; mixing: boolean } | null>(null)
   const startAgain = () => {
-    before.current = { frameTouched, design, chapter, visited, dimensions, autoFit, mixing }
+    before.current = { savedDrawing, frameTouched, design, chapter, visited, dimensions, autoFit, mixing }
     handHistory.current = []
     setHandUndo(0)
     setHandFull(false)
     setSent(false)
     setFrameTouched(false)
+    setSavedDrawing(undefined)
     setDesign(defaultDesign())
     setVisited(new Set<Step>(['shape']))
     noticeAt.current = `${DEFAULT_CODE}|shape`
@@ -451,6 +465,7 @@ export default function TileDesigner() {
     setNotice(null)
     if (!b) return
     setFrameTouched(b.frameTouched)
+    setSavedDrawing(b.savedDrawing)
     setDesign(b.design)
     setVisited(b.visited)
     setDimensions(b.dimensions)
@@ -585,8 +600,8 @@ export default function TileDesigner() {
       onToBrief={variant === 'alt' ? undefined : () => jump('send')} />
   )
   const defaults = defaultDesign()
-  const shapeOptions = ({ primary, secondary, blend, blendMode, controls, seed }: ShapeSpec) =>
-    ({ primary, secondary, blend, blendMode, controls, seed })
+  const shapeOptions = ({ primary, secondary, blend, blendMode, controls, seed, drawing }: ShapeSpec) =>
+    ({ primary, secondary, blend, blendMode, controls, seed, drawing })
   const finishOptions = ({ arrangement, finish, checker, mix, driftDirection, shuffleSeed, overrides }: WallSpec) =>
     ({ arrangement, finish, checker, mix, driftDirection, shuffleSeed, overrides })
   const resetFinish = () => {
@@ -715,7 +730,16 @@ export default function TileDesigner() {
                       setShape({ ...reset, ...shapeOptions(defaults.shape) })
                       return () => setShape({ ...shapeOptions(shape), ...(reset.borderMm !== undefined && { borderMm: shape.borderMm }) })
                     }} />
-                    <ShapeControls frameTouched={frameTouched} shape={shape} size={size} setShape={setShape} setControl={setControl} />
+                    <ShapeControls frameTouched={frameTouched} shape={shape} size={size} setShape={setShape} setControl={setControl}>
+                      <DrawEntry size={size} selected={shape.primary === 'drawn'} drawing={shape.primary === 'drawn' ? shape.drawing : savedDrawing}
+                        choose={chooseDrawing} onClose={() => {
+                          const d = new URLSearchParams(window.location.search).get('d')
+                          if (d && d !== designCode) dropShareParam()
+                        }} field={shape.primary === 'drawn' && dShape.drawing === shape.drawing && size === dSize ? hf : undefined}>
+                        <LateCloseUp ref={null} still={false} changed onStillSeen={skipIntro} geometry={geometry}
+                          size={dSize} finish={tileFinish} seed={dShape.seed} refine={false} className="td-canvas" />
+                      </DrawEntry>
+                    </ShapeControls>
                     <FirstFinish />
                   </>
                 )}
@@ -740,6 +764,9 @@ export default function TileDesigner() {
                       return () => changeSize(size, dimensions, autoFit, wall.jointMm)
                     }} />
                     <SizeControls size={size} jointMm={wall.jointMm} dimensions={dimensions} autoFit={autoFit} change={changeSize} />
+                    {!!shape.drawing?.strokes.length && (
+                      <button type="button" className="td-ghost" onClick={() => shape.drawing && chooseDrawing(fitDrawing(shape.drawing, size))}>{DRAW_COPY.fit}</button>
+                    )}
                 </>}
                 {c.id === 'finish' && <>
                   <ChapterHeading title={STAGE_COPY.finishTitle} apply={resetFinish} />

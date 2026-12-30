@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Options } from '../Options'
 import { COPY, fill } from '@/lib/tile-designer/copy'
 import { STAGE_COPY as words } from '@/lib/tile-designer/copyRound2'
@@ -13,7 +14,8 @@ type Props = {
   setShape: (p: Partial<ShapeSpec>) => void
 }
 
-export function ShapeControls({ shape, size, setShape, setControl, frameTouched }: Props & {
+export function ShapeControls({ shape, size, setShape, setControl, frameTouched, children }: Props & {
+  children: ReactNode
   frameTouched: boolean
   size: SizeSpec
   setControl: (id: FamilyId, key: string, value: number) => void
@@ -39,28 +41,31 @@ export function ShapeControls({ shape, size, setShape, setControl, frameTouched 
   return (
     <>
       <FamilyPicker value={fam.id} onChange={id => setShape(selectFamily(shape, id, frameTouched))} />
-      {main?.input}
-      <Options label="More shape options" count={more.length + 1} value={main?.summary ?? fam.name}>
-        <Chips name={COPY.shape.presets} actions value={-1 as number}
-          options={fam.presets.map((p, i) => ({ value: i, label: p.name }))}
-          onChange={i => setShape({ controls: { ...shape.controls, [fam.id]: { ...defaultControls(fam.id), ...fam.presets[i].controls } } })} />
-        <div className="td-shape-sliders">{more.map(s => s.input)}</div>
-      </Options>
-      <Options label="Blend shapes" count={second ? 3 + extra.length : 1} value={second?.name ?? COPY.shape.none} initial={false}>
-        <div className="td-adjust-body">
-          <Chips<FamilyId | 'none'> name={COPY.shape.blendWith} small value={shape.secondary ?? 'none'}
-            options={[{ value: 'none' as const, label: COPY.shape.none }, ...PICKER_FAMILIES.filter(f => f.id !== shape.primary).map(f => ({ value: f.id, label: f.name }))]}
-            onChange={v => setShape(v === 'none' ? { secondary: null } : { secondary: v, blend: shape.secondary ? shape.blend : 0.5 })} />
-          {second && (
-            <>
-              <Chips small name={COPY.shape.blendModeName} value={shape.blendMode} onChange={v => setShape({ blendMode: v })}
-                options={[{ value: 'fade', label: COPY.shape.blendFade }, { value: 'layer', label: COPY.shape.blendLayer }]} />
-              <FeelSlider label={COPY.shape.blendAmount} left={fam.name} right={second.name} value={shape.blend} onChange={v => setShape({ blend: v })} />
-              <div className="td-adjust-body" role="group" aria-label={second.name}>{extra.map(s => s.input)}</div>
-            </>
-          )}
-        </div>
-      </Options>
+      {children}
+      {fam.id !== 'drawn' && <>
+        {main?.input}
+        <Options label="More shape options" count={more.length + 1} value={main?.summary ?? fam.name}>
+          <Chips name={COPY.shape.presets} actions value={-1 as number}
+            options={fam.presets.map((p, i) => ({ value: i, label: p.name }))}
+            onChange={i => setShape({ controls: { ...shape.controls, [fam.id]: { ...defaultControls(fam.id), ...fam.presets[i].controls } } })} />
+          <div className="td-shape-sliders">{more.map(s => s.input)}</div>
+        </Options>
+        <Options label="Blend shapes" count={second ? 3 + extra.length : 1} value={second?.name ?? COPY.shape.none} initial={false}>
+          <div className="td-adjust-body">
+            <Chips<FamilyId | 'none'> name={COPY.shape.blendWith} small value={shape.secondary ?? 'none'}
+              options={[{ value: 'none' as const, label: COPY.shape.none }, ...PICKER_FAMILIES.filter(f => f.id !== shape.primary).map(f => ({ value: f.id, label: f.name }))]}
+              onChange={v => setShape(v === 'none' ? { secondary: null } : { secondary: v, blend: shape.secondary ? shape.blend : 0.5 })} />
+            {second && (
+              <>
+                <Chips small name={COPY.shape.blendModeName} value={shape.blendMode} onChange={v => setShape({ blendMode: v })}
+                  options={[{ value: 'fade', label: COPY.shape.blendFade }, { value: 'layer', label: COPY.shape.blendLayer }]} />
+                <FeelSlider label={COPY.shape.blendAmount} left={fam.name} right={second.name} value={shape.blend} onChange={v => setShape({ blend: v })} />
+                <div className="td-adjust-body" role="group" aria-label={second.name}>{extra.map(s => s.input)}</div>
+              </>
+            )}
+          </div>
+        </Options>
+      </>}
       <p className="td-description" aria-live="polite">{fam.blurb}</p>
       {(fam.organic || second?.organic) && (
         <button type="button" className="td-ghost td-vary" onClick={() => setShape({ seed: Math.floor(Math.random() * 1e9) })} title={COPY.shape.varyHint}>{COPY.shape.vary}</button>

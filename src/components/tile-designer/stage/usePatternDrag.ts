@@ -13,7 +13,7 @@ export function usePatternDrag(design: TileDesign) {
   const request = useRef<((value: TileDesign) => void) | null>(null)
 
   function onInputCapture(event: FormEvent<HTMLElement>) {
-    if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'range') return
+    if (!(event.target instanceof HTMLInputElement) || event.target.type !== 'range' || event.target.closest('.td-draw')) return
     if (!isNewFamily(shape.primary) && !(shape.secondary && isNewFamily(shape.secondary))) return
     setDrag(current => current ?? { base: design })
     window.clearTimeout(timer.current)

@@ -1,0 +1,96 @@
+.td-draw-entry { display: flex; align-items: center; gap: 8px; }
+.td-draw-entry .td-ghost { flex: 1; align-self: stretch; gap: 10px; padding-inline: 8px; border: 1px solid var(--td-line); }
+.td-draw-entry .td-family { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+.td-draw-entry .td-family[aria-pressed="true"] { border-color: currentColor; background: var(--td-raised); }
+.td-draw-entry .td-family canvas { inline-size: auto; block-size: auto; max-inline-size: 46px; max-block-size: 46px; }
+
+html:has(.td-draw[open]), body:has(.td-draw[open]) { overflow: hidden; }
+.td-draw {
+  position: fixed; inset: var(--td-nav) 0 0; margin: 0; padding: 0 0 max(10px, env(safe-area-inset-bottom));
+  inline-size: calc(100% - var(--td-controls)); block-size: var(--td-stage-h); max-inline-size: none; max-block-size: none;
+  border: none; background: var(--td-ground); color: var(--td-ink); font: 500 15px/1.3 var(--font-sans), sans-serif;
+  box-sizing: border-box; overscroll-behavior: contain; --draw-pad: clamp(14px, 2vw, 36px);
+}
+[dir="rtl"] .td-draw { margin-inline-end: auto; }
+.td-draw::backdrop { background: transparent; }
+.td-draw[open] { display: flex; flex-direction: column; }
+.td-page .td-draw :is(button, input) { min-inline-size: 44px; min-block-size: 44px; scroll-margin: 0; cursor: pointer; }
+.td-page .td-draw button:disabled { opacity: .4; cursor: default; }
+.td-draw-head, .td-draw-tools, .td-draw-copies, .td-draw-actions {
+  display: flex; align-items: center; gap: 8px; padding-inline: var(--draw-pad);
+}
+.td-draw-head { padding-block: 12px; }
+.td-draw-head h2 { margin-inline-end: auto; font: 500 clamp(24px, 2.4vw, 38px)/1.1 var(--td-display); }
+.td-draw-head :is(.td-primary, .td-ghost) { align-self: center; }
+.td-draw-stage { position: relative; display: flex; flex: 1; min-block-size: 130px; background: var(--td-well); }
+.td-draw-area { flex: 1; container-type: size; display: grid; place-items: center; margin: var(--draw-pad); }
+.td-draw-face { position: relative; filter: drop-shadow(0 6px 12px #08050159); }
+.td-draw-face canvas, .td-draw-face svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.td-draw-face canvas { touch-action: none; cursor: crosshair; background: #c8c0b2; }
+.td-draw-face svg, .td-draw-face span { pointer-events: none; }
+.td-draw-face svg { overflow: visible; filter: drop-shadow(0 0 1px #fff9e7); }
+.td-draw-face span {
+  position: absolute; inset: 18% 0 auto; text-align: center; color: #38291e66;
+  font: 500 clamp(15px, 4cqw, 28px)/1.1 var(--td-display); user-select: none;
+}
+.td-draw-face:has(canvas:active) span { display: none; }
+.td-draw-model { position: relative; flex: 0 0 36%; overflow: hidden; }
+.td-draw-model:only-child { flex: 1; }
+.td-draw-actions { justify-content: center; background: var(--td-well); color: var(--td-paper); }
+.td-draw-actions button { text-decoration: underline; text-underline-offset: 4px; }
+.td-draw-bar { display: contents; }
+.td-draw-tools { padding-block: 8px; gap: 4px; }
+.td-draw-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 10px; border-radius: var(--td-r-ctl); }
+.td-draw-tools [data-draw-tool] { flex: 1; background: var(--td-raised); }
+.td-draw-tools [aria-pressed="true"], .td-draw-tools [aria-expanded="true"], .td-draw-symmetry [aria-pressed="true"] { background: var(--td-on); color: var(--td-on-ink); }
+.td-draw-tools .td-draw-settings { display: none; }
+.td-draw-controls { padding: 6px var(--draw-pad) 0; }
+.td-draw-ranges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--draw-pad); }
+.td-draw .td-slider .td-slider-label { font-size: 14px; gap: 2px; flex-wrap: wrap; }
+.td-draw-copies { padding: 0; justify-content: space-between; flex-wrap: wrap; }
+.td-draw-copies label { display: inline-flex; align-items: center; gap: 10px; min-block-size: 44px; }
+.td-draw-symmetry { display: flex; align-items: center; gap: 4px; }
+.td-draw-symmetry span { margin-inline-end: 6px; }
+.td-draw-symmetry button { flex: 1; padding-inline: 10px; background: var(--td-raised); border-radius: var(--td-r-ctl); }
+.td-page .td-draw .td-draw-copies input[role="switch"] {
+  min-block-size: 26px;
+  appearance: none; color: var(--td-ink); inline-size: 44px; block-size: 26px; border-radius: 20px; border: 1px solid currentColor; padding: 3px; cursor: pointer;
+}
+.td-draw-copies input[role="switch"]::after { content: ""; display: block; inline-size: 18px; block-size: 18px; border-radius: 50%; background: currentColor; }
+.td-page .td-draw .td-draw-copies input:checked { background: var(--td-on); color: var(--td-on-ink); }
+.td-draw-copies input:checked::after { margin-inline-start: auto; }
+
+@media (max-width: 1039px) {
+  .td-draw-tools button span { display: none; }
+  .td-draw-tools button { padding-inline: 4px; }
+}
+@media (max-width: 899px), (max-height: 579px) {
+  .td-draw-tools .td-draw-settings { display: inline-flex; }
+  .td-draw-bar[data-open="false"] {
+    display: flex; align-items: center; flex: none; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scrollbar-width: thin;
+  }
+  .td-draw-bar[data-open="false"] .td-draw-tools { flex: 1 0 min(100%, 360px); scroll-snap-align: start; }
+  .td-draw-bar[data-open="false"] .td-draw-controls { flex: 1 0 auto; padding-block: 8px; scroll-snap-align: end; }
+  .td-draw-bar[data-open="false"] :is(.td-draw-ranges, .td-check) { display: none; }
+  .td-draw-symmetry { flex: 1; }
+  .td-draw-tools { padding-inline: max(6px, min(var(--draw-pad), (100vw - 330px) / 2)); gap: clamp(0px, 100vw - 320px, 4px); }
+  .td-draw-controls { overflow: auto; max-block-size: 47dvh; }
+}
+@media (max-width: 899px) {
+  .td-draw { inset: 0; inline-size: 100%; block-size: 100dvh; padding-block-start: env(safe-area-inset-top); }
+  .td-draw-head { padding-block: 8px; gap: 5px; }
+  .td-draw-head :is(.td-primary, .td-ghost) { font-size: 14px; padding-inline: 10px; }
+}
+@media (max-width: 699px) {
+  .td-draw-bar[data-open="false"] .td-draw-tools { flex-basis: 100%; }
+}
+@media (max-width: 519px) {
+  .td-draw-head h2 { font-size: 21px; }
+  .td-draw-actions:has([role="alert"]) { font-size: 13px; }
+  .td-draw-tools { font-size: 14px; }
+  .td-draw .td-slider .td-slider-label { display: grid; justify-items: start; font-size: 13px; }
+  .td-draw-copies { gap: 0; font-size: 14px; }
+  .td-draw-symmetry button { padding-inline: 3px; }
+  .td-draw-entry .td-family { padding-inline: 4px; }
+}
