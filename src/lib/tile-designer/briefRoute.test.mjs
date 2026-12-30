@@ -39,6 +39,7 @@ process.env.NEXT_PUBLIC_TILE_EMAIL_MY_DESIGN = 'on'
 const { POST } = await import('../../app/api/tile-brief/route.ts')
 const { POST: POST_PACK } = await import('../../app/api/tile-lead/route.ts')
 const E = await import('./briefEmail.ts')
+const { DESIGN_TERMS_VERSION } = await import('./designTerms.ts')
 const { defaultDesignShape, FAMILIES } = await import('./families.ts')
 const { defaultWall } = await import('./arrangement.ts')
 
@@ -47,7 +48,7 @@ const design = { v: 2, shape: defaultDesignShape(), size: { outline: 'square', w
 const brief = {
   name: "Layla O'Neil", email: 'layla@studio.example', company: 'Studio <b>', phone: '+971 50 000 0000', projectType: 'Hospitality', location: 'Dubai',
   wallSize: '15 to 40 m²', timing: 'Within 3 months', message: 'Lobby wall\nbehind the desk', design, finishMap: { cols: 2, rows: 1, cells: { '0,0': 'ivory', '1,0': 'rust' } },
-  images: { tile: jpeg, room: jpeg }, wallMm: [3000, 2400],
+  images: { tile: jpeg, room: jpeg }, wallMm: [3000, 2400], designTerms: DESIGN_TERMS_VERSION,
 }
 
 let ip = 0
@@ -109,6 +110,24 @@ test('a failed shared limiter stops the design pack before sending', async () =>
   assert.equal(w.rows.length + w.sent.length, 0)
 })
 
+test('a brief without the current design terms is refused before storage or mail', async () => {
+  for (const designTerms of [undefined, true, 'older-version']) {
+    const w = world()
+    assert.equal((await send(POST, { ...brief, designTerms })).status, 400)
+    assert.equal(w.rows.length + w.sent.length, 0)
+  }
+})
+
+test('the lead records the terms version, and showing the design only when agreed', async () => {
+  for (const [mayShow, line] of [[true, /Show publicly: YES/], [undefined, /Show publicly: NO/], ['yes', /Show publicly: NO/]]) {
+    const w = world()
+    assert.equal((await send(POST, { ...brief, mayShow })).status, 200)
+    assert.ok(w.rows[0].notes.includes(`Design terms: accepted, version ${DESIGN_TERMS_VERSION}`))
+    assert.match(w.rows[0].notes, line)
+    assert.match(w.sent[0].text, line)
+  }
+})
+
 test('a brief is stored with its permission, then NUMU and the visitor are emailed', async () => {
   const w = world()
   assert.deepEqual(await send(POST, brief), { status: 200, body: { ok: true, copySent: true } })
@@ -139,10 +158,10 @@ test('lead notes are one labelled fact per line, in a fixed order, with empty fa
   await send(POST, { ...brief, mould: { ok: true }, name: 'Omar Invented', email: 'omar@atelier.example', company: 'Invented Atelier' })
   await send(POST, { ...brief, mould: { ok: true }, name: 'Nadia Invented', email: 'nadia.invented@gmail.com', company: '', phone: '', timing: '', message: '' })
   const labels = row => row.notes.split('\n').slice(1).map(line => line.split(':')[0])
-  assert.deepEqual(labels(w.rows[0]), ['Name', 'Company', 'Email', 'Phone', 'City', 'Project', 'Wall size', 'Wall entered', 'Timing', 'Design', 'Message', 'Design link'])
+  assert.deepEqual(labels(w.rows[0]), ['Name', 'Company', 'Email', 'Phone', 'City', 'Project', 'Wall size', 'Wall entered', 'Timing', 'Design', 'Message', 'Design terms', 'Show publicly', 'Design link'])
   assert.equal(w.rows[0].company, 'Invented Atelier')
   assert.match(w.rows[0].notes, /\nMessage: Lobby wall behind the desk\n/)
-  assert.deepEqual(labels(w.rows[1]), ['Name', 'Email', 'City', 'Project', 'Wall size', 'Wall entered', 'Design', 'Design link'])
+  assert.deepEqual(labels(w.rows[1]), ['Name', 'Email', 'City', 'Project', 'Wall size', 'Wall entered', 'Design', 'Design terms', 'Show publicly', 'Design link'])
   assert.equal(w.rows[1].company, 'Unknown (website request)')
   assert.ok(!w.rows[1].notes.includes('not given'))
   // The team email reads in the same order.

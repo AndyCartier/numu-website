@@ -25,6 +25,10 @@ export type CleanBrief = {
   hasPhoto: boolean
   /** The wall the visitor typed in the Size step, in mm. Null when they left it as it was. */
   wallMm: readonly [number, number] | null
+  /** The design terms version accepted with this brief. */
+  designTerms: string
+  /** Whether the visitor also agreed to their design being shown publicly with their name. */
+  mayShow: boolean
 }
 
 export type BuiltEmail = { subject: string; html: string; text: string }
@@ -172,6 +176,8 @@ function briefFacts(b: CleanBrief): [string, string][] {
     ['Timing', timingLabel(b.timing)],
     ['Design', `${words.name}, ${words.values.split(COPY.label.sep).join(', ')}, study ${studyCode(b.design)}`],
     ['Message', b.message],
+    ['Design terms', `accepted, version ${b.designTerms}`],
+    ['Show publicly', b.mayShow ? 'YES, with their name' : 'NO, do not post or publish'],
   ]
   return rows.filter(([, v]) => v)
 }

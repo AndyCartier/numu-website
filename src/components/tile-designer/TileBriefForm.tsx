@@ -9,6 +9,7 @@ import { NUMU_NAP } from '@/lib/siteFacts'
 import { compressDataUrl } from '@/lib/tile-designer/compressImage'
 import { BRIEF_OPTIONS, designLink } from '@/lib/tile-designer/share'
 import type { MouldReport, TileBriefPayload, TileDesign } from '@/lib/tile-designer/types'
+import { DESIGN_TERMS_PATH, DESIGN_TERMS_VERSION } from '@/lib/tile-designer/designTerms'
 import ShareLink from './ShareLink'
 
 type DesignParts = {
@@ -52,8 +53,8 @@ const COPY = ALL.brief
 const IMAGE_BUDGET = 3_300_000
 const STEPS: [number, number][] = [[1600, 0.82], [1300, 0.74], [1000, 0.66], [800, 0.58], [640, 0.5]]
 
-type Errors = Partial<Record<'name' | 'email' | 'location', string>>
-type Need = keyof Errors
+type Need = 'name' | 'email' | 'location'
+type Errors = Partial<Record<Need | 'terms', string>>
 const NEED: Need[] = ['name', 'email', 'location']
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 /** The one rule per required field, used on Send and, kindly, while typing. */
@@ -124,6 +125,9 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
   // The tick belongs to the photo it was given for: another photo starts without it.
   const [ticked, setTicked] = useState<number | null>(null)
   const attached = photoId !== null && ticked === photoId
+  // Never ticked in advance: the first is needed to send, the second is the visitor's choice.
+  const [terms, setTerms] = useState(false)
+  const [mayShow, setMayShow] = useState(false)
   // The wall set in Size answers this question until the visitor picks something else.
   const [wallSize, setWallSize] = useState<string | null>(null)
   const [timing, setTiming] = useState('')
@@ -183,9 +187,10 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
 
     const found: Errors = {}
     for (const k of NEED) { const p = problem(k, values[k]); if (p) found[k] = p }
+    if (!terms) found.terms = COPY.needTerms
     setErrors(found)
     if (Object.keys(found).length) {
-      const first = NEED.find(k => found[k])
+      const first = NEED.find(k => found[k]) ?? 'terms'
       if (first) (event.currentTarget.elements.namedItem(first) as HTMLElement | null)?.focus()
       return
     }
@@ -215,7 +220,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
       if (!images) throw new Error('No images')
 
       const payload: TileBriefPayload = {
-        ...values, design: parts.design, designLink: shareLink, mould: parts.mould, finishMap: parts.finishMap, images, attachPhoto: attachPhoto && !!images.photo, wallMm,
+        ...values, design: parts.design, designLink: shareLink, mould: parts.mould, finishMap: parts.finishMap, images, attachPhoto: attachPhoto && !!images.photo, designTerms: DESIGN_TERMS_VERSION, mayShow, wallMm,
       }
       const response = await fetch('/api/tile-brief', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       if (response.ok) {
@@ -298,6 +303,8 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
             setWallSize(null)
             setTiming('')
             setTicked(null)
+            setTerms(false)
+            setMayShow(false)
             setFilled(0)
             setErrors({})
             setStatus('idle')
@@ -305,11 +312,13 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
             return () => {
               data.forEach((value, key) => {
                 const field = form.elements.namedItem(key)
-                if (field && 'value' in field && key !== 'attachPhoto' && typeof value === 'string') field.value = value
+                if (field && 'value' in field && !['attachPhoto', 'terms', 'mayShow'].includes(key) && typeof value === 'string') field.value = value
               })
               setWallSize(wallSize)
               setTiming(timing)
               setTicked(ticked)
+              setTerms(terms)
+              setMayShow(mayShow)
               setFilled(filled)
               onName?.(String(data.get('name') ?? '').trim())
             }
@@ -379,6 +388,26 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
           {backToPhoto}
         </div>
       )}
+
+      <div className="td-check-wrap">
+        <div>
+          <label className="td-check">
+            <input type="checkbox" name="terms" required checked={terms} aria-invalid={errors.terms ? true : undefined}
+              aria-describedby={`${id}-terms${errors.terms ? ` ${id}-terms-err` : ''}`}
+              onChange={e => { setTerms(e.currentTarget.checked); if (e.currentTarget.checked) setErrors(x => ({ ...x, terms: undefined })) }} />
+            <span>{COPY.terms} <a href={DESIGN_TERMS_PATH} target="_blank" rel="noopener" style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>{COPY.termsLink}</a>.</span>
+          </label>
+          <p className="td-note" id={`${id}-terms`}>{COPY.termsNote}</p>
+          {fieldError('terms')}
+        </div>
+        <div>
+          <label className="td-check">
+            <input type="checkbox" name="mayShow" checked={mayShow} aria-describedby={`${id}-show`} onChange={e => setMayShow(e.currentTarget.checked)} />
+            <span>{COPY.show} {opt}</span>
+          </label>
+          <p className="td-note" id={`${id}-show`}>{COPY.showNote}</p>
+        </div>
+      </div>
 
       <input tabIndex={-1} autoComplete="off" name="website" className="hidden" aria-hidden="true" />
 

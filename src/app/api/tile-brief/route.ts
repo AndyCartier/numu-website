@@ -7,6 +7,7 @@ import { recordLead } from '@/lib/leads'
 import { enforceRateLimit, readJsonObject, requestErrorResponse } from '@/lib/requestSecurity'
 import { BRIEF_OPTIONS, designLink, sanitizeDesign } from '@/lib/tile-designer/share'
 import { CID_CARD, CID_ROOM, CID_TILE, briefNotes, buildNumuEmail, buildVisitorEmail, cardFileName, type CleanBrief } from '@/lib/tile-designer/briefEmail'
+import { DESIGN_TERMS_VERSION } from '@/lib/tile-designer/designTerms'
 import { drawTile } from '@/lib/tile-designer/tilePicture'
 import type { FinishId, MouldReport } from '@/lib/tile-designer/types'
 
@@ -109,6 +110,8 @@ export async function POST(req: Request) {
   if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email)) return json({ error: 'Please check your email address.' }, 400)
   if (!location) return json({ error: 'Please tell us the city or country.' }, 400)
 
+  if (body.designTerms !== DESIGN_TERMS_VERSION) return json({ error: 'Please accept the design terms. If you already did, reload the page and try again.' }, 400)
+
   // Never trust the design from the browser: validate it, then rebuild the link from it.
   const design = sanitizeDesign(body.design)
   if (!design) return json({ error: 'The design could not be read. Please reload the page and try again.' }, 400)
@@ -127,6 +130,7 @@ export async function POST(req: Request) {
     message: text(body.message, 2000, true),
     design, designLink: link, mould: cleanMould(body.mould), finishMap: cleanFinishMap(body.finishMap), hasPhoto: !!photo,
     wallMm: cleanWallMm(body.wallMm),
+    designTerms: DESIGN_TERMS_VERSION, mayShow: body.mayShow === true,
   }
 
   // Save the brief in the NUMU pipeline first, the same way the project form does. Best effort, never blocks email.
