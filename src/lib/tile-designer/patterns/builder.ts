@@ -39,7 +39,6 @@ function rng(seed: number) {
 }
 
 const LATTICES = {
-  chain: [[1, 1 / 3, 0, 1], [[0, 0, 0]]],
   square: [[1, 0, 0, 1], [[0, 0, 0]]],
   brick: [[1, 0.5, 0, 0.5], [[0, 0, 0]]],
   triangular: [[1, 0.5, 0, Q], [[0, 0, 0]]],
@@ -165,18 +164,18 @@ const SHAPES = {
     const shoulder = z * (0.06 + 0.12 * soft)
     return flat(box(x, y, 0.5 * z, 0.25 * z, shoulder), shoulder)
   },
+  softBrick: (x, y, z, soft) => {
+    const shoulder = 0.09 + 0.1 * soft
+    return flat(box(x, y, 0.5 * z, 0.27 * z, shoulder), shoulder)
+  },
   block: (x, y, z, soft) => {
     const shoulder = z * (0.06 + 0.12 * soft)
     return flat(box(x, y, 0.5 * z, 0.5 * z, shoulder), shoulder)
   },
   diamond: (x, y, z) => flat((abs(x) + abs(y) * 0.6 - 0.5 * z) * 0.8, 0.2),
   ring: (x, y, z, width) => {
-    // Keep the band the same width around the long and short axes.
-    const aspect = 1.95
-    const r = hypot(x, y * aspect)
-    const distance = (r - 0.5 * z) * max(0.01, r) / max(0.01, hypot(x, y * aspect ** 2))
-    const band = smooth((0.13 + 0.06 * width - abs(distance)) / 0.105)
-    return band * (0.72 + 0.28 * Math.tanh(18 * x * y))
+    const distance = abs(hypot(x, y) - 0.5 * z)
+    return max(0, 1 - (distance / (0.16 + 0.08 * width)) ** 2) ** 2
   },
   petal: (x, y, z) => smooth(1 - (x / (0.48 * z)) ** 2 - (y / (0.34 * z)) ** 2),
   hexagon: (x, y, z) => flat(max(abs(y) * Q + abs(x) * 0.5, abs(x)) - 0.47 * z, 0.15),
@@ -246,8 +245,8 @@ function layer(l: Layer, tile: SizeSpec, t: Matrix, ti: Matrix, seed: number): S
     }
   }
   const profile = SHAPES[l.shape.type]
-  const arcs = l.shape.type === 'arcs'
-  const k = l.shape.type === 'ring' ? 8 : 14
+  const usePeak = l.shape.type === 'arcs' || l.shape.type === 'ring'
+  const k = 14
   return (x, y) => {
     const [u, v] = ap(ti, x, y)
     // Use the nearest period so the same motifs can be sampled outside the tile.
@@ -265,10 +264,10 @@ function layer(l: Layer, tile: SizeSpec, t: Matrix, ti: Matrix, seed: number): S
       const dx = x - motif.x, dy = y - motif.y
       const [a, b, c, d] = motif.transform
       const h = motif.height * profile(a * dx + b * dy, c * dx + d * dy, motif.size, l.shape.soft ?? l.shape.width ?? 0.5)
-      if (arcs) peak = max(peak, h)
+      if (usePeak) peak = max(peak, h)
       else if (h > 1e-6) sum += exp(k * h) - 1
     }
-    const height = arcs ? peak : clamp(log(sum) / k)
+    const height = usePeak ? peak : clamp(log(sum) / k)
     return l.invert ? 1 - height : height
   }
 }
@@ -300,47 +299,33 @@ export function recipeField(recipe: Recipe, tile: SizeSpec, seed: number) {
   return { height, depthMm: min(25, recipe.depthMm ?? 18) }
 }
 
-// Measure the distance to a repeating sine curve in millimetres.
+// Alternating circular arcs share a tangent halfway between crests.
 export function riverField(tile: SizeSpec, p: Record<string, number>) {
   const alongX = tile.widthMm > tile.heightMm
   const [width, , shift, heightMm] = translations(tile)
   const w = alongX ? heightMm : width, h = alongX ? width : heightMm
-  const span = min(w, h)
-  const radius = span * (0.105 + 0.13 * p.width)
-  const amplitude = (radius - w / 2) * (0.25 + 0.68 * p.bend)
-  const frequency = TAU / h
+  const pitch = w / 3
+  const quarter = h / 12
+  const bend = 0.3 + 0.7 * p.bend
+  // Limit each crest to leave room for the widest ribbon on either side.
+  const sag = min(pitch * 0.105, quarter * 0.42) * bend
+  const radius = max(35, (quarter ** 2 + sag ** 2) / (2 * sag))
+  const offset = sqrt(radius ** 2 - quarter ** 2)
+  const halfWidth = pitch * (0.18 + 0.16 * p.width)
   const height: Sample = (x, y) => {
     if (alongX) [x, y] = [y, x]
-    y += h / 4
-    const column = round(x / w)
-    x -= column * w
-    y -= column * shift
-    if (abs(x) > abs(amplitude) + radius) return 0
-    let best = radius * radius, offset = 0
-    // Only the section within one radius can contribute to this sample.
-    for (let i = -10; i <= 10; i++) {
-      const dy = i * radius / 10
-      const dx = x - amplitude * sin(frequency * (y + dy))
-      const d = dx * dx + dy * dy
-      if (d < best) {
-        best = d
-        offset = dy
-      }
+    const column = round(x / pitch)
+    x -= column * pitch
+    y -= column * shift / 3
+    const period = 4 * quarter
+    y = abs(y - round(y / period) * period)
+    // Reflect the second arc across the join to use the same distance on both.
+    if (y > quarter * (1 + x / offset)) {
+      x = -x
+      y = 2 * quarter - y
     }
-    if (best >= radius * radius) return 0
-    // Refine the closest point between samples for a smooth crest.
-    for (let i = 0; i < 3; i++) {
-      const phase = frequency * (y + offset)
-      const centre = amplitude * sin(phase)
-      const slope = amplitude * frequency * cos(phase)
-      const dx = x - centre
-      const curvature = 1 + slope * slope + dx * centre * frequency * frequency
-      if (curvature <= 0) break
-      offset -= (offset - dx * slope) / curvature
-      const delta = x - amplitude * sin(frequency * (y + offset))
-      best = min(best, delta * delta + offset * offset)
-    }
-    return (1 - best / (radius * radius)) ** 2
+    const distance = hypot(x + offset, y) - radius
+    return max(0, 1 - (distance / halfWidth) ** 2) ** 2
   }
-  return { height, depthMm: min(24, radius * 0.53) }
+  return { height, depthMm: min(24, halfWidth * 0.6) }
 }

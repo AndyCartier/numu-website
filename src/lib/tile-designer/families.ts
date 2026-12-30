@@ -127,7 +127,7 @@ const NEW_FAMILY_COPY: Record<NewFamilyId, [name: string, blurb: string, organic
   dots: ['Growing dots', 'Rounded dots vary in size across the tile.', false],
   bricks: ['Soft bricks', 'Staggered bricks with rounded edges.', true],
   herringbone: ['Herringbone', 'Alternating raised bars meet at right angles.', false],
-  river: ['River', 'One winding line runs across the tile.', true],
+  river: ['River', 'Parallel ribbons wind across the tile.', true],
   petals: ['Target petals', 'Petals turn around a central point, one figure per tile.', false],
   pebbles: ['Pebbles', 'Soft mounds scattered across the surface.', true],
   rings: ['Linked rings', 'Rounded loops overlap in a regular grid.', false],

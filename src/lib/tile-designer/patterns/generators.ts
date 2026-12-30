@@ -98,7 +98,7 @@ function repeats(count: number, make: (n: number) => Relief): Relief {
 
 function labyrinth(w: number, r: Rng, p: Record<string, number>) {
   const n = clamp(Math.round(w / 4), 64, 96)
-  const period = w * lerp(0.14, 0.25, p.size)
+  const period = w * lerp(0.225, 0.33, p.size)
   const sigma = period / (w / n) / 7.2
   const bias = lerp(0, 0.22, p.islands)
   const grain = lerp(0, 0.5, p.comb)
@@ -109,7 +109,7 @@ function labyrinth(w: number, r: Rng, p: Record<string, number>) {
     const angle = TAU * i / n
     return grain * 0.12 * lerp(Math.sin(whole * angle), Math.sin((whole + 1) * angle), cycles - whole)
   })
-  for (let it = 0; it < 26; it++) {
+  for (let it = 0; it < 18; it++) {
     const u = blur(a, n, sigma)
     const v = blur(a, n, sigma * 1.6)
     for (let k = 0; k < a.length; k++) a[k] = Math.tanh(9 * (u[k] - v[k] + bias * 0.12) + comb[k % n])
@@ -125,7 +125,7 @@ function labyrinth(w: number, r: Rng, p: Record<string, number>) {
     }
     return smooth(-0.75, 0.75, cubic(row(j - 1), row(j), row(j + 1), row(j + 2), gy - j))
   }
-  return { sample, featureMm: period / 2 }
+  return { sample, featureMm: period * 0.6 }
 }
 
 function drops(w: number, h: number, r: Rng, p: Record<string, number>) {
