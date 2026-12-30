@@ -1,11 +1,11 @@
 'use client'
 
 import { TileAnalytics } from './TileAnalytics'
-import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { FamilyId, FinishId, ShapeSpec, SizeSpec, TileDesign, WallCell, WallSpec } from '@/lib/tile-designer/types'
 import { checkPlate, type PlateIndex, type WallPlate } from '@/lib/tile-designer/plate'
 import { COPY, fill, specimenWords } from '@/lib/tile-designer/copy'
-import { defaultControls, defaultDesignShape } from '@/lib/tile-designer/families'
+import { defaultControls, defaultDesignShape, defaultFrame, selectFamily } from '@/lib/tile-designer/families'
 import { buildHeightfield } from '@/lib/tile-designer/heightfield'
 import { tileOutline } from '@/lib/tile-designer/outline'
 import { cellAtPoint, fitWall, handMap, layoutOne, layoutWall, PLAIN_WALL_MM } from '@/lib/tile-designer/layout'
@@ -43,6 +43,7 @@ import { STAGE_COPY } from '@/lib/tile-designer/copyRound2'
 import { chapterFor, CHAPTERS, steps as STEPS, type ChapterId } from './stage/chapters'
 import { useChapterScroll } from './stage/useChapterScroll'
 import ChapterIndex from './stage/ChapterIndex'
+import { usePatternDrag } from './stage/usePatternDrag'
 import { BorderControls, ReliefControls, ShapeControls } from './stage/ShapeControls'
 
 type RoomEntry = PlateIndex['rooms'][number]
@@ -63,7 +64,7 @@ const DEFAULT_CODE = encodeDesign(defaultDesign())
  * scale and sending are next). A design kept in this browser (saved.ts) comes back with its step and room, also
  * when the link opened is the one for that same design (a reload, or the link from the visitor's own email).
  */
-type Start = { kind: 'fresh' | 'shared' | 'restored'; design: TileDesign; step: Step; visited: Step[]; room: string | null; light: string; photo: boolean }
+type Start = { frameTouched?: boolean; kind: 'fresh' | 'shared' | 'restored'; design: TileDesign; step: Step; visited: Step[]; room: string | null; light: string; photo: boolean }
 function startState(): Start {
   const shared = sharedDesign()
   const saved = typeof window === 'undefined' ? null : readSaved()
@@ -71,7 +72,7 @@ function startState(): Start {
   if (saved && !pristine && (!shared || saved.d === encodeDesign(shared))) {
     // A sent brief is not offered for sending again on its own: the visitor comes back to the rooms.
     const step: Step = saved.sent && saved.step === 'send' ? 'room' : saved.step
-    return { kind: 'restored', design: saved.design, step, visited: saved.visited, room: saved.room, light: saved.light, photo: saved.photo }
+    return { kind: 'restored', frameTouched: saved.frameTouched, design: saved.design, step, visited: saved.visited, room: saved.room, light: saved.light, photo: saved.photo }
   }
   if (shared) return { kind: 'shared', design: shared, step: 'room', visited: ['shape', 'size', 'finish', 'room'], room: null, light: 'day', photo: false }
   return { kind: 'fresh', design: defaultDesign(), step: 'shape', visited: ['shape'], room: null, light: 'day', photo: false }
@@ -167,6 +168,8 @@ export default function TileDesigner() {
   const [start] = useState(startState)
   const shared = start.kind !== 'fresh'
   const [design, setDesignRaw] = useState<TileDesign>(start.design)
+  const [frameTouched, setFrameTouched] = useState(() =>
+    !!start.frameTouched || start.design.shape.borderMm !== defaultFrame(start.design.shape.primary))
   const [chapter, setChapter] = useState<ChapterId>(start.step)
   const step = chapterFor(chapter).step
   const [dimensions, setDimensions] = useState<readonly [number, number]>(PLAIN_WALL_MM)
@@ -282,10 +285,12 @@ export default function TileDesigner() {
   const setWall = (p: Partial<WallSpec>) => setDesign(d => ({ ...d, wall: { ...d.wall, ...p } }))
 
   // Geometry follows the sliders a beat behind, so dragging stays smooth.
-  const dDesign = useDeferredValue(design)
+  const { settled: dDesign, preview, onInputCapture } = usePatternDrag(design)
   const { shape: dShape, size: dSize } = dDesign
   const hf = useMemo(() => buildHeightfield(dShape, dSize), [dShape, dSize])
   const solid = useTileSolid()
+  const previewGeometry = useMemo(() => preview ? solid?.(preview, dSize) : null, [solid, preview, dSize])
+  useEffect(() => () => previewGeometry?.dispose(), [previewGeometry])
   const geometry = useMemo(() => solid?.(hf, dSize) ?? null, [solid, hf, dSize])
   useEffect(() => () => geometry?.dispose(), [geometry])
   // Walls show many tiles at once and from further away, so they use a lighter mesh
@@ -392,7 +397,7 @@ export default function TileDesigner() {
   const kept = useRef<{ first: string | null; acted: boolean; pending: string | null; timer: number }>({ first: null, acted: false, pending: null, timer: 0 })
   useEffect(() => {
     const k = kept.current
-    const entry = { design, step, visited: STEPS.filter(s => visited.has(s)), room: lastRoom, light: lightId, photo: photoId !== null, sent }
+    const entry = { design, step, visited: STEPS.filter(s => visited.has(s)), room: lastRoom, light: lightId, photo: photoId !== null, sent, ...(frameTouched && { frameTouched }) }
     const now = serializeSaved(entry, 0)
     if (k.first === null) { k.first = now; return }
     if (!k.acted && now === k.first) return
@@ -406,7 +411,7 @@ export default function TileDesigner() {
       const d = new URLSearchParams(window.location.search).get('d')
       if (d && d !== encodeDesign(design)) dropShareParam()
     }
-  }, [design, step, visited, lastRoom, lightId, photoId, sent, start.kind])
+  }, [design, step, visited, lastRoom, lightId, photoId, sent, start.kind, frameTouched])
   useEffect(() => {
     const flush = () => { const k = kept.current; window.clearTimeout(k.timer); if (k.pending) writeSaved(k.pending); k.pending = null }
     window.addEventListener('pagehide', flush)
@@ -419,13 +424,14 @@ export default function TileDesigner() {
   const noticeAt = useRef(`${encodeDesign(start.design)}|${start.step}`)
   const designCode = useMemo(() => encodeDesign(design), [design])
   useEffect(() => { if (notice && noticeAt.current !== `${designCode}|${step}`) setNotice(null) }, [designCode, step]) // eslint-disable-line react-hooks/exhaustive-deps
-  const before = useRef<{ design: TileDesign; chapter: ChapterId; visited: Set<Step>; dimensions: readonly [number, number]; autoFit: boolean; mixing: boolean } | null>(null)
+  const before = useRef<{ frameTouched: boolean; design: TileDesign; chapter: ChapterId; visited: Set<Step>; dimensions: readonly [number, number]; autoFit: boolean; mixing: boolean } | null>(null)
   const startAgain = () => {
-    before.current = { design, chapter, visited, dimensions, autoFit, mixing }
+    before.current = { frameTouched, design, chapter, visited, dimensions, autoFit, mixing }
     handHistory.current = []
     setHandUndo(0)
     setHandFull(false)
     setSent(false)
+    setFrameTouched(false)
     setDesign(defaultDesign())
     setVisited(new Set<Step>(['shape']))
     noticeAt.current = `${DEFAULT_CODE}|shape`
@@ -443,6 +449,7 @@ export default function TileDesigner() {
     before.current = null
     setNotice(null)
     if (!b) return
+    setFrameTouched(b.frameTouched)
     setDesign(b.design)
     setVisited(b.visited)
     setDimensions(b.dimensions)
@@ -646,13 +653,13 @@ export default function TileDesigner() {
         <div className={`td-viewport${tapOn ? ' is-tap' : ''}`} onPointerDown={onStageDown} onPointerMove={onStageMove}
           onPointerUp={onStageUp} onPointerCancel={onStageCancel}>
           <div className="td-canvas td-tile-layer" role="img" aria-label={studyName(COPY.views.tile)} inert={view !== 'tile'}>
-            <LateCloseUp ref={tileRef} still={!shared} changed={designCode !== DEFAULT_CODE} onStillSeen={intro.skip} onFirstFrame={onFirstFrame} onNoRenderer={onNoRenderer} geometry={geometry}
+            <LateCloseUp ref={tileRef} still={!shared} changed={designCode !== DEFAULT_CODE} onStillSeen={intro.skip} onFirstFrame={onFirstFrame} onNoRenderer={onNoRenderer} geometry={previewGeometry ?? geometry}
               size={dSize} finish={tileFinish} seed={dShape.seed} refine={false} handLight={chapter === 'relief'} className="td-canvas" />
           </div>
           <div className="td-canvas td-wall-layer" role="img" aria-label={studyName(COPY.views.wall)} inert={view !== 'wall'}>
             <div className="td-wall-frame">
               {FlatWall && wallView && wallGeo && layout.cells.length > 0 && (
-                <FlatWall ref={flatRef} geometry={wallGeo} layout={layout} finishes={finishes} seed={dShape.seed} detail={view === 'wall' ? detail : 1} className="td-canvas" />
+                <FlatWall ref={flatRef} geometry={previewGeometry ?? wallGeo} layout={layout} finishes={finishes} seed={dShape.seed} detail={view === 'wall' ? detail : 1} className="td-canvas" />
               )}
               {layout.cells.length === 0 && <p className="td-plate-note">{STAGE_COPY.none}</p>}
             </div>
@@ -688,7 +695,8 @@ export default function TileDesigner() {
         <div ref={track} className="td-track">
           {CHAPTERS.map(c => {
             return (
-              <section key={c.id} data-chapter={c.id} className="td-chapter" tabIndex={-1} aria-label={c.label}>
+              <section key={c.id} data-chapter={c.id} className="td-chapter" tabIndex={-1} aria-label={c.label}
+                onInputCapture={c.id === 'shape' || c.id === 'relief' || c.id === 'border' ? onInputCapture : undefined}>
                 {c.id === (notice === 'started' ? 'shape' : start.step) && resume}
                 {c.id === 'shape' && (
                   <>
@@ -698,10 +706,11 @@ export default function TileDesigner() {
                       <p className="td-maker">Pick a shape and send. Everything else is optional.</p>
                     </div>
                     <ChapterHeading title={COPY.shape.family} apply={() => {
-                      setShape(shapeOptions(defaults.shape))
-                      return () => setShape(shapeOptions(shape))
+                      const reset = selectFamily(shape, defaults.shape.primary, frameTouched)
+                      setShape({ ...reset, ...shapeOptions(defaults.shape) })
+                      return () => setShape({ ...shapeOptions(shape), ...(reset.borderMm !== undefined && { borderMm: shape.borderMm }) })
                     }} />
-                    <ShapeControls shape={shape} size={size} setShape={setShape} setControl={setControl} />
+                    <ShapeControls frameTouched={frameTouched} shape={shape} size={size} setShape={setShape} setControl={setControl} />
                     <FirstFinish />
                   </>
                 )}
@@ -714,10 +723,11 @@ export default function TileDesigner() {
                 </>}
                 {c.id === 'border' && <>
                     <ChapterHeading title={STAGE_COPY.borderTitle} apply={() => {
+                      setFrameTouched(true)
                       setShape({ borderMm: defaults.shape.borderMm })
-                      return () => setShape({ borderMm: shape.borderMm })
+                      return () => { setFrameTouched(frameTouched); setShape({ borderMm: shape.borderMm }) }
                     }} />
-                    <BorderControls shape={shape} setShape={setShape} />
+                    <BorderControls shape={shape} setShape={p => { setFrameTouched(true); setShape(p) }} />
                 </>}
                 {c.id === 'size' && <>
                     <ChapterHeading title={STAGE_COPY.size} apply={() => {

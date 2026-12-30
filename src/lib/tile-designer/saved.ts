@@ -26,6 +26,7 @@ export type SavedState = {
   photo: boolean
   /** The brief for this design was sent. */
   sent: boolean
+  frameTouched?: boolean
   t: number
 }
 
@@ -55,6 +56,7 @@ export function parseSaved(raw: string | null, now = Date.now()): (SavedState & 
       light: typeof r.light === 'string' && ID.test(r.light) ? r.light : 'day',
       photo: r.photo === true,
       sent: r.sent === true,
+      ...(r.frameTouched === true && { frameTouched: true }),
       t: r.t,
     }
   } catch {

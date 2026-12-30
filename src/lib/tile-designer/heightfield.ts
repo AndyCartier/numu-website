@@ -31,6 +31,8 @@ import { gridOrigin, insetSignedDistance, normSize, outlineSignedDistance, tileB
 import { clampBorderMm, MOULD } from './limits'
 import { measureFeatures, surfaceStats } from './mouldCheck'
 import { hash2i, makeSoftField, mulberry32 } from './noise'
+import { patternField } from './patterns/field'
+import { isNewFamily, type NewFamilyId } from './patterns/ids'
 import { arcCounts, cellGrids, cofferGrids, cofferInset, cushionCounts, hexGroups, isHoneycomb, quarterGrids, ribCounts, ribDirections, ribSpan, rung, type GridCount } from './steps'
 import type { FamilyId, Heightfield, ShapeSpec, SizeSpec } from './types'
 
@@ -1340,7 +1342,7 @@ function cofferPockets(ct: Record<string, number>, cx: Ctx): Resolved {
 }
 
 /** Version 4 controls: every slider position is one drawn pattern, never a mix of two. Whole counts come from steps.ts. */
-function steppedFamily(id: FamilyId, ct: Record<string, number>, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
+function steppedFamily(id: Exclude<FamilyId, NewFamilyId>, ct: Record<string, number>, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
   switch (id) {
     case 'pillow': {
       const count = rung(cushionCounts(cx), ct.cushions)
@@ -1365,8 +1367,20 @@ function steppedFamily(id: FamilyId, ct: Record<string, number>, cx: Ctx, zoneAt
   }
 }
 
+// Leave room either side of the generator's natural depth.
+const PATTERN_BOLD = 1.4
+
 function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
   const ct = controlsFor(shape, id)
+  if (isNewFamily(id)) {
+    const outline = cx.hex ? 'hexagon' : cx.W === cx.H ? 'square' : 'rectangle'
+    const field = patternField(id, { outline, widthMm: cx.W, heightMm: cx.H }, cx.seed, ct)
+    return {
+      params: ct,
+      ampMm: field.depthMm * PATTERN_BOLD,
+      fill: (grid, out) => forEachNode(grid, (k, x, y) => { out[k] = field.height(x, y) }),
+    }
+  }
   if (shape.reliefVersion === 4) return steppedFamily(id, ct, cx, zoneAt)
   switch (id) {
     case 'pillow':
@@ -1640,6 +1654,32 @@ function blur3(h: Float32Array, nx: number, ny: number) {
   }
 }
 
+// Separable Gaussian on the padded grid. Keep the shoulder width in mm
+// when the sampling resolution changes.
+function smoothField(h: Float32Array, nx: number, ny: number, sigmaCells: number) {
+  const radius = Math.ceil(3 * sigmaCells)
+  const weights = new Float64Array(radius + 1)
+  let sum = 1
+  for (let d = 1; d <= radius; d++) {
+    weights[d] = Math.exp(-0.5 * (d / sigmaCells) ** 2)
+    sum += 2 * weights[d]
+  }
+  function filter(src: Float32Array, dst: Float32Array, n: number, stride: number, lines: number, step: number) {
+    for (let line = 0; line < lines; line++) {
+      for (let i = 0, k = line * step; i < n; i++, k += stride) {
+        let value = src[k]
+        for (let d = 1; d <= radius; d++) {
+          value += weights[d] * (src[k - stride * Math.min(i, d)] + src[k + stride * Math.min(n - 1 - i, d)])
+        }
+        dst[k] = value / sum
+      }
+    }
+  }
+  const tmp = new Float32Array(h.length)
+  filter(h, tmp, nx, 1, ny, nx)
+  filter(tmp, h, ny, nx, nx, 1)
+}
+
 /* ---------------------------------------------------------------- public */
 
 /** Radius designed into the raw profiles, a little over the filter radius so the filters leave them alone. */
@@ -1677,15 +1717,30 @@ function lap(name: string, t0: number): number {
   return t
 }
 
+// A hex neighbour shifts by half a tile vertically and sqrt(3) times that
+// horizontally. Keep both shifts close to whole cells through the filters.
+function hexPatternCell(half: number, requested: number) {
+  let rows = Math.ceil(half / requested)
+  while (Math.abs(rows * SQRT3 - Math.round(rows * SQRT3)) > 0.03) rows++
+  return half / rows
+}
+
 export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: number }): Heightfield {
   const requested = clamp(opts?.cellMm ?? 2.5, 0.5, 10)
   lastBuildStats.ms = {}
   let tt = now()
   const { cx, sd, zoneAt, prim, sec, blend, mode, soft } = prepare(shape, size)
   const continuous = shape.reliefVersion === 4
+  const secondary = sec && !(blend <= 0 && (mode === 'fade' || continuous)) ? shape.secondary : null
+  const pattern = isNewFamily(shape.primary) || (!!secondary && isNewFamily(secondary))
+  // Whirl, Drops and Target petals continue into the padding without repeating.
+  const repeat = shape.primary !== 'whirl' && shape.primary !== 'drops' && shape.primary !== 'petals' &&
+    secondary !== 'whirl' && secondary !== 'drops' && secondary !== 'petals'
   const flush = cx.borderMm === 0
   const unit = cx.hex ? cx.spanY : gcdMm(cx.W, cx.H)
-  const c = flush && unit ? unit / Math.ceil(unit / requested) : requested
+  const c = flush && cx.hex && repeat && isNewFamily(shape.primary)
+    ? hexPatternCell(unit, requested)
+    : flush && unit ? unit / Math.ceil(unit / requested) : requested
   const pad = flush ? Math.ceil(64 / c) : 0
   const nx = Math.ceil(cx.bbW / c - 1e-6) + 1 + 2 * pad
   const ny = Math.ceil(cx.bbH / c - 1e-6) + 1 + 2 * pad
@@ -1713,7 +1768,7 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
   const h = new Float32Array(N)
   const up = new Float32Array(N)
   prim.fill(g, up)
-  if (!sec || (blend <= 0 && (mode === 'fade' || continuous))) {
+  if (!sec || !secondary) {
     for (let k = 0; k < N; k++) h[k] = prim.ampMm * up[k]
   } else {
     const us = new Float32Array(N)
@@ -1749,6 +1804,8 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
   }
 
   tt = lap('families', tt)
+  // Keep the initial filter narrow. Round the shoulders with the radius below.
+  if (pattern) smoothField(h, nx, ny, 1.8 / c)
   // 3. Edge envelope.
   const env = new Float32Array(N)
   for (let k = 0; k < N; k++) {
@@ -1774,18 +1831,21 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
   // margin, the filters run again a notch stronger (wider disc, larger ball, wider edge fillet).
   // Pass 0 applies the flat-disc width filters only near the edge, where the edge ramp cuts the pattern:
   // the family profiles are drawn legal, and a flat disc would shave their gentle slopes into small facets.
-  // If the measured result is not clean, the passes after it filter everywhere, each a notch stronger.
+  // The new patterns keep the disc at the frame on every pass. Try less
+  // depth before widening the shoulders, to preserve flat tops and joins.
   // Patterns whose lines meet at narrow angles start with the full width filter, so a drag never switches between passes.
-  const firstPass = !continuous ? 0 : shape.primary === 'voronoi' ? 2 : shape.primary === 'arc' || (shape.primary === 'terrace' && !flush) ? 1 : 0
-  for (let pass = firstPass; pass < 5; pass++) {
-    const attempt = Math.max(0, pass - 1)
+  const firstPass = pattern || !continuous ? 0 : shape.primary === 'voronoi' ? 2 : shape.primary === 'arc' || (shape.primary === 'terrace' && !flush) ? 1 : 0
+  const lastPass = pattern ? 3 : 4
+  for (let pass = firstPass; pass <= lastPass; pass++) {
+    const attempt = pattern ? pass : Math.max(0, pass - 1)
     const disc = DISC + 1.25 * attempt
-    const R = softRadius(soft) + attempt
+    const R = softRadius(pattern ? soft * soft : soft) + attempt
     const edgeR = EDGE_FILLET + 0.5 + 2 * attempt
     // 5. Width filters, then small islands and small pits.
     const rc = disc / c
-    w = rc >= 1 && (!flush || pass > 0) ? discClose(discOpen(h, nx, ny, rc), nx, ny, rc) : Float32Array.from(h)
-    if (!flush && pass === 0) {
+    const edgeOnly = pattern || pass === 0
+    w = rc >= 1 && (!flush || !edgeOnly) ? discClose(discOpen(h, nx, ny, rc), nx, ny, rc) : Float32Array.from(h)
+    if (!flush && edgeOnly) {
       for (let k = 0; k < N; k++) {
         let t = sstep((dZone[k] - EDGE_BAND) / 25)
         // Slivers cut by the frame change by most of their height; crests that are merely shaved keep their shape.
@@ -1805,7 +1865,8 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
     paraOpen(w, nx, ny, c, R)
     paraClose(w, nx, ny, c, R)
     // 7. Settle, then the edge transition: a wider rolling ball near the border, faded out inward.
-    blur3(w, nx, ny)
+    if (pattern) smoothField(w, nx, ny, (3.6 + 0.5 * attempt) / c)
+    else blur3(w, nx, ny)
     if (!flush) {
       const we = Float32Array.from(w)
       paraClose(we, nx, ny, c, edgeR)
@@ -1819,7 +1880,7 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
       }
       // Capping can leave a convex crease where a filled hollow met the envelope: roll the ball under it once more.
       paraOpen(w, nx, ny, c, R)
-    } else {
+    } else if (repeat) {
       // Discard filter end effects before measuring. Repeat the central
       // samples exactly wherever the translation is a whole grid step.
       const periodY = Math.round(cx.H / c), periodX = Math.round(cx.spanX / c)
@@ -1840,6 +1901,7 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
       if (feat.worstRatio > RATIO) s = RATIO / feat.worstRatio
       if (maxH * s > MAX_DEPTH) s = MAX_DEPTH / maxH
     }
+    if (pattern && pass > 0) s *= 0.9 - 0.05 * attempt
     tt = lap('measure', tt)
     // Decide on the Bold version of this design: any shallower depth is a vertical scale of it,
     // which only widens radii and lowers slopes, so the shape never changes as depth moves.
@@ -1856,13 +1918,19 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
     lastBuildStats.attempts = pass - firstPass + 1
     lastBuildStats.last = `feat ${feat.minFeatureMm.toFixed(2)} ${feat.minKind} cvx ${surf.minConvexRadiusMm.toFixed(2)} ccv ${surf.minConcaveRadiusMm.toFixed(2)} edge ${surf.minEdgeFilletMm.toFixed(2)} slope ${surf.maxSlope.toFixed(2)}`
     const whisper = clamp(WHISPER_MM / (maxH * s), WHISPER_MIN, 0.65)
-    const f = s * (continuous ? lerp(whisper, 1, depth * (1.3 - 0.3 * depth)) : depthFactor(maxH * s, depth))
+    const f = isNewFamily(shape.primary) && !secondary
+      ? s * lerp(2 - PATTERN_BOLD, PATTERN_BOLD, depth) / PATTERN_BOLD
+      : s * (continuous ? lerp(whisper, 1, depth * (1.3 - 0.3 * depth)) : depthFactor(maxH * s, depth))
     for (let k = 0; k < N; k++) w[k] = mask[k] ? w[k] * f : 0
     tt = lap('check', tt)
     // A scaled surface can expose a different local section. Check the
     // selected depth too, and soften any residual small features.
-    if ((okm || continuous) && withinLimits(sections(w), surface(w))) break
-    if (pass === 4) {
+    if ((okm || continuous || pattern) && withinLimits(sections(w), surface(w))) break
+    if (pattern && pass === 0) {
+      for (let k = 0; k < N; k++) w[k] *= 0.9
+      if (withinLimits(sections(w), surface(w))) break
+    }
+    if (pass === lastPass) {
       let settle = 0
       while (!withinLimits(sections(w), surface(w))) {
         blur3(w, nx, ny)

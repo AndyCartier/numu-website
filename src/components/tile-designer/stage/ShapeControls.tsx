@@ -1,18 +1,20 @@
 import { Options } from '../Options'
 import { COPY, fill } from '@/lib/tile-designer/copy'
 import { STAGE_COPY as words } from '@/lib/tile-designer/copyRound2'
-import { FAMILIES, controlsFor, defaultControls, getFamily } from '@/lib/tile-designer/families'
+import { PICKER_FAMILIES, selectFamily, controlsFor, defaultControls, getFamily } from '@/lib/tile-designer/families'
 import { MOULD, clampBorderMm } from '@/lib/tile-designer/limits'
 import { controlStops } from '@/lib/tile-designer/steps'
 import type { FamilyId, ShapeSpec, SizeSpec, TileDesign } from '@/lib/tile-designer/types'
-import { Chips, FamilyGlyph, FeelSlider, sliderValue } from '../controls'
+import { FamilyPicker } from './FamilyPicker'
+import { Chips, FeelSlider, sliderValue } from '../controls'
 
 type Props = {
   shape: TileDesign['shape']
   setShape: (p: Partial<ShapeSpec>) => void
 }
 
-export function ShapeControls({ shape, size, setShape, setControl }: Props & {
+export function ShapeControls({ shape, size, setShape, setControl, frameTouched }: Props & {
+  frameTouched: boolean
   size: SizeSpec
   setControl: (id: FamilyId, key: string, value: number) => void
 }) {
@@ -36,15 +38,7 @@ export function ShapeControls({ shape, size, setShape, setControl }: Props & {
   const extra = second ? sliders(second.id) : []
   return (
     <>
-      <div className="td-families" role="group" aria-label={COPY.shape.family}>
-        {FAMILIES.map(f => (
-          <button key={f.id} type="button" className="td-family" aria-pressed={f.id === shape.primary}
-            onClick={() => setShape({ primary: f.id, secondary: shape.secondary === f.id ? null : shape.secondary })}>
-            <FamilyGlyph id={f.id} />
-            {f.name}
-          </button>
-        ))}
-      </div>
+      <FamilyPicker value={fam.id} onChange={id => setShape(selectFamily(shape, id, frameTouched))} />
       {main?.input}
       <Options label="More shape options" count={more.length + 1} value={main?.summary ?? fam.name}>
         <Chips name={COPY.shape.presets} actions value={-1 as number}
@@ -55,7 +49,7 @@ export function ShapeControls({ shape, size, setShape, setControl }: Props & {
       <Options label="Blend shapes" count={second ? 3 + extra.length : 1} value={second?.name ?? COPY.shape.none} initial={false}>
         <div className="td-adjust-body">
           <Chips<FamilyId | 'none'> name={COPY.shape.blendWith} small value={shape.secondary ?? 'none'}
-            options={[{ value: 'none' as const, label: COPY.shape.none }, ...FAMILIES.filter(f => f.id !== shape.primary).map(f => ({ value: f.id, label: f.name }))]}
+            options={[{ value: 'none' as const, label: COPY.shape.none }, ...PICKER_FAMILIES.filter(f => f.id !== shape.primary).map(f => ({ value: f.id, label: f.name }))]}
             onChange={v => setShape(v === 'none' ? { secondary: null } : { secondary: v, blend: shape.secondary ? shape.blend : 0.5 })} />
           {second && (
             <>

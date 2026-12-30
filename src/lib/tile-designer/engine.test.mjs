@@ -228,16 +228,20 @@ test('the outline code the controls use brings no three.js with it', async () =>
   const { readFileSync } = await import('node:fs')
   const seen = new Set()
   const walk = file => {
-    if (seen.has(file)) return
-    seen.add(file)
-    const source = readFileSync(new URL(file, import.meta.url), 'utf8')
+    if (seen.has(file.href)) return
+    seen.add(file.href)
+    const source = readFileSync(file, 'utf8')
     for (const [, type, from] of source.matchAll(/^(?:import|export)( type)?[^\n]* from '([^']+)'/gm)) {
       if (type) continue
-      assert.notEqual(from, 'three', file)
-      if (from.startsWith('./')) walk(/\.[a-z]+$/.test(from) ? from : from + '.ts')
+      assert.notEqual(from, 'three', file.href)
+      if (from.startsWith('./') || from.startsWith('../')) {
+        walk(new URL(/\.[a-z]+$/.test(from) ? from : from + '.ts', file))
+      }
     }
   }
-  for (const file of ['./outline.ts', './heightfield.ts', './layout.ts', './steps.ts', './mouldCheck.ts', './share.ts', './copy.ts']) walk(file)
+  for (const file of ['./outline.ts', './heightfield.ts', './layout.ts', './steps.ts', './mouldCheck.ts', './share.ts', './copy.ts']) {
+    walk(new URL(file, import.meta.url))
+  }
   const [solid, outline] = await Promise.all([import('./geometry.ts'), import('./outline.ts')])
   for (const name of Object.keys(outline)) assert.equal(solid[name], outline[name], name)
 })
