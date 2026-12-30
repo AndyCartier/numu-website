@@ -119,12 +119,15 @@ test('a brief without the current design terms is refused before storage or mail
 })
 
 test('the lead records the terms version, and showing the design only when agreed', async () => {
-  for (const [mayShow, line] of [[true, /Show publicly: YES/], [undefined, /Show publicly: NO/], ['yes', /Show publicly: NO/]]) {
+  for (const [mayShow, line] of [[true, 'MAY PUBLISH'], [undefined, 'DO NOT PUBLISH'], ['yes', 'DO NOT PUBLISH']]) {
     const w = world()
     assert.equal((await send(POST, { ...brief, mayShow })).status, 200)
     assert.ok(w.rows[0].notes.includes(`Design terms: accepted, version ${DESIGN_TERMS_VERSION}`))
-    assert.match(w.rows[0].notes, line)
-    assert.match(w.sent[0].text, line)
+    assert.ok(w.rows[0].notes.startsWith(`${line}. `))
+    assert.ok(w.sent[0].subject.startsWith(`${line} | New tile brief`))
+    assert.ok(w.sent[0].text.includes(`${line}. `) && w.sent[0].html.includes(`${line}. `))
+    assert.ok(w.sent[0].attachments.every(a => a.filename.startsWith('DO-NOT-PUBLISH-') === (line === 'DO NOT PUBLISH')))
+    assert.doesNotMatch(w.sent[1].subject + w.sent[1].html + w.sent[1].text, /PUBLISH/)
   }
 })
 
@@ -135,10 +138,10 @@ test('a brief is stored with its permission, then NUMU and the visitor are email
   const row = w.rows[0]
   assert.equal(row.source, 'website-project')
   assert.equal(row.email, 'layla@studio.example')
-  assert.match(row.notes, /^Website request: tile_brief\. Page source tag: tile-designer\. Submitted \S+Z\. Permission: reply to this request only\./)
+  assert.match(row.notes, /^DO NOT PUBLISH\. .*\nWebsite request: tile_brief\. Page source tag: tile-designer\. Submitted \S+Z\. Permission: reply to this request only\./)
   assert.match(row.notes, /City: Dubai/)
   const [team, visitor] = w.sent
-  assert.equal(team.subject.startsWith("New tile brief: Layla O'Neil, Hospitality, Dubai, study "), true)
+  assert.equal(team.subject.startsWith("DO NOT PUBLISH | New tile brief: Layla O'Neil, Hospitality, Dubai, study "), true)
   for (const part of ["Name: Layla O'Neil", 'Company: Studio <b>', 'Project: Hospitality', 'City: Dubai', 'Timing: Within 3 months', 'Wall entered: 3 × 2.4 m:', 'Open the design: https://', 'Permission: reply', 'Saved as lead: yes']) assert.ok(team.text.includes(part), part)
   assert.ok(!team.html.includes('Studio <b>') && team.html.includes('Studio &lt;b&gt;'))
   checkLinks(visitor)
@@ -157,11 +160,11 @@ test('lead notes are one labelled fact per line, in a fixed order, with empty fa
   const w = world()
   await send(POST, { ...brief, mould: { ok: true }, name: 'Omar Invented', email: 'omar@atelier.example', company: 'Invented Atelier' })
   await send(POST, { ...brief, mould: { ok: true }, name: 'Nadia Invented', email: 'nadia.invented@gmail.com', company: '', phone: '', timing: '', message: '' })
-  const labels = row => row.notes.split('\n').slice(1).map(line => line.split(':')[0])
-  assert.deepEqual(labels(w.rows[0]), ['Name', 'Company', 'Email', 'Phone', 'City', 'Project', 'Wall size', 'Wall entered', 'Timing', 'Design', 'Message', 'Design terms', 'Show publicly', 'Design link'])
+  const labels = row => row.notes.split('\n').slice(2).map(line => line.split(':')[0])
+  assert.deepEqual(labels(w.rows[0]), ['Name', 'Company', 'Email', 'Phone', 'City', 'Project', 'Wall size', 'Wall entered', 'Timing', 'Design', 'Message', 'Design terms', 'Design link'])
   assert.equal(w.rows[0].company, 'Invented Atelier')
   assert.match(w.rows[0].notes, /\nMessage: Lobby wall behind the desk\n/)
-  assert.deepEqual(labels(w.rows[1]), ['Name', 'Email', 'City', 'Project', 'Wall size', 'Wall entered', 'Design', 'Design terms', 'Show publicly', 'Design link'])
+  assert.deepEqual(labels(w.rows[1]), ['Name', 'Email', 'City', 'Project', 'Wall size', 'Wall entered', 'Design', 'Design terms', 'Design link'])
   assert.equal(w.rows[1].company, 'Unknown (website request)')
   assert.ok(!w.rows[1].notes.includes('not given'))
   // The team email reads in the same order.

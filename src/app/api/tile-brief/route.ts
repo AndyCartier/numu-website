@@ -6,7 +6,7 @@ import { FOUNDER_FROM, NOTIFY_FROM, logEmailError, notificationHeaders } from '@
 import { recordLead } from '@/lib/leads'
 import { enforceRateLimit, readJsonObject, requestErrorResponse } from '@/lib/requestSecurity'
 import { BRIEF_OPTIONS, designLink, sanitizeDesign } from '@/lib/tile-designer/share'
-import { CID_CARD, CID_ROOM, CID_TILE, briefNotes, buildNumuEmail, buildVisitorEmail, cardFileName, type CleanBrief } from '@/lib/tile-designer/briefEmail'
+import { CID_CARD, CID_ROOM, CID_TILE, briefNotes, buildNumuEmail, buildVisitorEmail, cardFileName, teamFileName, type CleanBrief } from '@/lib/tile-designer/briefEmail'
 import { DESIGN_TERMS_VERSION } from '@/lib/tile-designer/designTerms'
 import { drawTile } from '@/lib/tile-designer/tilePicture'
 import type { FinishId, MouldReport } from '@/lib/tile-designer/types'
@@ -143,8 +143,8 @@ export async function POST(req: Request) {
   const id = randomUUID()
   const inline = [
     // The tile image is the specimen card, named by the design's study code.
-    { filename: cardFileName(design), content: tile, contentType: 'image/jpeg', contentId: CID_CARD },
-    { filename: 'room.jpg', content: room, contentType: 'image/jpeg', contentId: CID_ROOM },
+    { filename: teamFileName(brief, cardFileName(design)), content: tile, contentType: 'image/jpeg', contentId: CID_CARD },
+    { filename: teamFileName(brief, 'room.jpg'), content: room, contentType: 'image/jpeg', contentId: CID_ROOM },
   ]
   try {
     const result = await resend.emails.send({
@@ -154,7 +154,7 @@ export async function POST(req: Request) {
       subject: internal.subject,
       html: internal.html,
       text: internal.text,
-      attachments: [...inline, ...(photo ? [{ filename: 'photo.jpg', content: photo, contentType: 'image/jpeg' }] : [])],
+      attachments: [...inline, ...(photo ? [{ filename: teamFileName(brief, 'photo.jpg'), content: photo, contentType: 'image/jpeg' }] : [])],
       headers: notificationHeaders(id, 'tile_brief'),
       tags: [{ name: 'request_type', value: 'tile_brief' }],
     })

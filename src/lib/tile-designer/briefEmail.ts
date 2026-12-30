@@ -5,6 +5,7 @@ import { COPY, fill, specimenWords } from './copy'
 import { getFamily } from './families'
 import { fitWall } from './layout'
 import { greetingName } from './leadPack'
+import { publishBox, publishLine, publishMark } from './designTerms'
 import { studyCode } from './share'
 
 /** Server-validated brief. Built by the API route, never taken straight from the browser. */
@@ -43,6 +44,9 @@ export const CID_ROOM = 'room-image'
 export function cardFileName(d: TileDesign): string {
   return fill(COPY.brief.cardFile, { code: studyCode(d) })
 }
+
+/** NUMU's copies carry the mark in the file name, so a saved picture still says it. */
+export const teamFileName = (b: { mayShow: boolean }, file: string) => (b.mayShow ? file : `DO-NOT-PUBLISH-${file}`)
 
 /** What the form tells the visitor. Stored with the lead and shown in the notification, as the contact route does. */
 export const BRIEF_PERMISSION = 'reply to this request only'
@@ -177,7 +181,6 @@ function briefFacts(b: CleanBrief): [string, string][] {
     ['Design', `${words.name}, ${words.values.split(COPY.label.sep).join(', ')}, study ${studyCode(b.design)}`],
     ['Message', b.message],
     ['Design terms', `accepted, version ${b.designTerms}`],
-    ['Show publicly', b.mayShow ? 'YES, with their name' : 'NO, do not post or publish'],
   ]
   return rows.filter(([, v]) => v)
 }
@@ -186,7 +189,7 @@ function briefFacts(b: CleanBrief): [string, string][] {
 export function buildNumuEmail(b: CleanBrief, recorded: boolean | null = null): BuiltEmail {
   const name = b.name.replace(/[\r\n]+/g, ' ')
   const code = studyCode(b.design)
-  const subject = fill(COPY.email.teamSubject, { name, place: [b.projectType, b.location].filter(Boolean).join(', '), code }).slice(0, 200)
+  const subject = `${publishMark(b.mayShow)} | ${fill(COPY.email.teamSubject, { name, place: [b.projectType, b.location].filter(Boolean).join(', '), code })}`.slice(0, 200)
   const wall = coverage(b.design, b.wallMm, b.finishMap.counts)
   const phone = b.phone.replace(/[^\d+]/g, '')
   const link = (href: string, text: string) => `<a href="${esc(href)}" style="color:#1a1714;">${esc(text)}</a>`
@@ -212,7 +215,7 @@ export function buildNumuEmail(b: CleanBrief, recorded: boolean | null = null): 
     ? `${heading('Finish map')}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;border-collapse:collapse;">${grid.map(row => `<tr>${row.map(cellHtml).join('')}</tr>`).join('')}</table><p style="margin:8px 0 0;font-size:13px;line-height:19px;color:#62584d;${font}">W white, O orange, B brown. The top row is the top of the wall.</p>`
     : ''
   const img = (cid: string, alt: string) => `<img src="cid:${cid}" width="260" alt="${esc(alt)}" style="width:260px;max-width:100%;height:auto;border:0;margin:0 8px 12px 0;vertical-align:top;">`
-  const files = `Attached: ${cardFileName(b.design)}, room.jpg${b.hasPhoto ? ', and the visitor’s wall photo, photo.jpg' : ''}.`
+  const files = `Attached: ${teamFileName(b, cardFileName(b.design))}, ${teamFileName(b, 'room.jpg')}${b.hasPhoto ? `, and the visitor’s wall photo, ${teamFileName(b, 'photo.jpg')}` : ''}.`
 
   const summary = [b.projectType, b.location, b.wallSize, timingLabel(b.timing)].filter(Boolean).join(', ')
   return {
@@ -220,7 +223,7 @@ export function buildNumuEmail(b: CleanBrief, recorded: boolean | null = null): 
     ...visitorEmail({
       preview: esc(summary),
       title: esc(`New tile brief from ${name}`),
-      paragraphs: ['Reply to this email to answer them directly. They were told: “We’ll review your design and reply with next steps.”'],
+      paragraphs: [publishBox(b.mayShow), 'Reply to this email to answer them directly. They were told: “We’ll review your design and reply with next steps.”'],
       facts,
       button: { label: 'Open the design', href: esc(b.designLink) },
       after: [`${img(CID_CARD, fill(COPY.email.cardAlt, { code }))}${img(CID_ROOM, 'The tiles on a wall')}<br>${files}`],
@@ -240,6 +243,7 @@ export function buildNumuEmail(b: CleanBrief, recorded: boolean | null = null): 
 /** The lead row's notes: the first line the contact route writes, then one labelled fact per line. */
 export function briefNotes(b: CleanBrief, submittedAt = new Date()): string {
   return [
+    publishLine(b.mayShow),
     `Website request: tile_brief. Page source tag: tile-designer. Submitted ${submittedAt.toISOString()}. Permission: ${BRIEF_PERMISSION}.`,
     ...briefFacts(b).map(([k, v]) => `${k}: ${v.replace(/\s*\n\s*/g, ' ')}`),
     ...(b.mould.ok ? [] : ['Mould check: OUTSIDE LIMITS, review before quoting']),

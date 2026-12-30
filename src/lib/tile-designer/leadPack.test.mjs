@@ -84,7 +84,7 @@ test('the pack email says visualisation study and carries both links', () => {
   const notes = P.leadNotes(lead)
   assert.match(notes, /email only, no brief/)
   assert.match(notes, /Role: An architect/)
-  assert.match(notes, /^Website request: tile_pack\. .*Permission: one email with the design/)
+  assert.match(notes, /^DO NOT PUBLISH\. .*\nWebsite request: tile_pack\. .*Permission: one email with the design/)
 })
 
 test('the design sheet is live independently of email in production', async () => {

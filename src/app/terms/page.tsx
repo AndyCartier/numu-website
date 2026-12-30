@@ -55,7 +55,7 @@ export default function TermsPage() {
         <section id="tile-designs" style={{ scrollMarginTop: '6rem' }}>
           <p className="numu-label">Tile Designs</p>
           <div className="numu-copy" style={{ display: 'grid', gap: '1em' }}>
-            <p>Draft for review. These terms apply when you send a design to NUMU from Design your tile.</p>
+            <p>Version of 30 December 2026. These terms apply when you send a design to NUMU from Design your tile.</p>
             <p><strong>What belongs to NUMU.</strong> The tool, its patterns and shapes, the files it makes, and any mould, tooling and manufacturing method. A tile made only with NUMU’s patterns and settings is a NUMU design. If you hold any economic right in that tile design, you transfer it to NUMU, worldwide and for the full term of protection, so NUMU can copy, adapt, make, sell, show and register it as part of its products and services.</p>
             <p><strong>What stays yours.</strong> Anything you draw or add yourself. For that part, you give NUMU a non-exclusive, free licence, worldwide and for the full term of protection, to copy, adapt, make and sell tiles based on it, and to use it to review your request, make samples and develop its products. This does not cover your logo, brand name or photos, which NUMU only uses to answer your request.</p>
             <p><strong>Your confirmation.</strong> What you draw or add is your own work, or you have permission to use it, and it copies no one else’s design, artwork or logo.</p>

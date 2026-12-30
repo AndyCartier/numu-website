@@ -2,6 +2,7 @@ import { visitorEmail } from '../growEmails'
 import { designFacts, esc, tileFigure, type BuiltEmail } from './briefEmail'
 import { COPY, fill } from './copy'
 import { PACK_PERMISSION, packFacts, type CleanLead } from './leadPack'
+import { publishBox, publishMark } from './designTerms'
 import { studyCode } from './share'
 
 const M = COPY.lead.mail
@@ -33,11 +34,11 @@ export function buildPackEmail(lead: CleanLead, withPicture = true): BuiltEmail 
 export function buildPackTeamEmail(lead: CleanLead): BuiltEmail {
   const code = studyCode(lead.design)
   return {
-    subject: fill(COPY.email.packTeamSubject, { email: lead.email, code }).slice(0, 200),
+    subject: `${publishMark(false)} | ${fill(COPY.email.packTeamSubject, { email: lead.email, code })}`.slice(0, 200),
     ...visitorEmail({
       preview: 'Email only, no brief yet.',
       title: 'Someone asked for their tile design by email',
-      paragraphs: ['Email only, no brief yet. Reply to this email to answer them directly.'],
+      paragraphs: [publishBox(false), 'Email only, no brief yet. Reply to this email to answer them directly.'],
       facts: [
         ['Email', `<a href="mailto:${esc(lead.email)}" style="color:#1a1714;">${esc(lead.email)}</a>`],
         ['Name', esc(lead.name || 'not given')], ['Role', esc(lead.role || 'not given')],

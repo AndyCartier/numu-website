@@ -1,3 +1,4 @@
+import { publishLine } from './designTerms'
 import { emailDomain } from '../leads'
 import type { FinishId, FinishMix, TileDesign } from './types'
 import { COPY, fill, specimenWords } from './copy'
@@ -94,6 +95,7 @@ export const PACK_PERMISSION = 'one email with the design and replies to it, no 
 /** The lead row's notes, the way the brief route writes its own. */
 export function leadNotes(lead: CleanLead, submittedAt = new Date()): string {
   return [
+    publishLine(false),
     `Website request: tile_pack. Page source tag: tile-designer. Submitted ${submittedAt.toISOString()}. Permission: ${PACK_PERMISSION}.`,
     'Tile design pack (email only, no brief)',
     ...([['Name', lead.name], ['Company', emailDomain(lead.email)], ['Role', lead.role]] as const).filter(([, v]) => v).map(([k, v]) => `${k}: ${v.replace(/\s*\n\s*/g, ' ')}`),
