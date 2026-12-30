@@ -1,11 +1,13 @@
 /* Only the inline storage check can reveal the intro before hydration. */
-.td-teaser { display: none; }
+.td-teaser, .td-page > .numu-subpage-nav:not(.is-dark) { display: none; }
 .td-page:has(script[data-intro] ~ .td-teaser, .td-teaser[data-ready]) {
+  --td-paper: #f0eadf; /* the film's own paper */
   background: var(--td-paper);
   color: var(--td-paper-ink);
   color-scheme: light;
 }
-.td-page:has(script[data-intro] ~ .td-teaser, .td-teaser[data-ready]) > :is(.numu-subpage-nav, .td-header, .td-shell) { display: none; }
+.td-page:has(script[data-intro] ~ .td-teaser, .td-teaser[data-ready]) > :is(.is-dark, .td-header, .td-shell) { display: none; }
+.td-page:has(script[data-intro] ~ .td-teaser, .td-teaser[data-ready]) > .numu-subpage-nav:not(.is-dark) { display: flex; background: var(--td-paper) !important; }
 
 script[data-intro] ~ .td-teaser, .td-teaser[data-ready] {
   --td-on: var(--td-paper-ink);
@@ -15,7 +17,7 @@ script[data-intro] ~ .td-teaser, .td-teaser[data-ready] {
   grid-template-rows: minmax(0, 1fr) auto auto auto;
   align-items: center;
   column-gap: 12px;
-  block-size: 100svh;
+  block-size: calc(100svh - var(--td-nav));
   min-block-size: 340px;
   padding: 0 16px max(16px, env(safe-area-inset-bottom));
 }
@@ -53,7 +55,7 @@ script[data-intro] ~ .td-teaser, .td-teaser[data-ready] {
 
 @media (min-width: 900px), (min-width: 660px) and (orientation: landscape) {
   script[data-intro] ~ .td-teaser, .td-teaser[data-ready] {
-    grid-template-columns: min(80svh, 50vw) minmax(0, 1fr) max-content max-content minmax(0, 1fr);
+    grid-template-columns: min(80svh - .8 * var(--td-nav), 50vw) minmax(0, 1fr) max-content max-content minmax(0, 1fr);
     grid-template-rows: 1fr auto auto auto 1fr;
     padding: 0;
   }
@@ -62,4 +64,9 @@ script[data-intro] ~ .td-teaser, .td-teaser[data-ready] {
   .td-teaser p { grid-area: 3 / 3 / 4 / 5; max-inline-size: min(36vw, 34ch); margin: 20px 0 36px; font-size: clamp(16px, 1.5vw, 22px); line-height: 1.45; }
   .td-teaser .td-primary { grid-area: 4 / 3; padding-inline: 32px; }
   .td-teaser-toggle { grid-area: 4 / 4; justify-self: start; }
+}
+
+/* The analytics question sits at the bottom of the window, on a phone over the Start button. Here it moves to the top. */
+@media (max-width: 899px) {
+  body:has(script[data-intro] ~ .td-teaser, .td-teaser[data-ready]) .numu-consent { bottom: auto; top: 60px; }
 }

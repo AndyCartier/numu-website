@@ -78,7 +78,8 @@ export default async function DesignYourTilePage({ searchParams }: { searchParam
       <Suspense fallback={<div className="td-shell-fallback">{COPY.loading}</div>}>
         {direct
           ? <TileDesignerLoader words={SHELL_WORDS} />
-          : <TileIntro title={COPY.title} teaser={COPY.teaser} words={SHELL_WORDS} savedKey={SAVED_KEY} />}
+          : <TileIntro title={COPY.title} teaser={COPY.teaser} words={SHELL_WORDS} savedKey={SAVED_KEY}
+              nav={<SubpageNav currentPath="/design-your-tile" />} />}
       </Suspense>
     </main>
   )
