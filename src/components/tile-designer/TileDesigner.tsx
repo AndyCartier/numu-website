@@ -1,5 +1,6 @@
 'use client'
 
+import { TileAnalytics } from './TileAnalytics'
 import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { FamilyId, FinishId, ShapeSpec, SizeSpec, TileDesign, WallCell, WallSpec } from '@/lib/tile-designer/types'
 import { checkPlate, type PlateIndex, type WallPlate } from '@/lib/tile-designer/plate'
@@ -639,6 +640,7 @@ export default function TileDesigner() {
     }
   }, [preparing, wallGeo, roomLayout, roomFinishes, roomPlate])
   return (
+    <TileAnalytics chapter={chapter}>
     <section className="td-shell td-studio" aria-label={COPY.eyebrow}>
       <div ref={stageRef} className="td-stage" data-intro={intro.phase} data-view={view} data-mixing={chapter === 'finish' && mixing}>
         <div className={`td-viewport${tapOn ? ' is-tap' : ''}`} onPointerDown={onStageDown} onPointerMove={onStageMove}
@@ -796,5 +798,6 @@ export default function TileDesigner() {
         <ChapterCue active={chapter} jump={jump} confirm={confirmPhoto} />
       </div>
     </section>
+    </TileAnalytics>
   )
 }

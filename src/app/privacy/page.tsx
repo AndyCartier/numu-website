@@ -56,7 +56,7 @@ export default function PrivacyPage() {
         <section id="analytics" style={{ borderTop: '1px solid rgba(26,23,20,0.12)', paddingTop: '2rem', marginTop: '2rem' }}>
           <p className="numu-label">Analytics</p>
           <p className="numu-copy">
-            We use Google Analytics to see which pages are read and which forms are sent. It sets cookies and shares technical data with Google, such as your browser, approximate location and the pages you visit. We do not send Google your email address, name or message, and advertising features are off. Visitors in Europe are asked first. Everyone can switch it off here.
+            We use Google Analytics to see which pages are read and which forms are sent. In the tile designer, we count which steps you pause on, whether you start a photo, mark a wall or add an object, and which forms you start and send, without sharing your photo or form entries with Google. It sets cookies and shares technical data with Google, such as your browser, approximate location and the pages you visit. We do not send Google your email address, name or message, and advertising features are off. Visitors in Europe are asked first. Everyone can switch it off here.
           </p>
           <AnalyticsSwitch />
         </section>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTileTracker } from './TileAnalytics'
 import { Options, Reset } from './Options'
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { COPY as ALL, fill } from '@/lib/tile-designer/copy'
@@ -66,6 +67,7 @@ function wallOption(mm: Props['wallMm']): string {
 }
 
 export default function TileBriefForm({ getDesignParts, getCard, card, photoId, photoOnWall = false, getThumb, backToPhoto, room = null, shareLink, packLink, wallMm, onName, onSent, className }: Props) {
+  const trackTile = useTileTracker()
   const id = useId()
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [errors, setErrors] = useState<Errors>({})
@@ -178,9 +180,12 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
       const response = await fetch('/api/tile-brief', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       if (response.ok) {
         const r = await response.json().catch(() => ({}))
+        if (r?.ok === true) trackTile('tile_form', 'brief', 'sent')
         setCopySent(r.copySent === true); setSentTo(values.email); setStatus('sent'); onSent?.()
         // copySent is only in the answer when a real brief was accepted (not for the honeypot).
-        if (typeof r.copySent === 'boolean') trackLead('project', 'tile-designer')
+        if (typeof r.copySent === 'boolean') {
+          try { trackLead('project', 'tile-designer') } catch { /* A blocked tag cannot undo a successful brief. */ }
+        }
         return
       }
       const result = await response.json().catch(() => ({}))
@@ -239,7 +244,9 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
 
   return (
     <>
-    <form ref={formRef} onSubmit={submit} noValidate aria-busy={status === 'sending'} aria-describedby={`${id}-note`} aria-labelledby={`${id}-title`} className={`td-form ${className ?? ''}`}>
+    <form onFocus={e => {
+      if (e.target.matches('input[name]:not([aria-hidden]), select[name], textarea[name]')) trackTile('tile_form', 'brief', 'opened')
+    }} ref={formRef} onSubmit={submit} noValidate aria-busy={status === 'sending'} aria-describedby={`${id}-note`} aria-labelledby={`${id}-title`} className={`td-form ${className ?? ''}`}>
       <div className="td-send-head">
         {cardImg('td-card-thumb', 128, 160)}
         <div>

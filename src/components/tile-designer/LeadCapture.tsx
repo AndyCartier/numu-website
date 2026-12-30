@@ -1,5 +1,6 @@
 'use client'
 
+import { useTileTracker } from './TileAnalytics'
 import { useEffect, useId, useRef, useState } from 'react'
 import { COPY as ALL, fill } from '@/lib/tile-designer/copy'
 import { LEAD_CHANGES_BEFORE_OFFER, LEAD_CHANGE_GAP_MS, LEAD_FLAGS } from '@/lib/tile-designer/leadFlags'
@@ -63,6 +64,7 @@ type Props = {
 }
 
 export default function LeadCapture({ offer, variant, getPack, getCard, card, room, onToBrief }: Props) {
+  const trackTile = useTileTracker()
   const id = useId()
   const [open, setOpen] = useState(variant === 'full')
   const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle')
@@ -139,6 +141,7 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
       const response = await fetch('/api/tile-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       if (response.ok) {
         const r = await response.json().catch(() => ({}))
+        if (r?.ok === true) trackTile('tile_form', 'email', 'sent')
         const origin = window.location.origin
         justSent.current = true
         // Both forms collapse together. Keep Room above the viewport and Send under the pointer.
@@ -161,7 +164,9 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
 
   const opt = <span className="td-field-opt">{COPY.optional}</span>
   return (
-    <form ref={variant === 'full' ? offer.roomForm : undefined} className="td-lead" onSubmit={submit} noValidate aria-busy={status === 'sending'} aria-labelledby={`${id}-title`}>
+    <form onFocus={e => {
+      if (e.target.matches('input[name]:not([aria-hidden]), select[name], textarea[name]')) trackTile('tile_form', 'email', 'opened')
+    }} ref={variant === 'full' ? offer.roomForm : undefined} className="td-lead" onSubmit={submit} noValidate aria-busy={status === 'sending'} aria-labelledby={`${id}-title`}>
       <div className="td-lead-head">
         {cardReady
           // eslint-disable-next-line @next/next/no-img-element

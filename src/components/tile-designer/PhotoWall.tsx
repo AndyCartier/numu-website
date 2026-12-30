@@ -1,5 +1,6 @@
 'use client'
 
+import { useTileTracker } from './TileAnalytics'
 import {
   forwardRef,
   useCallback,
@@ -151,6 +152,7 @@ async function decodeFile(file: File): Promise<CanvasImageSource & { width: numb
 }
 
 const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall(props, ref) {
+  const trackTile = useTileTracker()
   const { className, onAction } = props
 
   const [step, setStep] = useState<Step>('upload')
@@ -383,13 +385,14 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       historyRef.current = []
       setCanUndo(false)
       setStep('place')
+      trackTile('tile_wall', 'photo_started')
     } catch {
       if (pick !== pickRef.current) return
       // iPhone photos (HEIC) open in Safari but not in most other browsers.
       const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)
       setError(heic ? T.heicPhoto : T.badPhoto)
     }
-  }, [setBlob, cancelPicker])
+  }, [setBlob, cancelPicker, trackTile])
 
   // ---- corners ------------------------------------------------------------------------------
 
@@ -515,6 +518,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     }
     setPaintOn(false)
     setStep('objects')
+    trackTile('tile_wall', 'wall_marked')
   }
 
   const backToCorners = () => {
@@ -646,6 +650,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     } else {
       maskRef.current?.endStroke()
       eraser.current?.endStroke(false)
+      if (!erase && maskRef.current?.hasPaint) trackTile('tile_wall', 'object_added')
       record(true)
     }
     refreshPaint()
@@ -670,6 +675,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     if (shape) next[index] = shape
     else next.splice(index, 1)
     setShapes(next)
+    if (next.length > shapes.length) trackTile('tile_wall', 'object_added')
     select(shape ? index : -1)
     announce(note)
     requestRedraw()
