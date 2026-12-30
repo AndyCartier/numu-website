@@ -32,6 +32,7 @@ import { FRAME_FADE_MM, MOULD, shapeBorderMm } from './limits'
 import { checkMould, inwardDistance, measureFeatures, surfaceStats } from './mouldCheck'
 import { hash2i, makeSoftField, mulberry32 } from './noise'
 import { patternField } from './patterns/field'
+import { builderField } from './builder'
 import { drawingField } from './drawing/field'
 import { isNewFamily, type NewFamilyId } from './patterns/ids'
 import { arcCounts, cellGrids, cofferGrids, cofferInset, cushionCounts, hexGroups, isHoneycomb, quarterGrids, ribCounts, ribDirections, ribSpan, rung, type GridCount } from './steps'
@@ -1343,7 +1344,7 @@ function cofferPockets(ct: Record<string, number>, cx: Ctx): Resolved {
 }
 
 /** Version 4 controls: every slider position is one drawn pattern, never a mix of two. Whole counts come from steps.ts. */
-function steppedFamily(id: Exclude<FamilyId, NewFamilyId | 'drawn'>, ct: Record<string, number>, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
+function steppedFamily(id: Exclude<FamilyId, NewFamilyId | 'drawn' | 'custom'>, ct: Record<string, number>, cx: Ctx, zoneAt: (x: number, y: number) => number): Resolved {
   switch (id) {
     case 'pillow': {
       const count = rung(cushionCounts(cx), ct.cushions)
@@ -1373,10 +1374,11 @@ const PATTERN_BOLD = 1.4
 
 function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: number, y: number) => number, cellMm = 2.5): Resolved {
   const ct = controlsFor(shape, id)
-  if (id === 'drawn' || isNewFamily(id)) {
+  if (id === 'drawn' || id === 'custom' || isNewFamily(id)) {
     const outline = cx.hex ? 'hexagon' : cx.W === cx.H ? 'square' : 'rectangle'
     const tile: SizeSpec = { outline, widthMm: cx.W, heightMm: cx.H }
-    const field = id === 'drawn' ? drawingField(shape.drawing, tile, cellMm) : patternField(id, tile, cx.seed, ct)
+    const field = id === 'custom' ? builderField(shape.recipe, tile)
+      : id === 'drawn' ? drawingField(shape.drawing, tile, cellMm) : patternField(id, tile, cx.seed, ct)
     return {
       params: ct,
       ampMm: field.depthMm * PATTERN_BOLD,
@@ -1727,6 +1729,25 @@ function hexPatternCell(half: number, requested: number) {
   return half / rows
 }
 
+// A sloping edge crosses different fractions of a cell on its two sides.
+// Fit one line to each pair of row segments used by bilinear sampling.
+function joinHexRows(data: Float32Array, nx: number, pad: number, period: number) {
+  const centre = (nx - 1) / 2
+  const half = period / 2, shift = half * SQRT3
+  for (let j = 0; j < period; j++) {
+    const right = (pad + j) * nx, left = (pad + (j + half) % period) * nx
+    const x = centre + (period - Math.abs(j - half)) / SQRT3
+    const lo = Math.floor(x - 1 / SQRT3), hi = Math.ceil(x + 1 / SQRT3)
+    const start = Math.floor(x - shift - 1 / SQRT3), end = Math.ceil(x - shift + 1 / SQRT3)
+    const low = Math.min(lo, start + shift), high = Math.max(hi, end + shift)
+    const a = (data[right + lo] + data[left + start]) / 2
+    const b = (data[right + hi] + data[left + end]) / 2
+    const slope = (b - a) / (high - low)
+    for (let i = lo; i <= hi; i++) data[right + i] = a + slope * (i - low)
+    for (let i = start; i <= end; i++) data[left + i] = a + slope * (i + shift - low)
+  }
+}
+
 // Interpolate after the radius and width filters. Two nearby inputs can
 // otherwise land on different passes. Keep presets and whole counts exact.
 const tenths = Array.from({ length: 11 }, (_, i) => i / 10)
@@ -1860,13 +1881,14 @@ function buildFiltered(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: numbe
   const continuous = shape.reliefVersion !== undefined
   const secondary = sec && !(blend <= 0 && (mode === 'fade' || continuous)) ? shape.secondary : null
   const drawn = shape.primary === 'drawn'
-  const pattern = drawn || isNewFamily(shape.primary) || (!!secondary && isNewFamily(secondary))
+  const custom = shape.primary === 'custom'
+  const pattern = custom || drawn || isNewFamily(shape.primary) || (!!secondary && isNewFamily(secondary))
   // Whirl, Drops and Target petals continue into the padding without repeating.
   const repeat = (!drawn || !!shape.drawing?.wrap) && shape.primary !== 'whirl' && shape.primary !== 'drops' && shape.primary !== 'petals' &&
     secondary !== 'whirl' && secondary !== 'drops' && secondary !== 'petals'
   const flush = cx.borderMm === 0
   const unit = cx.hex ? cx.spanY : gcdMm(cx.W, cx.H)
-  const c = flush && cx.hex && repeat && (drawn || isNewFamily(shape.primary))
+  const c = flush && cx.hex && repeat && (custom || drawn || isNewFamily(shape.primary))
     ? hexPatternCell(unit, requested)
     : flush && unit ? unit / Math.ceil(unit / requested) : requested
   const pad = flush ? Math.ceil(64 / c) : 0
@@ -2012,6 +2034,7 @@ function buildFiltered(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: numbe
       // Discard filter end effects before measuring. Repeat the central
       // samples exactly wherever the translation is a whole grid step.
       const periodY = Math.round(cx.H / c), periodX = Math.round(cx.spanX / c)
+      if (custom && cx.hex) joinHexRows(w, nx, pad, periodY)
       for (let j = 0; j < ny; j++) {
         const row = pad + ((j - pad) % periodY + periodY) % periodY
         for (let i = 0; i < nx; i++) {
@@ -2046,7 +2069,7 @@ function buildFiltered(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: numbe
     lastBuildStats.attempts = pass - firstPass + 1
     lastBuildStats.last = `feat ${feat.minFeatureMm.toFixed(2)} ${feat.minKind} cvx ${surf.minConvexRadiusMm.toFixed(2)} ccv ${surf.minConcaveRadiusMm.toFixed(2)} edge ${surf.minEdgeFilletMm.toFixed(2)} slope ${surf.maxSlope.toFixed(2)}`
     const whisper = clamp(WHISPER_MM / (maxH * s), WHISPER_MIN, 0.65)
-    const f = (drawn || isNewFamily(shape.primary)) && !secondary
+    const f = (custom || drawn || isNewFamily(shape.primary)) && !secondary
       ? s * lerp(2 - PATTERN_BOLD, PATTERN_BOLD, depth) / PATTERN_BOLD
       : s * (continuous ? lerp(whisper, 1, depth * (1.3 - 0.3 * depth)) : depthFactor(maxH * s, depth))
     for (let k = 0; k < N; k++) w[k] = mask[k] ? w[k] * f : 0
@@ -2062,6 +2085,12 @@ function buildFiltered(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: numbe
       let settle = 0
       while (!withinLimits(sections(w), surface(w))) {
         blur3(w, nx, ny)
+        if (custom && flush) {
+          const period = Math.round(cx.H / c)
+          if (cx.hex) joinHexRows(w, nx, pad, period)
+          w.copyWithin((pad + period) * nx, pad * nx, (pad + 1) * nx)
+          if (!cx.hex) for (let j = 0; j < ny; j++) w[j * nx + nx - pad - 1] = w[j * nx + pad]
+        }
         const reduce = ++settle > 4 ? 0.9 : 1
         for (let k = 0; k < N; k++) w[k] = Math.min(env[k], reduce * w[k])
       }

@@ -42,7 +42,7 @@ export function ShapeControls({ shape, size, setShape, setControl, frameTouched,
     <>
       {children}
       <FamilyPicker value={fam.id} onChange={id => setShape(selectFamily(shape, id, frameTouched))} />
-      {fam.id !== 'drawn' && <>
+      {fam.id !== 'drawn' && fam.id !== 'custom' && <>
         {main?.input}
         <Options label="More shape options" count={more.length + 1} value={main?.summary ?? fam.name}>
           <Chips name={COPY.shape.presets} actions value={-1 as number}

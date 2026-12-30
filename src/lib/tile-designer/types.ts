@@ -6,9 +6,10 @@
  * Visitor-facing controls are normalised 0..1 and carry feel words, never numbers.
  */
 
+import type { Recipe } from './builder'
 import type { NewFamilyId } from './patterns/ids'
 
-export type FamilyId = 'pillow' | 'fluted' | 'terrace' | 'cell' | 'coffer' | 'arc' | 'voronoi' | 'quarter' | 'drawn' | NewFamilyId
+export type FamilyId = 'pillow' | 'fluted' | 'terrace' | 'cell' | 'coffer' | 'arc' | 'voronoi' | 'quarter' | 'drawn' | 'custom' | NewFamilyId
 export type OutlineId = 'square' | 'rectangle' | 'hexagon'
 export type FinishId = 'ivory' | 'rust' | 'dark'
 export type ArrangementMode = 'single' | 'checker' | 'scatter' | 'drift'
@@ -51,6 +52,7 @@ export type Drawing = {
 
 export type ShapeSpec = {
   drawing?: Drawing
+  recipe?: Recipe
   reliefVersion?: 4 | 5
   /** Omitted by older geometry callers, which use the default frame. */
   borderMm?: number

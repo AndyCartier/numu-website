@@ -1,0 +1,53 @@
+.td-build-body {
+  display: grid; flex: 1; min-block-size: 0;
+  grid-template-rows: minmax(150px, 1fr) min(510px, 63dvh);
+}
+.td-build-wall {
+  display: grid; place-items: center; container-type: size; overflow: hidden;
+  background: var(--td-well);
+}
+.td-build-wall > div { position: relative; }
+.td-build-wall canvas {
+  position: absolute; width: 100%; height: 100%; transform: scale(.987);
+  background: #c8c0b2; pointer-events: none;
+}
+.td-build-controls {
+  min-inline-size: 0; padding: 8px var(--draw-pad); overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-gutter: stable;
+}
+.td-build-steps, .td-build-actions { display: flex; gap: 4px; }
+.td-build-actions { margin-block-end: 8px; }
+.td-build-actions select, .td-build-actions .td-ghost {
+  flex: 1; min-inline-size: 44px; min-block-size: 44px; padding-inline: 5px;
+  color: var(--td-ink); background: var(--td-raised); border: none; border-radius: var(--td-r-ctl);
+  font: inherit; font-size: 14px; cursor: pointer;
+}
+.td-build-actions select { inline-size: 0; text-align: center; }
+.td-build-steps button {
+  flex: 1 0 auto; padding: 0 3px; border-block-end: 2px solid var(--td-line); font-size: 14px;
+}
+.td-build-steps [aria-pressed="true"] { border-color: currentColor; }
+.td-build-options {
+  display: grid; gap: 6px; margin-block: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 70px);
+}
+.td-build-options button {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
+  padding: 2px; font-size: 13px; border-radius: var(--td-r-item); border: 1px solid var(--td-line);
+}
+.td-build-options [aria-pressed="true"] { border-color: currentColor; background: var(--td-raised); }
+.td-build-options canvas { width: auto; height: auto; max-width: 90%; max-height: 40px; pointer-events: none; }
+.td-build-options p { grid-column: 1 / -1; align-self: center; margin: 0; font-size: 14px; }
+.td-build-range {
+  display: grid; align-items: center; grid-template-columns: 64px minmax(0, 1fr) 64px;
+  gap: 6px; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.td-build-range span { text-align: end; }
+.td-build-range input { touch-action: pan-y; }
+@media (min-width: 1200px) and (min-height: 580px) {
+  .td-build-body { grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 520px); grid-template-rows: 1fr; }
+  .td-build-controls { align-self: center; max-block-size: 100%; padding-inline: 20px; }
+}
+@media (max-width: 380px) {
+  .td-build-steps button, .td-build-actions .td-ghost, .td-build-actions select { font-size: 12px; }
+}

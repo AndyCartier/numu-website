@@ -102,7 +102,7 @@ export function FamilyPicker({ value, onChange }: { value: FamilyId; onChange: (
   const prefix = useId()
   const root = useRef<HTMLDivElement>(null)
   const [view, setView] = useState(() => ({ value, group: groupFor(value) }))
-  if (view.value !== value) setView({ value, group: value === 'drawn' ? view.group : groupFor(value) })
+  if (view.value !== value) setView({ value, group: value === 'drawn' || value === 'custom' ? view.group : groupFor(value) })
   const tabStop = view.group.ids.includes(value) ? value : view.group.ids[0]
 
   useEffect(() => {

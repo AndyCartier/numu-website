@@ -1,5 +1,6 @@
 'use client'
 
+import { BuildEntry } from './stage/BuildEntry'
 import { DrawEntry } from './stage/DrawEntry'
 import { drawingAtSize, fitDrawing } from '@/lib/tile-designer/drawing/fit'
 import { DRAW_COPY } from '@/lib/tile-designer/copyRound2'
@@ -279,8 +280,10 @@ export default function TileDesigner() {
   }, [roomId, rooms, lightId])
 
   const { shape, size, wall } = design
+  const [savedRecipe, setSavedRecipe] = useState<ShapeSpec['recipe']>()
   const [savedDrawing, setSavedDrawing] = useState<Drawing>()
   const setShape = (p: Partial<ShapeSpec>) => {
+    if (shape.recipe && p.primary && p.primary !== 'custom') setSavedRecipe(shape.recipe)
     if (shape.drawing && p.primary && p.primary !== 'drawn') setSavedDrawing(shape.drawing)
     setDesign(d => ({ ...d, shape: { ...d.shape, reliefVersion: 5, ...p } }))
   }
@@ -438,14 +441,15 @@ export default function TileDesigner() {
   const noticeAt = useRef(`${encodeDesign(start.design)}|${start.step}`)
   const designCode = useMemo(() => encodeDesign(design), [design])
   useEffect(() => { if (notice && noticeAt.current !== `${designCode}|${step}`) setNotice(null) }, [designCode, step]) // eslint-disable-line react-hooks/exhaustive-deps
-  const before = useRef<{ savedDrawing?: Drawing; frameTouched: boolean; design: TileDesign; chapter: ChapterId; visited: Set<Step>; dimensions: readonly [number, number]; autoFit: boolean; mixing: boolean } | null>(null)
+  const before = useRef<{ savedRecipe?: ShapeSpec['recipe']; savedDrawing?: Drawing; frameTouched: boolean; design: TileDesign; chapter: ChapterId; visited: Set<Step>; dimensions: readonly [number, number]; autoFit: boolean; mixing: boolean } | null>(null)
   const startAgain = () => {
-    before.current = { savedDrawing, frameTouched, design, chapter, visited, dimensions, autoFit, mixing }
+    before.current = { savedRecipe, savedDrawing, frameTouched, design, chapter, visited, dimensions, autoFit, mixing }
     handHistory.current = []
     setHandUndo(0)
     setHandFull(false)
     setSent(false)
     setFrameTouched(false)
+    setSavedRecipe(undefined)
     setSavedDrawing(undefined)
     setDesign(defaultDesign())
     setVisited(new Set<Step>(['shape']))
@@ -465,6 +469,7 @@ export default function TileDesigner() {
     setNotice(null)
     if (!b) return
     setFrameTouched(b.frameTouched)
+    setSavedRecipe(b.savedRecipe)
     setSavedDrawing(b.savedDrawing)
     setDesign(b.design)
     setVisited(b.visited)
@@ -600,8 +605,8 @@ export default function TileDesigner() {
       onToBrief={variant === 'alt' ? undefined : () => jump('send')} />
   )
   const defaults = defaultDesign()
-  const shapeOptions = ({ primary, secondary, blend, blendMode, controls, seed, drawing }: ShapeSpec) =>
-    ({ primary, secondary, blend, blendMode, controls, seed, drawing })
+  const shapeOptions = ({ primary, secondary, blend, blendMode, controls, seed, drawing, recipe }: ShapeSpec) =>
+    ({ primary, secondary, blend, blendMode, controls, seed, drawing, recipe })
   const finishOptions = ({ arrangement, finish, checker, mix, driftDirection, shuffleSeed, overrides }: WallSpec) =>
     ({ arrangement, finish, checker, mix, driftDirection, shuffleSeed, overrides })
   const resetFinish = () => {
@@ -739,6 +744,10 @@ export default function TileDesigner() {
                         <LateCloseUp ref={null} still={false} changed onStillSeen={skipIntro} geometry={geometry}
                           size={dSize} finish={tileFinish} seed={dShape.seed} refine={false} className="td-canvas" />
                       </DrawEntry>
+                      <BuildEntry size={size} shape={shape} frameTouched={frameTouched}
+                        recipe={shape.recipe ?? savedRecipe} choose={recipe => {
+                          if (recipe !== shape.recipe) setShape({ ...selectFamily(shape, 'custom', frameTouched), recipe })
+                        }} />
                     </ShapeControls>
                     <FirstFinish />
                   </>

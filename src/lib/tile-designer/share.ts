@@ -1,3 +1,4 @@
+import { grids, shapes, changes, layers, ranges, type Recipe, type Slider } from './builder'
 import { packDrawing, sanitizeDrawing, unpackDrawing } from './drawing/share'
 import { clampBorderMm, clampJointMm, MOULD } from './limits'
 import { handMap, PLAIN_WALL_MM } from './layout'
@@ -20,6 +21,7 @@ const OLD_FAMILIES: FamilyId[] = ['pillow', 'fluted', 'terrace', 'cell', 'coffer
 const FAMILIES: FamilyId[] = [...OLD_FAMILIES, 'voronoi', 'quarter']
 const ALL_FAMILIES: FamilyId[] = [...FAMILIES, ...NEW_FAMILY_IDS]
 const DRAW_FAMILIES: FamilyId[] = [...ALL_FAMILIES, 'drawn']
+const BUILD_FAMILIES: FamilyId[] = [...ALL_FAMILIES, 'custom']
 // A single flag byte outside the drawing range preserves an absent optional field.
 const NO_DRAWING = 'CA'
 const OUTLINES: OutlineId[] = ['square', 'rectangle', 'hexagon']
@@ -57,6 +59,37 @@ function int(v: unknown, min: number, max: number): number | null {
   return Math.min(max, Math.max(min, Math.round(n)))
 }
 
+function sanitizeRecipe(raw: unknown): Recipe | null {
+  if (!isRecord(raw) || !Array.isArray(raw.change) || raw.change.length > 2) return null
+  const grid = idx(grids, raw.grid), shape = idx(shapes, raw.shape), second = idx(layers, raw.second)
+  if (!grid || !shape || !second) return null
+  const change: Recipe['change'] = []
+  for (const key of raw.change) {
+    const item = idx(changes, key)
+    if (!item || change.includes(item)) return null
+    change.push(item)
+  }
+  const values = {} as Record<Slider, number>
+  for (const key of Object.keys(ranges) as Slider[]) {
+    const n = num(raw[key])
+    const [min, max] = ranges[key]
+    if (n === null || !Number.isInteger(n) || n < min || n > max) return null
+    values[key] = n
+  }
+  return { grid, shape, second, change, ...values }
+}
+
+function packRecipe(r: Recipe) {
+  return [grids.indexOf(r.grid), shapes.indexOf(r.shape), layers.indexOf(r.second),
+    r.spacing, r.turn, r.size, r.height, r.amount, ...r.change.map(c => changes.indexOf(c))]
+}
+
+function unpackRecipe(a: unknown) {
+  if (!Array.isArray(a) || a.length < 8 || a.length > 10 || !a.every(Number.isInteger)) return null
+  return { grid: grids[a[0]], shape: shapes[a[1]], second: layers[a[2]], spacing: a[3],
+    turn: a[4], size: a[5], height: a[6], amount: a[7], change: a.slice(8).map(i => changes[i]) }
+}
+
 function snapSize(v: unknown): number | null {
   const n = num(v)
   if (n === null) return null
@@ -75,9 +108,13 @@ export function sanitizeDesign(raw: unknown): TileDesign | null {
     if (!isRecord(shape) || !isRecord(size) || !isRecord(wall)) return null
 
     const drawn = raw.v === 3 && shape.primary === 'drawn'
+    const custom = raw.v === 3 && shape.primary === 'custom'
+    if (shape.secondary === 'custom' || (custom ? shape.secondary !== null : shape.recipe !== undefined)) return null
+    const recipe = custom ? sanitizeRecipe(shape.recipe) : undefined
+    if (recipe === null) return null
     if (shape.secondary === 'drawn' || (!drawn && shape.drawing !== undefined)) return null
-    const families = drawn ? DRAW_FAMILIES : raw.v === 3 ? ALL_FAMILIES : OLD_FAMILIES
-    const border = raw.v === 3 ? num(drawn && shape.borderMm === undefined ? 0 : shape.borderMm) : MOULD.borderMm
+    const families = custom ? BUILD_FAMILIES : drawn ? DRAW_FAMILIES : raw.v === 3 ? ALL_FAMILIES : OLD_FAMILIES
+    const border = raw.v === 3 ? num((custom || drawn) && shape.borderMm === undefined ? 0 : shape.borderMm) : MOULD.borderMm
     if (border === null) return null
     const borderMm = r3(clampBorderMm(border))
     const primary = idx(families, shape.primary)
@@ -96,7 +133,7 @@ export function sanitizeDesign(raw: unknown): TileDesign | null {
       if (!isRecord(values)) return null
       const clean: Record<string, number> = {}
       const keys = Object.keys(values)
-      if (keys.length > MAX_CONTROL_KEYS || (family === 'drawn' && keys.length)) return null
+      if (keys.length > MAX_CONTROL_KEYS || ((family === 'custom' || family === 'drawn') && keys.length)) return null
       for (const key of keys) {
         if (BLOCKED_KEYS.has(key) || !CONTROL_KEY.test(key)) return null
         const value = unit(values[key])
@@ -145,7 +182,7 @@ export function sanitizeDesign(raw: unknown): TileDesign | null {
 
     return {
       v: 3,
-      shape: { ...(drawing ? { drawing } : {}), ...(raw.v === 3 && (shape.reliefVersion === 4 || shape.reliefVersion === 5) ? { reliefVersion: shape.reliefVersion } : {}), borderMm, primary, secondary, blend, blendMode, controls, depth, softness, seed },
+      shape: { ...(recipe ? { recipe } : {}), ...(drawing ? { drawing } : {}), ...(raw.v === 3 && (shape.reliefVersion === 4 || shape.reliefVersion === 5) ? { reliefVersion: shape.reliefVersion } : {}), borderMm, primary, secondary, blend, blendMode, controls, depth, softness, seed },
       size: { outline, widthMm, heightMm },
       wall: { arrangement, finish, checker: [c0, c1], mix: { ivory: mw, rust: mo, dark: mb }, driftDirection, shuffleSeed, jointMm, overrides: hand },
     }
@@ -213,15 +250,17 @@ function hasNewFamily(shape: TileDesign['shape']) {
  * controls = [[family, [key, value, key, value ...]] ...]; overrides = flat [dc, dr, finish ...] (hand keys).
  * The original 24-slot version 6 is the short form for relief version 5.
  * Drawings use 26 slots with an explicit relief version and the stroke data.
+ * Version 7 uses the last slot for a pattern recipe.
  * Versions 1 and 2 omit borderMm. Version 1 uses absolute overrides [col, row, finish ...].
  */
 export function encodeDesign(d: TileDesign): string {
   const c = sanitizeDesign(d)
   if (!c) return ''
   const { shape, size, wall } = c
+  const custom = shape.primary === 'custom'
   const drawn = shape.primary === 'drawn'
-  const extended = drawn || hasNewFamily(shape)
-  const families = drawn ? DRAW_FAMILIES : extended ? ALL_FAMILIES : FAMILIES
+  const extended = custom || drawn || hasNewFamily(shape)
+  const families = custom ? BUILD_FAMILIES : drawn ? DRAW_FAMILIES : extended ? ALL_FAMILIES : FAMILIES
   const controls = families.filter(f => shape.controls[f]).map(f => {
     const flat: Array<string | number> = []
     for (const [k, v] of Object.entries(shape.controls[f]!)) flat.push(k, v)
@@ -233,7 +272,7 @@ export function encodeDesign(d: TileDesign): string {
     overrides.push(dc, dr, FINISHES.indexOf(f))
   }
   const packed: unknown[] = [
-    drawn ? 6 : extended ? 5 : shape.reliefVersion === 5 ? 6 : shape.reliefVersion ?? 3, families.indexOf(shape.primary), shape.secondary ? families.indexOf(shape.secondary) : -1, shape.blend, BLEND_MODES.indexOf(shape.blendMode),
+    custom ? 7 : drawn ? 6 : extended ? 5 : shape.reliefVersion === 5 ? 6 : shape.reliefVersion ?? 3, families.indexOf(shape.primary), shape.secondary ? families.indexOf(shape.secondary) : -1, shape.blend, BLEND_MODES.indexOf(shape.blendMode),
     shape.depth, shape.softness, shape.seed,
     OUTLINES.indexOf(size.outline), size.widthMm / 50, size.heightMm / 50,
     ARRANGEMENTS.indexOf(wall.arrangement), FINISHES.indexOf(wall.finish), FINISHES.indexOf(wall.checker[0]), FINISHES.indexOf(wall.checker[1]),
@@ -241,6 +280,7 @@ export function encodeDesign(d: TileDesign): string {
     controls, overrides, shape.borderMm,
   ]
   if (extended) packed.push(shape.reliefVersion ?? 3)
+  if (custom && shape.recipe) packed.push(packRecipe(shape.recipe))
   if (drawn) packed.push(shape.drawing ? packDrawing(shape.drawing, size) : NO_DRAWING)
   return toBase64Url(JSON.stringify(packed))
 }
@@ -253,13 +293,16 @@ export function decodeDesign(s: string): TileDesign | null {
     const text = fromBase64Url(s)
     if (!text) return null
     const a: unknown = JSON.parse(text)
-    if (!Array.isArray(a) || ![1, 2, 3, 4, 5, 6].includes(a[0])) return null
+    if (!Array.isArray(a) || ![1, 2, 3, 4, 5, 6, 7].includes(a[0])) return null
+    const custom = a[0] === 7
     const drawn = a[0] === 6 && a.length === 26
-    const extended = drawn || a[0] === 5
-    if (a.length !== (drawn ? 26 : extended ? 25 : a[0] >= 3 ? 24 : 23)) return null
+    const extended = custom || drawn || a[0] === 5
+    if (a.length !== (custom || drawn ? 26 : extended ? 25 : a[0] >= 3 ? 24 : 23)) return null
     if (extended && ((a[24] !== 3 && a[24] !== 4 && a[24] !== 5) || toBase64Url(text) !== s)) return null
-    const families = drawn ? DRAW_FAMILIES : extended ? ALL_FAMILIES : a[0] >= 3 ? FAMILIES : OLD_FAMILIES
+    const families = custom ? BUILD_FAMILIES : drawn ? DRAW_FAMILIES : extended ? ALL_FAMILIES : a[0] >= 3 ? FAMILIES : OLD_FAMILIES
 
+    if (custom && pick(families, a[1]) !== 'custom') return null
+    const recipe = custom ? unpackRecipe(a[25]) : undefined
     if (drawn && pick(families, a[1]) !== 'drawn') return null
     const drawing = drawn && a[25] !== NO_DRAWING ? unpackDrawing(a[25]) : undefined
     const controls: Record<string, Record<string, unknown>> = {}
@@ -296,14 +339,14 @@ export function decodeDesign(s: string): TileDesign | null {
     // Version 1 overrides are "col,row" keys; sanitizeDesign converts them.
     const design = sanitizeDesign({
       v: Math.min(3, a[0]),
-      shape: { drawing, reliefVersion: extended ? a[24] : a[0] === 6 ? 5 : a[0], borderMm: a[23], primary: pick(families, a[1]), secondary, blend: a[3], blendMode: pick(BLEND_MODES, a[4]), depth: a[5], softness: a[6], seed: a[7], controls },
+      shape: { recipe, drawing, reliefVersion: extended ? a[24] : a[0] === 6 ? 5 : a[0], borderMm: a[23], primary: pick(families, a[1]), secondary, blend: a[3], blendMode: pick(BLEND_MODES, a[4]), depth: a[5], softness: a[6], seed: a[7], controls },
       size: { outline: pick(OUTLINES, a[8]), widthMm: wMm, heightMm: hMm },
       wall: {
         arrangement: pick(ARRANGEMENTS, a[11]), finish: pick(FINISHES, a[12]), checker: [pick(FINISHES, a[13]), pick(FINISHES, a[14])],
         mix: { ivory: a[15], rust: a[16], dark: a[17] }, driftDirection: pick(DRIFTS, a[18]), shuffleSeed: a[19], jointMm: a[20], overrides,
       },
     })
-    if (drawn) return design && encodeDesign(design) === s ? design : null
+    if (custom || drawn) return design && encodeDesign(design) === s ? design : null
     return extended && design && !hasNewFamily(design.shape) ? null : design
   } catch {
     return null
