@@ -1,3 +1,4 @@
+import { Options } from '../Options'
 import { useId, useState } from 'react'
 import { COPY, fill } from '@/lib/tile-designer/copy'
 import { STAGE_COPY as words } from '@/lib/tile-designer/copyRound2'
@@ -44,8 +45,7 @@ export default function SizeControls({ size, dimensions, jointMm, autoFit, chang
   )
   return (
     <>
-      <h2>{words.size}</h2>
-      <Chips<OutlineId> label={COPY.size.outline} value={outline} onChange={setOutline}
+      <Chips<OutlineId> name={COPY.size.outline} value={outline} onChange={setOutline}
         options={(['square', 'rectangle', 'hexagon'] as const).map(value => ({ value, label: COPY.size.outlines[value] }))} />
       <div className="td-group" role="group" aria-label={COPY.size.custom}>
         <Stepper label={outline === 'hexagon' ? COPY.size.across : COPY.size.width} value={widthMm}
@@ -62,29 +62,26 @@ export default function SizeControls({ size, dimensions, jointMm, autoFit, chang
           onChange={e => change(size, dimensions, false, Math.round(e.currentTarget.valueAsNumber))} />
         <div className="td-slider-ends" aria-hidden="true"><span>{mm(SIZE.jointMinMm)}</span><span>{mm(SIZE.jointMaxMm)}</span></div>
       </div>
-      <div className="td-adjustments">
-        <details>
-          <summary>{words.wall}<span>{fill(words.wallSize, { w, h })}</span></summary>
-          <div className="td-adjust-body td-form-pair">
-            {dimension(words.wallWidth, 0, 12000)}
-            {dimension(words.wallHeight, 1, 8000)}
-          </div>
-        </details>
+      <Options label="Wall size and fit" count={fit.suggestedSizes.length ? 4 : 3} value={fill(words.wallSize, { w, h })}>
+        <div className="td-adjust-body td-form-pair">
+          {dimension(words.wallWidth, 0, 12000)}
+          {dimension(words.wallHeight, 1, 8000)}
+        </div>
         <label className="td-check">
           <input type="checkbox" checked={autoFit} aria-describedby="td-fit-note"
             onChange={e => change(size, dimensions, e.currentTarget.checked, jointMm)} />
           {words.fit}
         </label>
         <p className="td-note" id="td-fit-note">{words.fitNote}</p>
-      </div>
-      <p className="td-description" role="status">{fit.none ? words.none : fill(fit.tileCount === 1 ? words.one : words.count,
-        { n: fit.tileCount, area: Number(fit.tiledAreaM2.toFixed(2)) })}</p>
-      {fit.suggestedSizes.length ? (
-        <Chips small actions label={words.exact} value={-1}
-          options={fit.suggestedSizes.map((s, value) => ({ value, label: fill(COPY.stepValues.size, { w: s.widthMm, h: s.heightMm }) }))}
-          onChange={i => setSize(fit.suggestedSizes[i])} />
-      ) : <p className="td-note">{words.noExact}</p>}
-      <p className="td-note">{COPY.size.bigger}</p>
+        <p className="td-description" role="status">{fit.none ? words.none : fill(fit.tileCount === 1 ? words.one : words.count,
+          { n: fit.tileCount, area: Number(fit.tiledAreaM2.toFixed(2)) })}</p>
+        {fit.suggestedSizes.length ? (
+          <Chips small actions label={words.exact} value={-1}
+            options={fit.suggestedSizes.map((s, value) => ({ value, label: fill(COPY.stepValues.size, { w: s.widthMm, h: s.heightMm }) }))}
+            onChange={i => setSize(fit.suggestedSizes[i])} />
+        ) : <p className="td-note">{words.noExact}</p>}
+        <p className="td-note">{COPY.size.bigger}</p>
+      </Options>
     </>
   )
 }

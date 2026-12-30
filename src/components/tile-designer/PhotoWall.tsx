@@ -20,6 +20,7 @@ import { suggestWalls } from './photo/suggest'
 import { wallLightMap } from './photo/photoStats'
 import { estimateColourK, rectify, type Rectified } from './photo/lightEstimate'
 import { OVERHEAD, photoLight } from '@/lib/tile-designer/photoLight'
+import { Reset, roomy } from './Options'
 import { initialMeasurement, photoSize, limits, widthFromMark, type Measurement } from '@/lib/tile-designer/photoScale'
 import { PHOTO_COPY } from '@/lib/tile-designer/copyRound2'
 import { PhotoLightTools, PhotoScale } from './stage/PhotoTools'
@@ -159,6 +160,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   /** The wall finder's ranked guesses for this photo; "Try another wall" steps through them. */
   const guessesRef = useRef<Pt[][]>([])
   const guessAt = useRef(0)
+  const [sizeOpen, setSizeOpen] = useState(roomy)
   const [measurement, setMeasurement] = useState<Measurement>(initialMeasurement)
   /** One known length marked on the wall; while it is set it gives the wall's width instead of `measurement`. */
   const [mark, setMark] = useState<KnownMark | null>(null)
@@ -869,6 +871,17 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       <div className="td-step-line" aria-live="polite">
         {!placing && <button type="button" onClick={() => objects ? leaveObjects(true) : setStep('objects')}>Back</button>}
         <span className="td-sub">Step {placing ? 1 : objects ? 2 : 3} of 3</span>
+        {viewing && <Reset apply={() => {
+          setMeasurement(initialMeasurement)
+          setMark(null)
+          matchPhoto()
+          return () => {
+            setMeasurement(measurement)
+            setMark(mark)
+            setSun(sun)
+            setWarmth(warmth)
+          }
+        }} />}
       </div>
       <h2>{placing ? 'Mark the wall' : objects ? 'Bring objects to the front' : 'Size and light'}</h2>
       {placing && <>
@@ -928,11 +941,12 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
         </div>}
       </>}
       {viewing && <>
-        <PhotoScale width={widthMm} height={hMm} limited={limited} axis={markedMm ? 'width' : measurement.axis} apply={(m) => { setMark(null); setMeasurement(m) }} />
-        <KnownLengthField mark={mark} usable={!!markedMm} start={() => { setMark(startMark(wallQuad, widthMm, dim)); refocus('#photo-known') }}
-          stop={() => { setMark(null); setMeasurement({ axis: 'width', mm: widthMm }); refocus('.td-known-on') }} setMm={(mm) => setMark((v) => v && { ...v, mm })} />
-        <p className="td-pt-hint">{PHOTO_COPY.direction}</p>
         <PhotoLightTools warmth={warmth} setWarmth={setWarmth} reset={matchPhoto} overhead={softOverhead} />
+        <PhotoScale width={widthMm} height={hMm} limited={limited} axis={markedMm ? 'width' : measurement.axis} apply={(m) => { setMark(null); setMeasurement(m) }} open={sizeOpen} onOpen={setSizeOpen}>
+          <KnownLengthField mark={mark} usable={!!markedMm} start={() => { setMark(startMark(wallQuad, widthMm, dim)); refocus('#photo-known') }}
+            stop={() => { setMark(null); setMeasurement({ axis: 'width', mm: widthMm }); refocus('.td-known-on') }} setMm={(mm) => setMark((v) => v && { ...v, mm })} />
+        </PhotoScale>
+        <p className="td-pt-hint">{PHOTO_COPY.direction}</p>
       </>}
       {!props.confirmOutside && !viewing && <button type="button" className="td-primary" onClick={() => confirmRef.current()}>{mainLabel}</button>}
     </div>

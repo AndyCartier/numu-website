@@ -5,17 +5,23 @@ import { normSize } from '@/lib/tile-designer/outline'
 import { cellAtPoint, tileCentreKey } from '@/lib/tile-designer/layout'
 import type { FamilyId, FinishId, SizeSpec, WallCell, WallLayout } from '@/lib/tile-designer/types'
 
-/** A 0..1 slider with a feel word at each end. No numbers are shown. With stops, it moves in that many whole steps. */
+export function sliderValue(raw: number, stops?: number | null) {
+  const last = stops && stops > 1 ? stops - 1 : 0
+  // Match the discrete rung used by the tile engine.
+  const value = last ? Math.min(last, Math.max(0, Math.floor(raw * (last + 1) + 1e-9))) / last : raw
+  const display = last ? `${Math.round(value * last) + 1} / ${last + 1}` : `${Math.round(value * 100)}%`
+  return { last, value, display }
+}
+
+/** A 0..1 slider with a feel word at each end. With stops, it moves in that many whole steps. */
 export function FeelSlider({ label, left, right, value: raw, stops = null, onChange }: {
   label: string; left: string; right: string; value: number; stops?: number | null; onChange: (v: number) => void
 }) {
   const id = useId()
-  const last = stops && stops > 1 ? stops - 1 : 0
-  // The stop the engine picks for this value (rung in steps.ts), so thumb and tile always agree.
-  const value = last ? Math.min(last, Math.max(0, Math.floor(raw * (last + 1) + 1e-9))) / last : raw
+  const { last, value, display } = sliderValue(raw, stops)
   return (
     <div className="td-slider">
-      <label htmlFor={id} className="td-slider-label">{label}</label>
+      <label htmlFor={id} className="td-slider-label">{label}<span aria-hidden="true">{display}</span></label>
       <input
         id={id}
         type="range"

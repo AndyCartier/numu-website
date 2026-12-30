@@ -1,5 +1,6 @@
 'use client'
 
+import { Options, Reset } from './Options'
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { COPY as ALL, fill } from '@/lib/tile-designer/copy'
 import { trackLead } from '@/lib/analytics'
@@ -73,9 +74,12 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
   const [link, setLink] = useState('')
   const [sentTo, setSentTo] = useState('')
   const [copySent, setCopySent] = useState(false)
-  // The optional fields wait behind one button, so Send sits right under the three NUMU needs. They stay in the
-  // form while hidden, so anything typed there is still sent.
-  const [details, setDetails] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  const [filled, setFilled] = useState(0)
+  const countDetails = () => {
+    const data = new FormData(formRef.current!)
+    setFilled(['projectType', 'timing', 'company', 'phone', 'message'].filter(k => data.get(k)).length)
+  }
   // The tick belongs to the photo it was given for: another photo starts without it.
   const [ticked, setTicked] = useState<number | null>(null)
   const attached = photoId !== null && ticked === photoId
@@ -234,22 +238,33 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
   const opt = <span className="td-field-opt">{COPY.optional}</span>
 
   return (
-    <form onSubmit={submit} noValidate aria-busy={status === 'sending'} aria-describedby={`${id}-note`} aria-labelledby={`${id}-title`} className={`td-form ${className ?? ''}`}>
+    <>
+    <form ref={formRef} onSubmit={submit} noValidate aria-busy={status === 'sending'} aria-describedby={`${id}-note`} aria-labelledby={`${id}-title`} className={`td-form ${className ?? ''}`}>
       <div className="td-send-head">
         {cardImg('td-card-thumb', 128, 160)}
         <div>
           <h2 className="td-h2" id={`${id}-title`}>{COPY.title}</h2>
-          <p className="td-note">{COPY.intro}</p>
-          {/* Nothing has to be filled in to keep the design: the link and the card come before the form. */}
-          {shareLink && packLink && <p className="td-note td-keep">{COPY.keep}</p>}
-          {shareLink && (
-            <ShareLink getLink={shareLink}>
-              {packLink}
-              {cardReady
-                ? <a className="td-ghost" href={cardReady} download={fill(COPY.cardFile, { code: card.code })}>{COPY.saveCard}</a>
-                : <button type="button" className="td-ghost" disabled>{COPY.saveCard}</button>}
-            </ShareLink>
-          )}
+          <Reset disabled={status === 'sending'} apply={() => {
+            const form = formRef.current!
+            const data = new FormData(form)
+            form.reset()
+            setWallSize(null)
+            setTicked(null)
+            setFilled(0)
+            setErrors({})
+            setStatus('idle')
+            onName?.('')
+            return () => {
+              data.forEach((value, key) => {
+                const field = form.elements.namedItem(key)
+                if (field && 'value' in field && key !== 'attachPhoto' && typeof value === 'string') field.value = value
+              })
+              setWallSize(wallSize)
+              setTicked(ticked)
+              setFilled(filled)
+              onName?.(String(data.get('name') ?? '').trim())
+            }
+          }} />
         </div>
       </div>
 
@@ -269,6 +284,8 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
         {fieldError('location')}
       </label>
 
+      <Options label="Project details" count={6} value={`${filled + Number(!!(wallSize ?? wallOption(wallMm)))} filled`}>
+      <div className="td-form-more" onChange={countDetails}>
       <div className="td-form-pair">
         <label className="td-field">
           <span className="td-field-label">{COPY.projectType} {opt}</span>
@@ -293,10 +310,6 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
           </select>
         </label>
 
-      <button type="button" className="td-ghost" aria-expanded={details} aria-controls={`${id}-details`} onClick={() => setDetails(o => !o)}>
-        {details ? COPY.detailsHide : <span>{COPY.details} <span className="td-field-opt">{COPY.optional}</span></span>}
-      </button>
-      <div className="td-form-more" id={`${id}-details`} hidden={!details}>
         <label className="td-field">
           <span className="td-field-label">{COPY.company} {opt}</span>
           <input name="company" autoComplete="organization" maxLength={120} className="td-input" />
@@ -310,6 +323,8 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
         <textarea name="message" rows={3} maxLength={2000} placeholder={COPY.messagePlaceholder} className="td-input" />
       </label>
       </div>
+
+      </Options>
 
       {photoId !== null && (
         <div className="td-check-wrap">
@@ -331,6 +346,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
       <input tabIndex={-1} autoComplete="off" name="website" className="hidden" aria-hidden="true" />
 
       <div className="td-send-foot">
+        <p className="td-note">{COPY.intro}</p>
         <button className="td-primary td-send-btn" disabled={status === 'sending' || room === 'waiting'} aria-describedby={room ? `${id}-room` : undefined}>{status === 'sending' ? `${COPY.sending}…` : COPY.send}</button>
         {room && <p id={`${id}-room`} className="td-note td-note-small" role="status">{room === 'waiting' ? COPY.waitRoom : COPY.roomFailed}</p>}
         <p id={`${id}-note`} className="td-note td-note-small">{!attached ? COPY.note : photoOnWall ? COPY.notePhoto : COPY.notePhotoPlain}</p>
@@ -347,5 +363,15 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
         </div>
       )}
     </form>
+          {shareLink && packLink && <p className="td-note td-keep">{COPY.keep}</p>}
+          {shareLink && (
+            <ShareLink getLink={shareLink}>
+              {packLink}
+              {cardReady
+                ? <a className="td-ghost" href={cardReady} download={fill(COPY.cardFile, { code: card.code })}>{COPY.saveCard}</a>
+                : <button type="button" className="td-ghost" disabled>{COPY.saveCard}</button>}
+            </ShareLink>
+          )}
+    </>
   )
 }

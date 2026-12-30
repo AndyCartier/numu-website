@@ -1,3 +1,4 @@
+import { Options } from '../Options'
 import { useState } from 'react'
 import { COPY } from '@/lib/tile-designer/copy'
 import { PHOTO_COPY as words, STAGE_COPY } from '@/lib/tile-designer/copyRound2'
@@ -57,6 +58,9 @@ function Dimension({ axis, mm, apply }: { axis: Axis; mm: number; apply: (mm: nu
 }
 
 type ScaleProps = {
+  children: React.ReactNode
+  open: boolean
+  onOpen: (open: boolean) => void
   width: number
   height: number
   limited: boolean
@@ -64,7 +68,7 @@ type ScaleProps = {
   apply: (measurement: Measurement) => void
 }
 
-export function PhotoScale({ width, height, limited, axis, apply }: ScaleProps) {
+export function PhotoScale({ width, height, limited, axis, apply, children, open, onOpen }: ScaleProps) {
   const both = axis === 'both'
   const setSide = (side: Axis, mm: number) =>
     apply(both ? { axis: 'both', width, height, [side]: mm } : { axis: side, mm })
@@ -74,19 +78,22 @@ export function PhotoScale({ width, height, limited, axis, apply }: ScaleProps) 
         <Dimension axis="width" mm={width} apply={mm => setSide('width', mm)} />
         <Dimension axis="height" mm={height} apply={mm => setSide('height', mm)} />
       </div>
-      <div role="radiogroup" aria-label={words.width} className="td-chips td-chips-small td-pt-chips">
-        {widths.map(mm => (
-          <button key={mm} type="button" role="radio" aria-checked={width === mm} onClick={() => setSide('width', mm)}
-            className={`td-chip${width === mm ? ' is-on' : ''}`}>{mm / 1000} m</button>
-        ))}
-      </div>
-      <label className="td-check">
-        <input type="checkbox" checked={both} onChange={() => apply(both ? { axis: 'width', mm: width } : { axis: 'both', width, height })} />
-        {words.both}
-      </label>
-      {!both && <p className="td-note td-note-small" role="status">
-        {limited ? words.range : axis === 'width' ? words.estimatedHeight : words.estimatedWidth}
-      </p>}
+      <Options label="More size options" count={3} value={`${width} × ${height} mm`} open={open} onOpen={onOpen}>
+        <div role="radiogroup" aria-label={words.width} className="td-chips td-chips-small td-pt-chips">
+          {widths.map(mm => (
+            <button key={mm} type="button" role="radio" aria-checked={width === mm} onClick={() => setSide('width', mm)}
+              className={`td-chip${width === mm ? ' is-on' : ''}`}>{mm / 1000} m</button>
+          ))}
+        </div>
+        <label className="td-check">
+          <input type="checkbox" checked={both} onChange={() => apply(both ? { axis: 'width', mm: width } : { axis: 'both', width, height })} />
+          {words.both}
+        </label>
+        {!both && <p className="td-note td-note-small" role="status">
+          {limited ? words.range : axis === 'width' ? words.estimatedHeight : words.estimatedWidth}
+        </p>}
+        {children}
+      </Options>
     </div>
   )
 }

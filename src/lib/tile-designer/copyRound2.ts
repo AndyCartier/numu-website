@@ -36,7 +36,7 @@ export const ROUND2_FAMILIES: FamilyDef[] = [
 
 export const STAGE_COPY = {
   /** Who and what, on the first screen. Every part is already said on the site (the page description, /palmyco). */
-  maker: 'NUMU grows wall surfaces from mycelium and palm fibre in Dubai. Shape a tile, see it on a wall, send it to us.',
+  maker: 'NUMU makes mycelium wall surfaces in Dubai.',
   chapters: 'Design chapters',
   send: 'Send design',
   relief: 'Relief',
@@ -81,7 +81,7 @@ export const STAGE_COPY = {
 export const FINISH_PHOTO_COPY = {
   first: 'Real NUMU finish, FOLD panel',
   legend: 'Choose a finish for your tile',
-  note: 'Real NUMU FOLD panels, shown for their finish. FOLD is not a tile shape here.',
+  note: 'Photos of finishes on our FOLD panels.',
   ivory: {
     alt: 'Warm ivory with fine fibres and a few golden flecks.',
     name: 'White',

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { FamilyId, FinishId, ShapeSpec, SizeSpec, TileDesign, WallCell, WallSpec } from '@/lib/tile-designer/types'
 import { checkPlate, type PlateIndex, type WallPlate } from '@/lib/tile-designer/plate'
 import { COPY, fill, specimenWords } from '@/lib/tile-designer/copy'
@@ -23,6 +23,7 @@ import { Chips } from './controls'
 import { loadTileSolid, useTileSolid } from './load/useTileSolid'
 import { useLateFinishCrops } from './load/useLateFinishCrops'
 import { stampCanvas } from './stamp'
+import { Options, Reset, roomy } from './Options'
 import ChapterCue from './stage/ChapterCue'
 import StageZoom from './stage/StageZoom'
 import StageMark from './stage/StageMark'
@@ -158,13 +159,10 @@ function useOnDemand<M>(part: OnDemand<M>, want: boolean): M | null {
   if (error) throw error
   return part.get()
 }
-/** The one-column layout, as in tile-designer.css. */
-const NARROW = '(max-width: 899px) and (min-height: 541px), (max-width: 659px)'
-const onNarrow = (cb: () => void) => {
-  const mq = window.matchMedia(NARROW)
-  mq.addEventListener('change', cb)
-  return () => mq.removeEventListener('change', cb)
+function ChapterHeading({ title, apply }: { title: string; apply: () => () => void }) {
+  return <div className="td-chapter-head"><h2>{title}</h2><Reset apply={apply} /></div>
 }
+
 export default function TileDesigner() {
   const [start] = useState(startState)
   const shared = start.kind !== 'fresh'
@@ -173,10 +171,9 @@ export default function TileDesigner() {
   const step = chapterFor(chapter).step
   const [dimensions, setDimensions] = useState<readonly [number, number]>(PLAIN_WALL_MM)
   const [autoFit, setAutoFit] = useState(false)
-  const [mixing, setMixing] = useState(false)
+  const [mixing, setMixing] = useState(roomy)
   const [photoStep, setPhotoStep] = useState<PhotoStep>('upload')
   const [detail, setDetail] = useState(1)
-  const narrow = useSyncExternalStore(onNarrow, () => window.matchMedia(NARROW).matches)
   // A confirmed photo is the visitor's wall: it stays on the stage in Send.
   const [photoAction,setPhotoAction]=useState<string>(COPY.photo.looksGood)
   const wallConfirmed = photoStep === 'view' || photoStep === 'objects'
@@ -579,10 +576,29 @@ export default function TileDesigner() {
       room={{ room: roomId, light: lightId }}
       onToBrief={variant === 'alt' ? undefined : () => jump('send')} />
   )
-  // On a phone the choice of light comes first: under the six rooms it was out of sight of the picture it changes.
+  const defaults = defaultDesign()
+  const shapeOptions = ({ primary, secondary, blend, blendMode, controls, seed }: ShapeSpec) =>
+    ({ primary, secondary, blend, blendMode, controls, seed })
+  const finishOptions = ({ arrangement, finish, checker, mix, driftDirection, shuffleSeed, overrides }: WallSpec) =>
+    ({ arrangement, finish, checker, mix, driftDirection, shuffleSeed, overrides })
+  const resetFinish = () => {
+    const history = handHistory.current
+    handHistory.current = []
+    setHandUndo(0)
+    setHandFull(false)
+    setWall(finishOptions(defaults.wall))
+    return () => {
+      handHistory.current = history
+      setHandUndo(history.length)
+      setHandFull(handFull)
+      setWall(finishOptions(wall))
+    }
+  }
   const timeOfDay = roomVariants.length > 1 && (
-    <Chips label={STAGE_COPY.time} value={lightId} onChange={setLightId}
-      options={roomVariants.map(v => ({ value: v.id, label: v.name }))} />
+    <Options label={STAGE_COPY.time} count={roomVariants.length} value={(roomVariants.find(v => v.id === lightId) ?? roomVariants[0]).name}>
+      <Chips name={STAGE_COPY.time} value={lightId} onChange={setLightId}
+        options={roomVariants.map(v => ({ value: v.id, label: v.name }))} />
+    </Options>
   )
   const choosePhoto = () => stageRef.current?.querySelector<HTMLInputElement>('.td-drop input')?.click()
   // Only while a photo is loaded and something else is on the stage.
@@ -625,7 +641,7 @@ export default function TileDesigner() {
   }, [preparing, wallGeo, roomLayout, roomFinishes, roomPlate])
   return (
     <section className="td-shell td-studio" aria-label={COPY.eyebrow}>
-      <div ref={stageRef} className="td-stage" data-intro={intro.phase} data-view={view} data-mixing={mixing}>
+      <div ref={stageRef} className="td-stage" data-intro={intro.phase} data-view={view} data-mixing={chapter === 'finish' && mixing}>
         <div className={`td-viewport${tapOn ? ' is-tap' : ''}`} onPointerDown={onStageDown} onPointerMove={onStageMove}
           onPointerUp={onStageUp} onPointerCancel={onStageCancel}>
           <div className="td-canvas td-tile-layer" role="img" aria-label={studyName(COPY.views.tile)} inert={view !== 'tile'}>
@@ -678,24 +694,50 @@ export default function TileDesigner() {
                     <div className="td-about">
                       <p className="td-kicker" aria-hidden="true">{COPY.title}</p>
                       <p className="td-maker">{STAGE_COPY.maker}</p>
+                      <p className="td-maker">Pick a shape and send. Everything else is optional.</p>
                     </div>
+                    <ChapterHeading title={COPY.shape.family} apply={() => {
+                      setShape(shapeOptions(defaults.shape))
+                      return () => setShape(shapeOptions(shape))
+                    }} />
                     <ShapeControls shape={shape} size={size} setShape={setShape} setControl={setControl} />
                     <FirstFinish />
                   </>
                 )}
-                {c.id === 'relief' && <ReliefControls shape={shape} setShape={setShape} />}
-                {c.id === 'border' && <BorderControls shape={shape} setShape={setShape} />}
-                {c.id === 'size' && <SizeControls size={size} jointMm={wall.jointMm} dimensions={dimensions} autoFit={autoFit} change={changeSize} />}
-                {c.id === 'finish' && (
-                  <FinishControls wall={wall} setWall={setWall} layout={layout} dSize={dSize} finishes={finishes} crops={crops}
+                {c.id === 'relief' && <>
+                    <ChapterHeading title={STAGE_COPY.reliefTitle} apply={() => {
+                      setShape({ depth: defaults.shape.depth, softness: defaults.shape.softness })
+                      return () => setShape({ depth: shape.depth, softness: shape.softness })
+                    }} />
+                    <ReliefControls shape={shape} setShape={setShape} />
+                </>}
+                {c.id === 'border' && <>
+                    <ChapterHeading title={STAGE_COPY.borderTitle} apply={() => {
+                      setShape({ borderMm: defaults.shape.borderMm })
+                      return () => setShape({ borderMm: shape.borderMm })
+                    }} />
+                    <BorderControls shape={shape} setShape={setShape} />
+                </>}
+                {c.id === 'size' && <>
+                    <ChapterHeading title={STAGE_COPY.size} apply={() => {
+                      changeSize(defaults.size, PLAIN_WALL_MM, false, defaults.wall.jointMm)
+                      return () => changeSize(size, dimensions, autoFit, wall.jointMm)
+                    }} />
+                    <SizeControls size={size} jointMm={wall.jointMm} dimensions={dimensions} autoFit={autoFit} change={changeSize} />
+                </>}
+                {c.id === 'finish' && <>
+                  <ChapterHeading title={STAGE_COPY.finishTitle} apply={resetFinish} />
+                    <FinishControls wall={wall} setWall={setWall} layout={layout} dSize={dSize} finishes={finishes} crops={crops}
                     mixing={mixing} setMixing={setMixing} changeCell={changeCell} handFull={handFull} handUndo={handUndo}
                     undoHand={undoHand} clearHand={() => { setHandFull(false); setHand({}) }} />
-                )}
+                </>}
                 {c.id === 'room' && (
                   <>
-                    <h2>{COPY.views.room}</h2>
-                    <p className="td-description">{COPY.room.intro}</p>
-                    {narrow && timeOfDay}
+                    <ChapterHeading title={COPY.views.room} apply={() => {
+                      setLastRoom(null)
+                      setLightId('day')
+                      return () => { setLastRoom(lastRoom); setLightId(lightId) }
+                    }} />
                     <div className="td-rooms">
                       {rooms.map(r => {
                         const thumb = r.variants?.find(v => v.id === lightId)?.thumb ?? r.thumb
@@ -710,8 +752,8 @@ export default function TileDesigner() {
                         )
                       })}
                     </div>
+                    {timeOfDay}
                     <p className="td-note" role="status">{roomPlate?.mood || roomEntry?.mood}</p>
-                    {!narrow && timeOfDay}
                     <ShareLink getLink={getShareLink} note={COPY.shareLink.roomNote} />
                     {LEAD_FLAGS.offerOnRoom && showForms && offer('full')}
                   </>

@@ -1,6 +1,7 @@
+import { Options } from './Options'
 import Image from 'next/image'
 import { useId, useRef, useSyncExternalStore } from 'react'
-import { FINISH_PHOTO_COPY as copy, PACK_COPY } from '@/lib/tile-designer/copyRound2'
+import { FINISH_PHOTO_COPY as copy } from '@/lib/tile-designer/copyRound2'
 import { FINISH_PHOTOS, LARGE_FINISH_PHOTOS } from '@/lib/tile-designer/finishPhotos'
 import type { FinishId } from '@/lib/tile-designer/types'
 import { useMayLoad } from './load/firstPictures'
@@ -55,11 +56,12 @@ export default function FinishPhotos({ value, onChange, className }: Props) {
           </label>
         ))}
       </div>
-      <details className="td-finish-detail">
-        <summary>{PACK_COPY.larger}</summary>
-        <FinishImage id={value} large wait={wait} />
-      </details>
       <p id={`${group}-note`}>{copy.note}</p>
+      <Options label="Larger photo" count={1} value={FINISH_PHOTOS.find(f => f.id === value)!.name} initial={false}>
+        <div className="td-finish-detail">
+        <FinishImage id={value} large wait={wait} />
+        </div>
+      </Options>
     </fieldset>
   )
 }

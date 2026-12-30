@@ -67,12 +67,6 @@
   color: var(--td-muted, currentColor);
 }
 
-.td-finish-detail summary {
-  cursor: pointer;
-  padding-block: 12px;
-  min-block-size: 44px;
-}
-
 .td-finish-detail img {
   display: block;
   inline-size: 100%;
