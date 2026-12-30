@@ -6,6 +6,9 @@ import { COPY, fill, specimenWords } from '@/lib/tile-designer/copy'
 import { decodeDesign, encodeDesign, studyCode } from '@/lib/tile-designer/share'
 import { defaultDesignShape } from '@/lib/tile-designer/families'
 import { defaultWall } from '@/lib/tile-designer/arrangement'
+import TileIntro from '@/components/tile-designer/intro/TileIntro'
+import { opensDesigner } from '@/components/tile-designer/intro/entry'
+import { SAVED_KEY } from '@/lib/tile-designer/saved'
 import { ownDesignScript } from '@/components/tile-designer/load/ownDesign'
 import './tile-designer.css'
 import Link from 'next/link'
@@ -54,9 +57,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   }
 }
 
-export default function DesignYourTilePage() {
+export default async function DesignYourTilePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const direct = opensDesigner(await searchParams, null, null)
   return (
-    <main className="td-page">
+    <main className="td-page" tabIndex={-1} aria-label={COPY.title}>
       <SubpageNav currentPath="/design-your-tile" tone="dark" />
       <header className="td-header">
         <p className="td-eyebrow">{COPY.eyebrow}</p>
@@ -70,9 +74,11 @@ export default function DesignYourTilePage() {
           <Link className="td-primary" href="/#contact">{COPY.unavailable.link}</Link>
         </section>
       </noscript>
-      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ownDesignScript(DEFAULT_CODE) }} />
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ownDesignScript(DEFAULT_CODE, direct) }} />
       <Suspense fallback={<div className="td-shell-fallback">{COPY.loading}</div>}>
-        <TileDesignerLoader words={SHELL_WORDS} />
+        {direct
+          ? <TileDesignerLoader words={SHELL_WORDS} />
+          : <TileIntro title={COPY.title} teaser={COPY.teaser} words={SHELL_WORDS} savedKey={SAVED_KEY} />}
       </Suspense>
     </main>
   )

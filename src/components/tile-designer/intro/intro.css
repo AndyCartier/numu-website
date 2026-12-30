@@ -1,0 +1,65 @@
+/* Only the inline storage check can reveal the intro before hydration. */
+.td-teaser { display: none; }
+.td-page:has(script[data-intro] ~ .td-teaser, .td-teaser[data-ready]) {
+  background: var(--td-paper);
+  color: var(--td-paper-ink);
+  color-scheme: light;
+}
+.td-page:has(script[data-intro] ~ .td-teaser, .td-teaser[data-ready]) > :is(.numu-subpage-nav, .td-header, .td-shell) { display: none; }
+
+script[data-intro] ~ .td-teaser, .td-teaser[data-ready] {
+  --td-on: var(--td-paper-ink);
+  --td-on-ink: var(--td-paper);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  column-gap: 12px;
+  block-size: 100svh;
+  min-block-size: 340px;
+  padding: 0 16px max(16px, env(safe-area-inset-bottom));
+}
+.td-teaser-copy { display: contents; }
+.td-teaser video {
+  grid-area: 1 / 1 / 2 / -1;
+  inline-size: calc(100% + 32px);
+  margin-inline: -16px;
+  max-inline-size: none;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: contain;
+}
+.td-teaser .td-title { grid-area: 2 / 1 / 3 / -1; margin: 14px 0 0; font-size: 28px; }
+.td-teaser p { grid-area: 3 / 1 / 4 / -1; margin: 6px 0 14px; font-size: 16px; line-height: 1.25; color: var(--td-paper-muted); text-wrap: balance; }
+.td-teaser .td-primary { grid-area: 4 / 1; block-size: 52px; }
+.td-teaser-toggle {
+  grid-area: 4 / 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-inline-size: 44px;
+  block-size: 44px;
+  padding: 0 10px;
+  font: 500 14px/1 var(--font-sans), system-ui, sans-serif;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--td-paper-faint);
+  border-radius: var(--td-r-ctl);
+  cursor: pointer;
+}
+.td-teaser button:focus-visible { outline: 2px solid var(--td-paper-ink) !important; outline-offset: 3px; }
+.td-teaser-description { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (min-width: 900px), (min-width: 660px) and (orientation: landscape) {
+  script[data-intro] ~ .td-teaser, .td-teaser[data-ready] {
+    grid-template-columns: min(80svh, 50vw) minmax(0, 1fr) max-content max-content minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    padding: 0;
+  }
+  .td-teaser video { grid-area: 1 / 1 / -1 / 2; inline-size: 100%; margin: 0; }
+  .td-teaser .td-title { grid-area: 2 / 3 / 3 / 5; margin: 0; font-size: clamp(32px, 4.6vw, 84px); }
+  .td-teaser p { grid-area: 3 / 3 / 4 / 5; max-inline-size: min(36vw, 34ch); margin: 20px 0 36px; font-size: clamp(16px, 1.5vw, 22px); line-height: 1.45; }
+  .td-teaser .td-primary { grid-area: 4 / 3; padding-inline: 32px; }
+  .td-teaser-toggle { grid-area: 4 / 4; justify-self: start; }
+}

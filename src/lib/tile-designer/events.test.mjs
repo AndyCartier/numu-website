@@ -14,6 +14,8 @@ function visit(t) {
 test('only fixed words and exact argument lists are accepted', t => {
   const { calls, track } = visit(t)
   track('unknown', 'shape')
+  track('tile_intro', 'opened')
+  track('tile_intro', 'shown', 'extra')
   track('tile_step', 'unknown')
   track('tile_wall', 'shape')
   track('tile_form', 'unknown', 'sent')
@@ -27,6 +29,7 @@ test('one event per distinct milestone in each visit', t => {
   const { calls, gate, track } = visit(t)
   const expected = [
     ...['shape', 'relief', 'border', 'size', 'finish', 'room', 'photo', 'send'].map(step => ['event', 'tile_step', { step }]),
+    ...['shown', 'started'].map(action => ['event', 'tile_intro', { action }]),
     ...['photo_started', 'wall_marked', 'object_added'].map(action => ['event', 'tile_wall', { action }]),
     ...['brief', 'email'].flatMap(form => ['opened', 'sent'].map(action => ['event', 'tile_form', { form, action }])),
   ]
@@ -44,10 +47,12 @@ test('no replay or failures when consent, host or tag prevents measurement', t =
   const { calls, gate, track } = visit(t)
   for (const state of ['ask', 'off']) {
     gate.readAnalyticsState = () => state
+    track('tile_intro', 'shown')
     track('tile_step', 'shape')
   }
   gate.readAnalyticsState = () => 'on'
   gate.isMeasuredHost = () => false
+  track('tile_intro', 'started')
   track('tile_wall', 'wall_marked')
   gate.isMeasuredHost = isMeasuredHost
   const tag = window.gtag

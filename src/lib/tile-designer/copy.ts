@@ -19,6 +19,13 @@ export const COPY = {
   },
   eyebrow: 'Design your tile',
   title: 'Design your tile',
+  teaser: {
+    line: 'Choose a shape, a relief and a finish. See it on your wall.',
+    start: 'Start designing',
+    play: 'Play film',
+    pause: 'Pause film',
+    description: 'The film shows a tile taking shape and the finished pattern on a wall.',
+  },
   intro:
     'Shape a tile in a grown material, then see it in a room or on a photo of your own wall.',
   /** The opening: the line the wall label shows while the tile rises, before its name. */

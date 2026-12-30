@@ -14,7 +14,7 @@ export type ShellWords = Pick<typeof COPY, 'eyebrow' | 'loading' | 'views' | 'st
  * Next button), so the designer mounts without a shift. Every value is a flat bar at its real size, breathing slowly
  * (td-motion.css); the words of the frame (tabs, steps) are there at once.
  */
-function ShellFallback({ words }: { words: ShellWords }) {
+export function ShellFallback({ words }: { words: ShellWords }) {
   return (
     <section className="td-shell" aria-busy="true" aria-label={words.eyebrow}>
       <div className="td-stage">
@@ -46,7 +46,11 @@ function ShellFallback({ words }: { words: ShellWords }) {
   )
 }
 
-// The designer runs in the browser only (load/Designer.tsx). Its code is asked for in the first HTML.
+// The intro can fetch the same chunk without mounting the designer.
+export function preloadDesigner() {
+  void import('./load/Designer').catch(() => {})
+}
+
 const Designer = dynamic(() => import('./load/Designer'))
 
 /** If the designer's code fails to load or throws, the visitor still gets a way to reach NUMU. */
