@@ -359,7 +359,7 @@ export function defaultControls(id: FamilyId): Record<string, number> {
 /** A calm, pleasing starting tile: upright reeded flutes, medium depth, slightly soft. */
 export function defaultDesignShape(): TileDesign['shape'] {
   return {
-    reliefVersion: 4,
+    reliefVersion: 5,
     borderMm: MOULD.borderMm,
     primary: 'fluted',
     secondary: null,
@@ -391,7 +391,7 @@ export function controlsFor(shape: ShapeSpec, id: FamilyId): Record<string, numb
   for (const c of family.controls) {
     const v = given[c.key]
     out[c.key] = typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v))
-      : (shape.reliefVersion !== 4 && OLD_DEFAULTS[id]?.[c.key]) || c.default
+      : (shape.reliefVersion === undefined && OLD_DEFAULTS[id]?.[c.key]) || c.default
   }
   return out
 }

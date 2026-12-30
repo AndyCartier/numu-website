@@ -193,7 +193,7 @@ export function hexGroups(s: Spans): HexGroup[] {
  * leaves no choice (the control can be hidden). Stop i of n sits at slider value i / (n - 1).
  */
 export function controlStops(shape: ShapeSpec, id: FamilyId, key: string, size: SizeSpec): number | null {
-  if (shape.reliefVersion !== 4) return null
+  if (shape.reliefVersion === undefined) return null
   const s = spansOf(size, shape.borderMm)
   const ct = controlsFor(shape, id)
   switch (`${id}.${key}`) {

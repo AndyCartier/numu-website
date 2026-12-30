@@ -12,7 +12,7 @@ registerHooks({
 })
 
 const { defaultWall } = await import('./arrangement.ts')
-const { NEW_FAMILIES, defaultControls, defaultDesignShape, selectFamily } = await import('./families.ts')
+const { PICKER_FAMILIES, NEW_FAMILIES, defaultControls, defaultDesignShape, selectFamily } = await import('./families.ts')
 const { buildHeightfield } = await import('./heightfield.ts')
 const { checkMould } = await import('./mouldCheck.ts')
 const { decodeDesign, encodeDesign, sanitizeDesign } = await import('./share.ts')
@@ -32,17 +32,17 @@ test('each new family round trips in version 5', () => {
     const controls = { [id]: defaultControls(id) }
     const primary = design({ primary: id, controls, borderMm: 0 })
     const secondary = design({ secondary: id, controls, reliefVersion: undefined })
-    for (const d of [primary, secondary]) {
+    for (const d of [primary, design({ primary: id, controls, reliefVersion: 4 }), secondary]) {
       const link = encodeDesign(d)
       assert.equal(unpack(link)[0], 5, id)
       assert.deepEqual(decodeDesign(link), sanitizeDesign(d), id)
       assert.equal(encodeDesign(decodeDesign(link)), link, id)
     }
   }
-  for (const reliefVersion of [4, undefined]) {
+  for (const reliefVersion of [5, 4, undefined]) {
     const d = design({ reliefVersion })
     const link = encodeDesign(d)
-    assert.equal(unpack(link)[0], reliefVersion ?? 3)
+    assert.equal(unpack(link)[0], reliefVersion === 5 ? 6 : reliefVersion ?? 3)
     assert.equal(encodeDesign(decodeDesign(link)), link)
   }
 })
@@ -58,12 +58,25 @@ test('malformed pattern links return null', () => {
     pack([5, ...old.slice(1), 4]),
     pack([4, ...valid.slice(1, -1)]),
   ]
-  for (const [index, value] of [[0, 6], [1, 24], [2, -2], [6, '0.5'], [21, [[99, []]]], [21, [[9, ['size', 0.3, 'size', 0.5]]]], [24, 5]]) {
+  for (const [index, value] of [[0, 6], [1, 24], [2, -2], [6, '0.5'], [21, [[99, []]]], [21, [[9, ['size', 0.3, 'size', 0.5]]]], [24, 6]]) {
     const corrupt = [...valid]
     corrupt[index] = value
     invalid.push(pack(corrupt))
   }
   for (const link of invalid) assert.equal(decodeDesign(link), null, link)
+})
+
+test('the first border step grows gradually from a flush tile', () => {
+  for (const { id } of PICKER_FAMILIES) {
+    const shape = { ...defaultDesignShape(), primary: id, borderMm: 0 }
+    const size = sizes[0]
+    const flush = buildHeightfield(shape, size, { cellMm: 3 })
+    const step = { ...shape, borderMm: 0.24 }
+    const field = buildHeightfield(step, size, { cellMm: 3 })
+    const rms = Math.sqrt(field.data.reduce((sum, h, k) => sum + (h - flush.data[k]) ** 2, 0) / field.data.length)
+    assert.ok(rms > 0 && rms < 0.7, `${id} first step ${rms} mm`)
+    assert.ok(checkMould(field, step, size).ok, id)
+  }
 })
 
 test('Pebbles and Linked rings have smooth crests', () => {

@@ -136,7 +136,7 @@ export function sanitizeDesign(raw: unknown): TileDesign | null {
 
     return {
       v: 3,
-      shape: { ...(raw.v === 3 && shape.reliefVersion === 4 ? { reliefVersion: 4 as const } : {}), borderMm, primary, secondary, blend, blendMode, controls, depth, softness, seed },
+      shape: { ...(raw.v === 3 && (shape.reliefVersion === 4 || shape.reliefVersion === 5) ? { reliefVersion: shape.reliefVersion } : {}), borderMm, primary, secondary, blend, blendMode, controls, depth, softness, seed },
       size: { outline, widthMm, heightMm },
       wall: { arrangement, finish, checker: [c0, c1], mix: { ivory: mw, rust: mo, dark: mb }, driftDirection, shuffleSeed, jointMm, overrides: hand },
     }
@@ -202,6 +202,7 @@ function hasNewFamily(shape: TileDesign['shape']) {
  *  outline, width/50, height/50, arrangement, finish, checkerA, checkerB, mixW, mixO, mixB,
  *  drift, shuffleSeed, joint, controls, overrides, borderMm, reliefVersion (version 5)]
  * controls = [[family, [key, value, key, value ...]] ...]; overrides = flat [dc, dr, finish ...] (hand keys).
+ * Version 6 is the short form for relief version 5.
  * Versions 1 and 2 omit borderMm. Version 1 uses absolute overrides [col, row, finish ...].
  */
 export function encodeDesign(d: TileDesign): string {
@@ -221,7 +222,7 @@ export function encodeDesign(d: TileDesign): string {
     overrides.push(dc, dr, FINISHES.indexOf(f))
   }
   const packed = [
-    extended ? 5 : shape.reliefVersion ?? 3, families.indexOf(shape.primary), shape.secondary ? families.indexOf(shape.secondary) : -1, shape.blend, BLEND_MODES.indexOf(shape.blendMode),
+    extended ? 5 : shape.reliefVersion === 5 ? 6 : shape.reliefVersion ?? 3, families.indexOf(shape.primary), shape.secondary ? families.indexOf(shape.secondary) : -1, shape.blend, BLEND_MODES.indexOf(shape.blendMode),
     shape.depth, shape.softness, shape.seed,
     OUTLINES.indexOf(size.outline), size.widthMm / 50, size.heightMm / 50,
     ARRANGEMENTS.indexOf(wall.arrangement), FINISHES.indexOf(wall.finish), FINISHES.indexOf(wall.checker[0]), FINISHES.indexOf(wall.checker[1]),
@@ -240,10 +241,10 @@ export function decodeDesign(s: string): TileDesign | null {
     const text = fromBase64Url(s)
     if (!text) return null
     const a: unknown = JSON.parse(text)
-    if (!Array.isArray(a) || ![1, 2, 3, 4, 5].includes(a[0])) return null
+    if (!Array.isArray(a) || ![1, 2, 3, 4, 5, 6].includes(a[0])) return null
     const extended = a[0] === 5
     if (a.length !== (extended ? 25 : a[0] >= 3 ? 24 : 23)) return null
-    if (extended && ((a[24] !== 3 && a[24] !== 4) || toBase64Url(text) !== s)) return null
+    if (extended && ((a[24] !== 3 && a[24] !== 4 && a[24] !== 5) || toBase64Url(text) !== s)) return null
     const families = extended ? ALL_FAMILIES : a[0] >= 3 ? FAMILIES : OLD_FAMILIES
 
     const controls: Record<string, Record<string, unknown>> = {}
@@ -280,7 +281,7 @@ export function decodeDesign(s: string): TileDesign | null {
     // Version 1 overrides are "col,row" keys; sanitizeDesign converts them.
     const design = sanitizeDesign({
       v: Math.min(3, a[0]),
-      shape: { reliefVersion: extended ? a[24] : a[0], borderMm: a[23], primary: pick(families, a[1]), secondary, blend: a[3], blendMode: pick(BLEND_MODES, a[4]), depth: a[5], softness: a[6], seed: a[7], controls },
+      shape: { reliefVersion: extended ? a[24] : a[0] === 6 ? 5 : a[0], borderMm: a[23], primary: pick(families, a[1]), secondary, blend: a[3], blendMode: pick(BLEND_MODES, a[4]), depth: a[5], softness: a[6], seed: a[7], controls },
       size: { outline: pick(OUTLINES, a[8]), widthMm: wMm, heightMm: hMm },
       wall: {
         arrangement: pick(ARRANGEMENTS, a[11]), finish: pick(FINISHES, a[12]), checker: [pick(FINISHES, a[13]), pick(FINISHES, a[14])],

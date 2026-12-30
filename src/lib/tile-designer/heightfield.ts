@@ -28,8 +28,8 @@
  */
 import { controlsFor } from './families'
 import { gridOrigin, insetSignedDistance, normSize, outlineSignedDistance, tileBounds } from './outline'
-import { clampBorderMm, MOULD } from './limits'
-import { measureFeatures, surfaceStats } from './mouldCheck'
+import { clampBorderMm, FRAME_FADE_MM, MOULD } from './limits'
+import { checkMould, inwardDistance, measureFeatures, surfaceStats } from './mouldCheck'
 import { hash2i, makeSoftField, mulberry32 } from './noise'
 import { patternField } from './patterns/field'
 import { isNewFamily, type NewFamilyId } from './patterns/ids'
@@ -1381,7 +1381,7 @@ function resolveFamily(id: FamilyId, shape: ShapeSpec, cx: Ctx, zoneAt: (x: numb
       fill: (grid, out) => forEachNode(grid, (k, x, y) => { out[k] = field.height(x, y) }),
     }
   }
-  if (shape.reliefVersion === 4) return steppedFamily(id, ct, cx, zoneAt)
+  if (shape.reliefVersion !== undefined) return steppedFamily(id, ct, cx, zoneAt)
   switch (id) {
     case 'pillow':
       return resolvePillow(ct, cx)
@@ -1695,7 +1695,7 @@ function prepare(shape: ShapeSpec, size: SizeSpec) {
   const softness = clamp(Number.isFinite(shape.softness) ? shape.softness : 0.5, 0, 1)
   // At a shared hexagonal corner three cushion shoulders meet. Start
   // beyond the tight radius that would force the entire tile shallower.
-  const cushionSeam = shape.reliefVersion === 4 && shape.primary === 'pillow' && shape.borderMm === 0 && size.outline === 'hexagon'
+  const cushionSeam = shape.reliefVersion !== undefined && shape.primary === 'pillow' && shape.borderMm === 0 && size.outline === 'hexagon'
   const soft = cushionSeam ? lerp(0.35, 1, softness) : softness
   const cx = makeCtx(size, shape.seed, soft, clampBorderMm(shape.borderMm))
   const sd = outlineSignedDistance(size)
@@ -1725,12 +1725,137 @@ function hexPatternCell(half: number, requested: number) {
   return half / rows
 }
 
+// Interpolate after the radius and width filters. Two nearby inputs can
+// otherwise land on different passes. Keep presets and whole counts exact.
+const tenths = Array.from({ length: 11 }, (_, i) => i / 10)
+const softnessStops = [0, 0.2, 0.35, 0.5, 0.7, 0.85, 1]
+const stops: Partial<Record<FamilyId, Record<string, number[]>>> = {
+  drops: { drops: [0, 0.4, 0.7, 1] },
+  craters: { crowd: [0, 1 / 6, 0.2, 2 / 6, 0.5, 4 / 6, 0.8, 1], softness: softnessStops },
+  weave: { size: [0, 0.5, 1] },
+  herringbone: { size: tenths, soft: tenths },
+  labyrinth: { size: [0, 0.12, ...tenths.slice(2)] },
+  whirl: { softness: softnessStops },
+  grain: { knots: tenths },
+  rings: { size: tenths, softness: softnessStops },
+}
+
+// Only retain intermediate fields. Callers can edit the returned samples.
+const endpoints = new Map<string, Heightfield>()
+function endpoint(shape: ShapeSpec, size: SizeSpec, cellMm: number) {
+  const key = JSON.stringify([shape, size, cellMm])
+  const cached = endpoints.get(key)
+  if (cached) return cached
+  const field = buildFiltered(shape, size, { cellMm })
+  if (field.data.length <= 100000) {
+    if (endpoints.size >= 8) endpoints.delete(endpoints.keys().next().value!)
+    endpoints.set(key, field)
+  }
+  return field
+}
+
+function mixFields(a: Heightfield, b: Heightfield, t: number): Heightfield {
+  const { nx, ny, cellMm, mask } = a
+  const pad = a.continuation?.pad ?? 0
+  const width = nx + 2 * pad
+  const data = (a.continuation?.data ?? a.data).slice()
+  if (pad === (b.continuation?.pad ?? 0)) {
+    const other = b.continuation?.data ?? b.data
+    for (let k = 0; k < data.length; k++) data[k] += t * (other[k] - data[k])
+  } else {
+    // The flush grid may have a different pitch. Sample the framed
+    // surface at the same physical positions, with zero outside it.
+    const ratio = cellMm / b.cellMm
+    for (let j = 0; j < ny + 2 * pad; j++) {
+      const y = (j - pad - (ny - 1) / 2) * ratio + (b.ny - 1) / 2
+      const row = Math.floor(y)
+      for (let i = 0; i < width; i++) {
+        const x = (i - pad - (nx - 1) / 2) * ratio + (b.nx - 1) / 2
+        const col = Math.floor(x)
+        let z = 0
+        if (row >= 0 && row < b.ny - 1 && col >= 0 && col < b.nx - 1) {
+          const k = row * b.nx + col
+          z = lerp(lerp(b.data[k], b.data[k + 1], x - col),
+            lerp(b.data[k + b.nx], b.data[k + b.nx + 1], x - col), y - row)
+        }
+        const k = j * width + i
+        data[k] += t * (z - data[k])
+      }
+    }
+  }
+  if (!pad) return { ...a, mask: mask.slice(), data }
+  const field = { ...a, mask: mask.slice(), data: new Float32Array(nx * ny), continuation: { pad, data } }
+  copyFace(field)
+  return field
+}
+
+function copyFace(field: Heightfield) {
+  if (!field.continuation) return
+  const { nx, ny, data, mask } = field
+  const { pad, data: full } = field.continuation
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (mask[j * nx + i]) data[j * nx + i] = full[(j + pad) * (nx + 2 * pad) + i + pad]
+  }
+}
+
+function interpolate(shape: ShapeSpec, size: SizeSpec, cellMm: number): Heightfield | null {
+  const atShape = (spec: ShapeSpec): Heightfield => interpolate(spec, size, cellMm) ?? endpoint(spec, size, cellMm)
+  const border = clampBorderMm(shape.borderMm)
+  if (border > 0 && border < FRAME_FADE_MM) {
+    const flush = atShape({ ...shape, borderMm: 0 })
+    const framed = atShape({ ...shape, borderMm: FRAME_FADE_MM })
+    const t = border / FRAME_FADE_MM
+    const field = mixFields(flush, framed, lerp(t, sstep(t), 0.6))
+    if (field.continuation) field.continuation.partialBorderMm = border
+    return field
+  }
+  for (const id of [shape.primary, shape.blend > 0 ? shape.secondary : null]) {
+    if (!id) continue
+    const axes = stops[id]
+    if (!axes) continue
+    const ct = controlsFor(shape, id)
+    for (const [key, values] of Object.entries(axes)) {
+      const value = key === 'softness' ? shape.softness : ct[key]
+      const i = values.findIndex(v => v >= value)
+      if (i <= 0 || values[i] === value) continue
+      const at = (v: number) => atShape(key === 'softness' ? { ...shape, softness: v }
+        : { ...shape, controls: { ...shape.controls, [id]: { ...ct, [key]: v } } })
+      return mixFields(at(values[i - 1]), at(values[i]), (value - values[i - 1]) / (values[i] - values[i - 1]))
+    }
+  }
+  return null
+}
+
 export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: number }): Heightfield {
+  if (shape.reliefVersion !== 5) return buildFiltered(shape, size, opts)
+  const field = interpolate(shape, size, opts?.cellMm ?? 2.5)
+  if (!field) return buildFiltered(shape, size, opts)
+  // Mixing can expose a section that neither endpoint had. Keep the
+  // flat part of the frame clear during any extra smoothing.
+  if (checkMould(field, shape, size).ok) return field
+  const pad = field.continuation?.pad ?? 0
+  const data = field.continuation?.data ?? field.data
+  const distance = pad ? null : inwardDistance(field, size)
+  const edge = clampBorderMm(shape.borderMm) - field.cellMm / 2
+  let pass = 0
+  do {
+    blur3(data, field.nx + 2 * pad, field.ny + 2 * pad)
+    for (let k = 0; k < data.length; k++) {
+      if (distance && (!field.mask[k] || distance[k] < edge)) data[k] = 0
+      else if (pass >= 4) data[k] *= 0.9
+    }
+    copyFace(field)
+    pass++
+  } while (!checkMould(field, shape, size).ok)
+  return field
+}
+
+function buildFiltered(shape: ShapeSpec, size: SizeSpec, opts?: { cellMm?: number }): Heightfield {
   const requested = clamp(opts?.cellMm ?? 2.5, 0.5, 10)
   lastBuildStats.ms = {}
   let tt = now()
   const { cx, sd, zoneAt, prim, sec, blend, mode, soft } = prepare(shape, size)
-  const continuous = shape.reliefVersion === 4
+  const continuous = shape.reliefVersion !== undefined
   const secondary = sec && !(blend <= 0 && (mode === 'fade' || continuous)) ? shape.secondary : null
   const pattern = isNewFamily(shape.primary) || (!!secondary && isNewFamily(secondary))
   // Whirl, Drops and Target petals continue into the padding without repeating.

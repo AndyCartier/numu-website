@@ -33,7 +33,7 @@ export type FamilyDef = {
 }
 
 export type ShapeSpec = {
-  reliefVersion?: 4
+  reliefVersion?: 4 | 5
   /** Omitted by older geometry callers, which use the default frame. */
   borderMm?: number
   primary: FamilyId
@@ -96,7 +96,7 @@ export type Heightfield = {
   /** 1 inside the tile outline, 0 outside. */
   mask: Uint8Array
   /** Samples beyond a flush outline, for edge interpolation and seam measurements. */
-  continuation?: { pad: number; data: Float32Array }
+  continuation?: { pad: number; data: Float32Array; partialBorderMm?: number }
   /** Allowed orientation step for a single Quarter relief. */
   turnDeg?: 90 | 180
 }

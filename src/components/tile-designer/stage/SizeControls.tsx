@@ -45,7 +45,7 @@ export default function SizeControls({ size, dimensions, jointMm, autoFit, chang
   )
   return (
     <>
-      <Chips<OutlineId> name={COPY.size.outline} value={outline} onChange={setOutline}
+      <Chips<OutlineId> label={COPY.size.outline} value={outline} onChange={setOutline}
         options={(['square', 'rectangle', 'hexagon'] as const).map(value => ({ value, label: COPY.size.outlines[value] }))} />
       <div className="td-group" role="group" aria-label={COPY.size.custom}>
         <Stepper label={outline === 'hexagon' ? COPY.size.across : COPY.size.width} value={widthMm}

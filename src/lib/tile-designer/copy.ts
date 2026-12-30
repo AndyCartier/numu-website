@@ -98,7 +98,7 @@ export const COPY = {
     varyHint: 'A new take on the same shape',
   },
   size: {
-    outline: 'Outline',
+    outline: 'Tile outline',
     outlines: { square: 'Square', rectangle: 'Rectangle', hexagon: 'Hexagon' },
     presets: 'Popular sizes',
     custom: 'Your size',

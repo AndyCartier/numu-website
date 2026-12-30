@@ -158,7 +158,7 @@ test('small Voronoi cells retain irregularity and the large layout keeps its see
 test('new links carry the relief version and keep it through a round trip', () => {
   const d = { v: 3, shape: defaultDesignShape(), size, wall: defaultWall() }
   const link = encodeDesign(d)
-  assert.equal(JSON.parse(Buffer.from(link, 'base64url'))[0], 4)
+  assert.equal(JSON.parse(Buffer.from(link, 'base64url'))[0], 6)
   assert.deepEqual(decodeDesign(link), d)
 })
 

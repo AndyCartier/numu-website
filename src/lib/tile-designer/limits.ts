@@ -45,3 +45,5 @@ export const SIZE_PRESETS: { outline: 'square' | 'rectangle' | 'hexagon'; widthM
   { outline: 'hexagon', widthMm: 300, heightMm: 300, label: 'Hexagon 300' },
   { outline: 'hexagon', widthMm: 400, heightMm: 400, label: 'Hexagon 400' },
 ]
+
+export const FRAME_FADE_MM = 6.5

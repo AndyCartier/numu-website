@@ -276,7 +276,7 @@ export default function TileDesigner() {
   }, [roomId, rooms, lightId])
 
   const { shape, size, wall } = design
-  const setShape = (p: Partial<ShapeSpec>) => setDesign(d => ({ ...d, shape: { ...d.shape, reliefVersion: 4, ...p } }))
+  const setShape = (p: Partial<ShapeSpec>) => setDesign(d => ({ ...d, shape: { ...d.shape, reliefVersion: 5, ...p } }))
   const changeSize = (size: SizeSpec, dims: readonly [number, number], fit: boolean, gap: number) => {
     const jointMm = fit ? fitWall(size, ...dims, gap, 'fit').jointMm : gap
     setDimensions(dims)
@@ -561,7 +561,7 @@ export default function TileDesigner() {
   ), [design, roomLayout, roomFinishes])
 
   const setControl = (id: FamilyId, key: string, v: number) =>
-    setDesign(d => ({ ...d, shape: { ...d.shape, reliefVersion: 4, controls: { ...d.shape.controls, [id]: { ...defaultControls(id), ...(d.shape.controls[id] ?? {}), [key]: v } } } }))
+    setDesign(d => ({ ...d, shape: { ...d.shape, reliefVersion: 5, controls: { ...d.shape.controls, [id]: { ...defaultControls(id), ...(d.shape.controls[id] ?? {}), [key]: v } } } }))
   const roomName = (id: string | null) => rooms.find(r => r.id === id)?.name ?? ''
   const photoPlacing = view === 'photo' && photoStep === 'place'
   // The wall label: every render carries it. While corners are placed it shrinks to its study line, so it never
@@ -768,9 +768,9 @@ export default function TileDesigner() {
                         )
                       })}
                     </div>
+                    <ShareLink getLink={getShareLink} note={COPY.shareLink.roomNote} />
                     {timeOfDay}
                     <p className="td-note" role="status">{roomPlate?.mood || roomEntry?.mood}</p>
-                    <ShareLink getLink={getShareLink} note={COPY.shareLink.roomNote} />
                     {LEAD_FLAGS.offerOnRoom && showForms && offer('full')}
                   </>
                 )}
