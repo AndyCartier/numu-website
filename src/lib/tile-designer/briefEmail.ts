@@ -121,14 +121,14 @@ function geometryRows(b: CleanBrief): [string, string][] {
     ['Min draft', `${m.minDraftDeg}°`],
     ['Edge radius', `${m.edgeRadiusMm} mm`],
     ['Notes', m.notes.length ? m.notes.join(' | ') : 'none'],
-    ['Primary family', shape.primary === 'drawn' ? getFamily(shape.primary).name : shape.primary],
+    ['Primary family', shape.primary === 'drawn' || shape.primary === 'custom' ? getFamily(shape.primary).name : shape.primary],
     ['Secondary family', shape.secondary ?? 'none'],
     ['Blend', `${shape.blend} (${shape.blendMode})`],
     ['Depth / softness', `${shape.depth} / ${shape.softness}`],
     ['Seed', String(shape.seed)],
   ]
   for (const [fam, values] of Object.entries(shape.controls)) {
-    if (fam === 'drawn') continue
+    if (fam === 'drawn' || fam === 'custom') continue
     rows.push([`Controls: ${fam}`, Object.entries(values ?? {}).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'])
   }
   rows.push(

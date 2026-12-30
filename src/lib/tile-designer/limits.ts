@@ -25,7 +25,7 @@ export function clampBorderMm(value: number = MOULD.borderMm): number {
 }
 
 export function shapeBorderMm(shape: ShapeSpec): number {
-  return shape.primary === 'drawn' && shape.borderMm === undefined ? 0 : clampBorderMm(shape.borderMm)
+  return (shape.primary === 'drawn' || shape.primary === 'custom') && shape.borderMm === undefined ? 0 : clampBorderMm(shape.borderMm)
 }
 
 export function clampJointMm(value: number): number {

@@ -34,9 +34,11 @@ export function shade({ nx, ny, cellMm, data, mask }: Grid) {
 }
 
 export function previewPicture(drawing: Drawing, size: SizeSpec) {
+  return reliefPicture(drawingField(drawing, size, 4), size, 4)
+}
+
+export function reliefPicture(field: { height: (x: number, y: number) => number; depthMm: number }, size: SizeSpec, cellMm: number) {
   const { widthMm, heightMm } = tileBounds(size)
-  const cellMm = 4
-  const field = drawingField(drawing, size, cellMm)
   const nx = Math.ceil(widthMm / cellMm) + 1, ny = Math.ceil(heightMm / cellMm) + 1
   const data = new Float32Array(nx * ny)
   for (let j = 0; j < ny; j++) {
