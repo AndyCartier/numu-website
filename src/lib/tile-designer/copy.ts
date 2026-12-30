@@ -126,7 +126,7 @@ export const COPY = {
     undoHand: 'Undo last tile',
     clearHand: 'Reset the tiles you changed ({n})',
     mixed: 'Mixed',
-    handFull: 'That is the most tiles one design can set by hand ({n}). Undo some to change others.',
+    handFull: 'You can set up to {n} tiles by hand. Undo some to change others.',
     checkerA: 'First tone',
     checkerB: 'Second tone',
     map: 'Your wall, tile by tile',
@@ -149,10 +149,12 @@ export const COPY = {
     badPhoto:
       'We could not open that picture. Try a JPG or PNG, or take a fresh photo with your camera. On an iPhone, a screenshot of the photo works too.',
     notPicture: 'That file is not a picture. Please choose a photo.',
+    openingPhoto: 'Opening your photo',
+    largePhoto: 'This photo is too large to open here. Try a smaller copy or a screenshot of it.',
     heicPhoto:
-      'This browser cannot open this kind of iPhone photo. Please choose a JPG or PNG instead, or take a screenshot of the photo and choose that.',
+      'This iPhone photo could not be opened. Take a screenshot of it, or export it as JPEG, and try that.',
     placeHint: 'Drag the four corners onto the corners of your wall.',
-    placeHint2: 'Follow the lines where it meets the ceiling, the floor and the next wall. If the wall runs out of the photo, leave the corner at the edge or take it past.',
+    placeHint2: 'Follow the lines where it meets the ceiling, the floor and the next wall. If the wall continues, place the corner beyond the photo.',
     widthQ: 'About how wide is the part you marked?',
     heightQ: 'And how tall?',
     heightNote: 'Worked out from the photo. If you know the height, set it here.',
@@ -253,7 +255,7 @@ export const COPY = {
     consent: 'We send this one email, and keep your address with this design so we can answer if you reply. No mailing list, and we never sell or share it.',
     privacy: 'Privacy',
     needEmail: 'Please check your email address.',
-    sent: 'Sent to {email}. It can take a minute to arrive.',
+    sent: 'Sent to {email}. Delivery may take a minute.',
     /** The lead was kept but the email did not go out: promise nothing about the inbox. */
     sentNoEmail: 'We kept your design, but the email did not go out just now. Your link below reopens it.',
     sheet: 'Open the printable sheet',
@@ -331,7 +333,7 @@ export const COPY = {
   tag: 'VISUALISATION STUDY',
   /** Shown if the designer cannot start (no scripts, or its code fails to load). */
   unavailable: {
-    text: 'Design your tile could not start in this browser. You can still tell us about your wall.',
+    text: 'The tile designer could not start. You can still tell us about your wall.',
     link: 'Contact NUMU',
   },
   loading: 'Preparing the tile',

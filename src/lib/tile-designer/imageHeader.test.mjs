@@ -1,6 +1,4 @@
 // node --test src/lib/tile-designer/imageHeader.test.mjs
-// The header reader the photo wall uses to decode large photos at their working size. The files here are built
-// byte by byte: a JPEG or PNG header is all the reader looks at.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
@@ -117,4 +115,97 @@ test('jpegComplete finds the end marker, also across a chunk boundary, and rejec
   // Not a JPEG: nothing to check.
   const p = png()
   assert.equal(await H.jpegComplete(reader(p).read, p.length), true)
+})
+
+const word = (n) => Buffer.from([...be16(n >>> 16), ...be16(n)])
+const box = (name, ...parts) => {
+  const body = Buffer.concat([Buffer.from(name), ...parts])
+  return Buffer.concat([word(body.length + 4), body])
+}
+const brands = (major, compatible = '') => box('ftyp', Buffer.from(major), word(0), Buffer.from(compatible))
+const heic = (w, h) => new File([
+  brands('heic'), box('meta', word(0), box('iprp', box('ipco', box('ispe', word(0), word(w), word(h))))),
+], 'photo.jpg')
+const small = { width: 10, height: 10 }
+
+test('photo signatures distinguish HEIF from AVIF and WebP', () => {
+  for (const brand of ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1']) {
+    assert.equal(H.photoFormat(brands(brand)), 'heif')
+    assert.equal(H.photoFormat(brands('test', brand)), 'heif')
+  }
+  assert.equal(H.photoFormat(brands('mif1', 'avif')), 'avif')
+  assert.equal(H.photoFormat(brands('avis', 'msf1')), 'avif')
+  assert.equal(H.photoFormat(Buffer.from('RIFF0000WEBP')), 'webp')
+  assert.equal(H.photoFormat(jpeg()), 'jpeg')
+  assert.equal(H.photoFormat(png()), 'png')
+})
+
+test('HEIF and AVIF need complete top-level boxes before decoding', async () => {
+  const data = box('mdat', word(42))
+  for (const brand of ['heic', 'avif']) {
+    const file = (tail) => new File([brands(brand), box('free'), tail], 'photo')
+    let calls = 0
+    const decode = async () => { calls++; return small }
+    const huge = Buffer.concat([word(1), Buffer.from('mdat'), word(1), word(16)])
+    for (const tail of [data.subarray(0, 8), data.subarray(0, -1), huge.subarray(0, 12), huge]) {
+      await assert.rejects(H.openPhoto(file(tail), decode, decode),
+        (error) => brand === 'heic' ? error instanceof H.HeifError : error.constructor === Error)
+    }
+    assert.equal(calls, 0)
+    assert.equal(await H.openPhoto(file(data), decode, decode), small)
+  }
+})
+
+test('extended and zero box lengths preserve the image size', async () => {
+  for (const len of [1, 0]) {
+    const wrap = (name, body) => Buffer.concat([word(len), Buffer.from(name),
+      ...(len ? [word(0), word(16 + body.length)] : []), body])
+    const size = wrap('ispe', Buffer.concat([word(0), word(640), word(480)]))
+    const meta = wrap('meta', Buffer.concat([word(0), box('iprp', box('ipco', size))]))
+    const file = new File([brands('heic'), meta], 'photo')
+    const header = await H.readImageHeader(H.blobReader(file), file.size)
+    assert.deepEqual(header, { format: 'heif', width: 640, height: 480, orientation: 1 })
+    assert.equal(await H.openPhoto(file, async () => small, assert.fail), small)
+  }
+})
+
+test('bytes a phone adds after the picture do not make it a cut-off file', async () => {
+  const file = new File([heic(4000, 3000), Buffer.from('\x7f\x00\x00\x00MoreDataFromThePhone')], 'photo.heic')
+  assert.equal(await H.openPhoto(file, async () => small, assert.fail), small)
+})
+
+test('only HEIF bytes with a failed browser decode use the worker', async () => {
+  const file = heic(4000, 3000)
+  assert.equal(file.type, '')
+  const calls = []
+  const fail = async () => { calls.push('browser'); throw new Error('decode') }
+  const worker = async () => { calls.push('worker'); return small }
+  assert.equal(await H.openPhoto(file, async () => small, worker), small)
+  assert.deepEqual(calls, [])
+  assert.equal(await H.openPhoto(file, fail, worker), small)
+  assert.deepEqual(calls, ['browser', 'worker'])
+  const odd = new File([file], 'photo.jpg', { type: 'application/octet-stream' })
+  assert.equal(await H.openPhoto(odd, fail, worker), small)
+  await assert.rejects(H.openPhoto(odd, fail, fail), H.HeifError)
+  for (const bytes of [jpeg(), png(), brands('avif', 'mif1'), Buffer.from('RIFF0000WEBP'), Buffer.alloc(0)]) {
+    calls.length = 0
+    await assert.rejects(H.openPhoto(new File([bytes], 'a.heic', { type: 'image/heic' }), fail, worker))
+    assert.deepEqual(calls, ['browser'])
+  }
+})
+
+test('photo limits apply before each decoder and include the boundary', async () => {
+  const never = async () => assert.fail()
+  const fail = async () => { throw new Error('decode') }
+  const ok = async () => small
+  const large = H.PhotoTooLarge
+  await assert.rejects(H.openPhoto({ size: 40 * 1024 * 1024 + 1 }, never, never), large)
+  await assert.rejects(H.openPhoto(new File([png({ w: 10000, h: 6001 })], 'a.png'), never, never), large)
+  const webp = Buffer.concat([Buffer.from('RIFF0000WEBPVP8X'), word(0), word(0), Buffer.from([255, 31, 0, 255, 31, 0])])
+  await assert.rejects(H.openPhoto(new File([webp], 'a.webp'), never, never), large)
+  await assert.rejects(H.openPhoto(heic(10000, 6001), never, never), large)
+  assert.equal(await H.openPhoto(heic(10000, 6000), ok, never), small)
+  await assert.rejects(H.openPhoto(heic(10000, 5001), fail, never), large)
+  assert.equal(await H.openPhoto(heic(10000, 5000), fail, ok), small)
+  await assert.rejects(H.openPhoto(new File([], 'a'), async () => ({ width: 10000, height: 6001 }), never), large)
 })

@@ -34,7 +34,7 @@ import { PaintMask } from './photo/PaintBack'
 import ObjectLayer from './photo/ObjectLayer'
 import { add, fillMask, overlaps, type Shape } from './photo/shapes'
 import Loupe from './photo/Loupe'
-import { blobReader, boundedResize, jpegComplete, readImageHeader } from '@/lib/tile-designer/imageHeader'
+import { boundedResize, HeifError, openPhoto, PHOTO_MAX, PhotoTooLarge, type ImageHeader } from '@/lib/tile-designer/imageHeader'
 
 export type PhotoWallProps = {
   reveal?: SendReveal
@@ -118,16 +118,36 @@ function toJpeg(canvas: HTMLCanvasElement, q: number): string {
   return canvas.toDataURL('image/jpeg', q)
 }
 
-/**
- * The photo, turned upright. A large photo is decoded straight to the working size (the long side WORK_MAX), read
- * from its header, so it is never held in memory at full size; the canvas resize in loadFile then has nothing left
- * to do. Unknown formats, small photos and browsers without decoder resizing decode at full size as before.
- */
-async function decodeFile(file: File): Promise<CanvasImageSource & { width: number; height: number }> {
-  const read = blobReader(file)
-  if (!(await jpegComplete(read, file.size))) throw new Error('incomplete')
+async function decodeHeif(file: File, signal: AbortSignal) {
+  signal.throwIfAborted()
+  const worker = new Worker('/vendor/libheif/worker.js')
+  let cancel: () => void
+  let timer: number
+  const pixels = new Promise<ImageData>((resolve, reject) => {
+    cancel = () => reject(new Error('closed'))
+    timer = window.setTimeout(cancel, 60_000)
+    signal.addEventListener('abort', cancel)
+    worker.onerror = worker.onmessageerror = cancel
+    worker.onmessage = ({ data }) => {
+      if (data === 'large') reject(new PhotoTooLarge())
+      else if (!data) cancel()
+      else resolve(data)
+    }
+    worker.postMessage({ file, max: PHOTO_MAX.worker })
+  })
+  const { data, width, height } = await pixels.finally(() => {
+    window.clearTimeout(timer)
+    signal.removeEventListener('abort', cancel)
+    worker.terminate()
+  })
+  const resize = boundedResize({ format: 'heif', width, height, orientation: 1 }, WORK_MAX)
+  return createImageBitmap(new ImageData(data, width, height), resize)
+}
+
+/** Decodes the picture upright, resizing during decode when possible. */
+async function decodeFile(file: File, header: ImageHeader | null) {
   try {
-    const resize = boundedResize(await readImageHeader(read, file.size).catch(() => null), WORK_MAX)
+    const resize = boundedResize(header, WORK_MAX)
     if (resize.resizeWidth && resize.resizeHeight) {
       try {
         const bmp = await createImageBitmap(file, { imageOrientation: 'from-image', ...resize })
@@ -212,7 +232,8 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   const dragRef = useRef<{ idx: number; dx: number; dy: number } | null>(null)
   const strokeRef = useRef<Pt | null>(null)
   const photoGen = useRef(0)
-  const pickRef = useRef(0)
+  const pickRef = useRef<AbortController | null>(null)
+  const [opening, setOpening] = useState(false)
   const historyRef = useRef<Pt[][]>([])
   const [canUndo, setCanUndo] = useState(false)
   const keyRun = useRef<{ idx: number; t: number } | null>(null)
@@ -289,6 +310,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   }, [])
   useEffect(
     () => () => {
+      pickRef.current?.abort()
       if (blobRef.current) URL.revokeObjectURL(blobRef.current)
       blobRef.current = null
     },
@@ -300,15 +322,14 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   const loadFile = useCallback(async (file: File | undefined | null) => {
     if (!file) return
     // The last photo chosen wins: a large one still decoding must not replace a later, quicker one.
-    const pick = ++pickRef.current
+    pickRef.current?.abort()
+    const pick = new AbortController()
+    pickRef.current = pick
+    setOpening(true)
     setError(null)
-    if (file.type && !file.type.startsWith('image/')) {
-      setError(T.notPicture)
-      return
-    }
     try {
-      const src = await decodeFile(file)
-      if (pick !== pickRef.current) {
+      const src = await openPhoto(file, (header) => decodeFile(file, header), () => decodeHeif(file, pick.signal))
+      if (pick.signal.aborted) {
         if ('close' in src && typeof (src as ImageBitmap).close === 'function') (src as ImageBitmap).close()
         return
       }
@@ -373,11 +394,13 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       setCanUndo(false)
       setStep('place')
       trackTile('tile_wall', 'photo_started')
-    } catch {
-      if (pick !== pickRef.current) return
-      // iPhone photos (HEIC) open in Safari but not in most other browsers.
-      const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)
-      setError(heic ? T.heicPhoto : T.badPhoto)
+    } catch (failure) {
+      if (pick.signal.aborted) return
+      if (failure instanceof PhotoTooLarge) setError(T.largePhoto)
+      else if (failure instanceof HeifError) setError(T.heicPhoto)
+      else setError(file.type && !file.type.startsWith('image/') ? T.notPicture : T.badPhoto)
+    } finally {
+      if (!pick.signal.aborted) setOpening(false)
     }
   }, [setBlob, trackTile])
 
@@ -827,9 +850,10 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
           </span>
           <span className="td-drop-title">{T.addPhoto}</span>
           <span className="td-drop-sub">{COPY.room.photoNote}</span>
+          {opening && <span className="td-drop-sub" role="status">{T.openingPhoto}</span>}
           <input
             type="file"
-            accept="image/*"
+            accept="image/*,.heic,.heif"
             className="td-sr"
             onChange={(e) => {
               loadFile(e.target.files?.[0])
@@ -842,7 +866,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
             {T.takePhoto}
             <input
               type="file"
-              accept="image/*"
+              accept="image/*,.heic,.heif"
               capture="environment"
               className="td-sr"
               onChange={(e) => {

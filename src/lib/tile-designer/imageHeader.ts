@@ -1,18 +1,8 @@
-/**
- * Reads what a picture is before it is decoded: its format, its stored size and its EXIF turn, from a few small
- * reads of the file's header. The photo wall uses it to ask the browser's decoder for the working size directly,
- * so a large photo (an 8000 px JPEG) is never held in memory at full size. Formats it does not know (WebP, HEIC,
- * AVIF, GIF) give no size, and the photo is decoded as before.
- *
- * Every read is bounded: segment headers are a few bytes each, the EXIF block at most 64 KB, and the walk stops
- * after a fixed number of segments or chunks.
- */
-
 /** Reads `length` bytes from `offset` (fewer at the end of the file). */
 export type Reader = (offset: number, length: number) => Promise<Uint8Array>
 
 export type ImageHeader = {
-  format: 'jpeg' | 'png'
+  format: 'jpeg' | 'png' | 'webp' | 'heif' | 'avif'
   /** Stored size, before the EXIF turn. */
   width: number
   height: number
@@ -100,12 +90,134 @@ async function pngHeader(read: Reader, size: number): Promise<ImageHeader | null
   return { format: 'png', width, height, orientation }
 }
 
-/** The picture's format, stored size and EXIF turn, or null for a format this does not read or a damaged header. */
-export async function readImageHeader(read: Reader, size: number): Promise<ImageHeader | null> {
-  const sig = await read(0, 8)
-  if (sig.length >= 3 && sig[0] === 0xff && sig[1] === 0xd8 && sig[2] === 0xff) return jpegHeader(read, size)
-  if (sig.length === 8 && sig[0] === 0x89 && sig[1] === 0x50 && sig[2] === 0x4e && sig[3] === 0x47 && sig[4] === 0x0d && sig[5] === 0x0a && sig[6] === 0x1a && sig[7] === 0x0a) return pngHeader(read, size)
+export const PHOTO_MAX = { bytes: 40 * 1024 * 1024, browser: 60_000_000, worker: 50_000_000 }
+export class PhotoTooLarge extends Error {}
+export class HeifError extends Error {}
+
+type Format = ImageHeader['format']
+const tag = (b: Uint8Array, i: number) => String.fromCharCode(...b.subarray(i, i + 4))
+
+function boxLength(b: Uint8Array, remaining: number) {
+  const len = u32(b, 0)
+  if (len === 1) return b.length < 16 ? 0 : u32(b, 8) * 2 ** 32 + u32(b, 12)
+  return len || remaining
+}
+
+export function photoFormat(b: Uint8Array): Format | null {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg'
+  if (tag(b, 0) === '\x89PNG' && tag(b, 4) === '\r\n\x1a\n') return 'png'
+  if (tag(b, 0) === 'RIFF' && tag(b, 8) === 'WEBP') return 'webp'
+  if (tag(b, 4) !== 'ftyp') return null
+  let heif = false
+  // AVIF can also list mif1. The second word is a version, not a brand.
+  const start = u32(b, 0) === 1 ? 16 : 8
+  const end = Math.min(b.length, boxLength(b, b.length))
+  for (let i = start; i + 4 <= end; i += 4) {
+    if (i === start + 4) continue
+    const brand = tag(b, i)
+    if (brand === 'avif' || brand === 'avis') return 'avif'
+    if (['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1'].includes(brand)) heif = true
+  }
+  return heif ? 'heif' : null
+}
+
+function webpHeader(b: Uint8Array): ImageHeader | null {
+  const format = 'webp', orientation = 1
+  const kind = tag(b, 12)
+  if (kind === 'VP8L' && b.length >= 25) {
+    const bits = u32(b, 21, true)
+    return { format, orientation, width: 1 + (bits & 16383), height: 1 + ((bits >>> 14) & 16383) }
+  }
+  if (b.length < 30) return null
+  if (kind === 'VP8 ') return { format, orientation, width: u16(b, 26, true) & 16383, height: u16(b, 28, true) & 16383 }
+  if (kind === 'VP8X') return { format, orientation, width: 1 + (u32(b, 24, true) & 0xffffff), height: 1 + (u32(b, 26, true) >>> 8) }
   return null
+}
+
+async function itemHeader(read: Reader, size: number, format: Format) {
+  // A grid can list its tiles before the full image.
+  let complete = true
+  let largest: ImageHeader | null = null
+  let nestedSteps = MAX_STEPS
+  const path = ['meta', 'iprp', 'ipco', 'ispe']
+  async function walk(i: number, end: number, depth: number) {
+    for (let step = 0; i + 8 <= end && step < MAX_STEPS; step++) {
+      if (depth && nestedSteps-- <= 0) break
+      const box = await read(i, 28)
+      const start = u32(box, 0) === 1 ? 16 : 8
+      const len = boxLength(box, end - i)
+      // Only photo data running past the end means a cut-off file: some phones add their own bytes after the picture.
+      const bad = box.length < start || len < start || len > end - i
+      if (bad && depth === 0 && ['ftyp', 'meta', 'mdat', 'idat'].includes(tag(box, 4))) complete = false
+      if (bad) break
+      if (tag(box, 4) === path[depth]) {
+        if (depth < 3) await walk(i + start + (depth === 0 ? 4 : 0), i + len, depth + 1)
+        else if (len >= start + 12 && box.length >= start + 12) {
+          const width = u32(box, start + 4), height = u32(box, start + 8)
+          if (width && height && (!largest || width * height > largest.width * largest.height)) {
+            largest = { format, width, height, orientation: 1 }
+          }
+        }
+      }
+      i += len
+    }
+  }
+  await walk(0, size, 0)
+  return { complete, header: largest }
+}
+
+/** Reads the stored size and orientation without decoding the picture. */
+export async function readImageHeader(read: Reader, size: number, sig?: Uint8Array): Promise<ImageHeader | null> {
+  const bytes = sig ?? await read(0, 256)
+  const format = photoFormat(bytes)
+  if (format === 'jpeg') return jpegHeader(read, size)
+  if (format === 'png') return pngHeader(read, size)
+  if (format === 'webp') return webpHeader(bytes)
+  return format ? (await itemHeader(read, size, format)).header : null
+}
+
+export async function openPhoto<T extends { width: number; height: number }>(
+  file: File, browser: (header: ImageHeader | null) => Promise<T>, worker: () => Promise<T>,
+): Promise<T> {
+  if (file.size > PHOTO_MAX.bytes) throw new PhotoTooLarge()
+  const read = blobReader(file)
+  const sig = await read(0, 256)
+  const format = photoFormat(sig)
+  let header: ImageHeader | null
+  if (format === 'heif' || format === 'avif') {
+    const item = await itemHeader(read, file.size, format)
+    if (!item.complete) {
+      if (format === 'heif') throw new HeifError()
+      throw new Error('incomplete')
+    }
+    header = item.header
+  } else {
+    header = await readImageHeader(read, file.size, sig).catch(() => null)
+  }
+  const pixels = header ? header.width * header.height : 0
+  if (pixels > PHOTO_MAX.browser) throw new PhotoTooLarge()
+  if (!(await jpegComplete(read, file.size))) throw new Error('incomplete')
+  let image: T
+  try {
+    image = await browser(format === 'jpeg' || format === 'png' ? header : null)
+  } catch (error) {
+    if (format !== 'heif') {
+      if (!format && (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name))) throw new HeifError()
+      throw error
+    }
+    if (pixels > PHOTO_MAX.worker) throw new PhotoTooLarge()
+    try {
+      return await worker()
+    } catch (failure) {
+      if (failure instanceof PhotoTooLarge) throw failure
+      throw new HeifError()
+    }
+  }
+  if (image.width * image.height > PHOTO_MAX.browser) {
+    if ('close' in image && typeof image.close === 'function') image.close()
+    throw new PhotoTooLarge()
+  }
+  return image
 }
 
 /** The size the picture shows at once turned: orientations 5 to 8 swap width and height. */
