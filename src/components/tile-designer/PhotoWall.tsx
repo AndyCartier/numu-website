@@ -198,7 +198,8 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   const composite = objects || step === 'view'
   const populated = shapes.length > 0 || hasPaint
   const transparency = objects && (paintOn || selected >= 0 || preview) ? fade : 0
-  const mainLabel = objects ? paintOn ? 'Done brushing' : populated ? 'Next: size and light' : 'Add object' : T.looksGood
+  const manualPick = picker !== 'idle'
+  const mainLabel = manualPick ? 'Mark it by hand' : objects ? paintOn ? 'Done brushing' : populated ? 'Next: size and light' : 'Add object' : T.looksGood
   useEffect(() => { onAction?.(mainLabel) }, [mainLabel, onAction])
   useEffect(() => {
     if (props.active === false && objects) {
@@ -735,7 +736,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     if (back) backToCorners()
     else setStep('view')
   }
-  confirmRef.current = objects ? paintOn ? () => {
+  confirmRef.current = manualPick ? addObject : objects ? paintOn ? () => {
     setPaintOn(false)
     setPreview(false)
     refocus('.td-pt-paint')
@@ -921,6 +922,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       <div className="td-step-line" aria-live="polite">
         {!placing && <button type="button" onClick={() => objects ? leaveObjects(true) : setStep('objects')}>Back</button>}
         <span className="td-sub">Step {placing ? 1 : objects ? 2 : 3} of 3</span>
+        {objects && <button type="button" disabled={!undoCount} onClick={undoEdit}>Undo</button>}
         {viewing && <Reset apply={() => {
           setMeasurement(initialMeasurement)
           setMark(null)
@@ -950,8 +952,8 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
         </label>
         <p className="td-pt-hint" aria-live="polite">
           {picker === 'busy' ? 'Finding the outline…' : picker === 'tap' ? 'Tap the centre of one object.' :
-            paintOn ? T.paintHint : message === 'Mark it by hand' ? message : shapes.length ? 'Drag points. Tap an edge to add one. Tap a point to remove it.' : 'Outline furniture or plants to keep them in front of the tiles.'}
-          {picker === 'idle' && chosen && !overlaps(chosen, quad) && <span className="td-pt-hint2">This object is off the wall, so it changes nothing.</span>}
+            paintOn ? T.paintHint : message === 'Mark it by hand' ? message :
+            chosen && !overlaps(chosen, quad) ? 'This object is off the wall. Drag it onto the wall to see its effect.' : shapes.length ? 'Drag points. Tap an edge to add one. Tap a point to remove it.' : 'Outline furniture or plants to keep them in front of the tiles.'}
           <span className={message.includes('most') || message.includes('needs') ? 'td-pt-hint2' : 'td-sr'}>{message}</span>
         </p>
         <div className="td-pt-actions">
@@ -979,10 +981,9 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
                 announce('')
                 setPicker('tap')
               }}>{picker === 'idle' ? 'Select object' : 'Cancel'}</button>
-            {populated && <button type="button" className="td-ghost" onClick={addObject}>Add object</button>}
+            {populated && !manualPick && <button type="button" className="td-ghost" onClick={addObject}>Add object</button>}
             <button type="button" className="td-ghost td-pt-paint" onClick={() => { cancelPicker(); setPaintOn(true); refocus('.td-pt [role=radio]') }}>Brush edges</button>
           </>}
-          <button type="button" className="td-ghost" disabled={!undoCount} onClick={undoEdit}>Undo</button>
           {paintOn && <button type="button" disabled={!hasPaint} className="td-ghost" onClick={clearPaint}>Clear brush</button>}
         </div>
         {!paintOn && !populated && <button type="button" className="td-skip" onClick={() => leaveObjects()}>Nothing stands in front</button>}
@@ -998,12 +999,15 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
         </div>}
       </>}
       {viewing && <>
+        <p className="td-pt-hint">
+          <span className="td-direction-touch">Drag the sun to move the light.</span>
+          <span className="td-direction-keys">{PHOTO_COPY.direction}</span>
+        </p>
         <PhotoLightTools warmth={warmth} setWarmth={setWarmth} reset={matchPhoto} overhead={softOverhead} />
         <PhotoScale width={widthMm} height={hMm} limited={limited} axis={markedMm ? 'width' : measurement.axis} apply={(m) => { setMark(null); setMeasurement(m) }} open={sizeOpen} onOpen={setSizeOpen}>
           <KnownLengthField mark={mark} usable={!!markedMm} start={() => { setMark(startMark(wallQuad, widthMm, dim)); refocus('#photo-known') }}
             stop={() => { setMark(null); setMeasurement({ axis: 'width', mm: widthMm }); refocus('.td-known-on') }} setMm={(mm) => setMark((v) => v && { ...v, mm })} />
         </PhotoScale>
-        <p className="td-pt-hint">{PHOTO_COPY.direction}</p>
       </>}
       {!props.confirmOutside && !viewing && <button type="button" className="td-primary" onClick={() => confirmRef.current()}>{mainLabel}</button>}
     </div>

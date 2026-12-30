@@ -66,9 +66,39 @@ export function findObject(data, w, h, tap, wall) {
   })
   // Shoelace gives twice the area. Keep at least 36% of the wall clear.
   const limit = Math.abs(area) * .5 * w * h * .64
-  const contour = trace(data,w,h,X,Y,limit)
-  if (contour) return contour
   const vertical = profiles(data,w,h,1,w), horizontal = profiles(data,h,w,w,1)
+  function propose(x,y) {
+    if (x<3 || y<3 || x>=w-3 || y>=h-3) return null
+    return trace(data,w,h,x,y,limit) ?? rectangle(w,h,x,y,limit,vertical,horizontal,x === X && y === Y)
+  }
+  const first = propose(X,Y)
+  if (!first) return null
+  const [l,t,r,b] = bounds(first)
+  const dx = Math.max(2, Math.round((r-l)*w*.1))
+  const dy = Math.max(2, Math.round((b-t)*h*.05))
+  // Allow one probe to miss an edge, but require support on both axes.
+  const offsets = [[-dx,0],[dx,0],[0,-dy],[0,dy]]
+  let matches = 0
+  for (const [u,v] of offsets) {
+    const candidate = propose(X+u,Y+v)
+    if (candidate?.length === first.length && overlap(first, candidate) >= .75) matches++
+    if (matches === 3) return first
+  }
+  return null
+}
+
+function bounds(points) {
+  const xs = points.map(v => v[0]), ys = points.map(v => v[1])
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+}
+
+function overlap(p,q) {
+  const [l,t,r,b]=bounds(p), [x,y,u,v]=bounds(q)
+  const intersection=Math.max(0,Math.min(r,u)-Math.max(l,x))*Math.max(0,Math.min(b,v)-Math.max(t,y))
+  return intersection/((r-l)*(b-t)+(u-x)*(v-y)-intersection)
+}
+
+function rectangle(w,h,X,Y,limit,vertical,horizontal,primary) {
   let best = .38, box = null
   // Search for four enclosing edges. Allow a horizontal offset, favouring
   // nearby centres and edges with a relatively quiet strip outside.
@@ -95,15 +125,18 @@ export function findObject(data, w, h, tap, wall) {
       }
     }
   }
-  if (!box || box[4] > .5) return null
+  if (!box || box[4] > .4) return null
   const [l,t,r,b] = box
-  if (Math.min(vertical(l,t,b),vertical(r,t,b),horizontal(t,l,r),horizontal(b,l,r)) < .19) return null
+  // Require one unambiguous edge as well as support on every side.
+  const edges = [vertical(l,t,b), vertical(r,t,b), horizontal(t,l,r), horizontal(b,l,r)]
+  if (Math.min(...edges) < .38 || (primary && Math.max(...edges) < .8)) return null
   // Allow projecting arms or a plinth when both lower edges have support.
   let extra = 0, strength = .46
   for (let d=1;d<Math.min(l-2,w-r-2,(r-l)*.18);d++) {
     const score = Math.min(vertical(l-d,Y,b),vertical(r+d,Y,b)) - .004*d
     if (score>strength) { extra=d; strength=score }
   }
-  if ((r-l+2*extra)*(b-t)>limit) return null
+  // Large boxes often follow the room itself. Leave those to the manual tool.
+  if ((r-l+2*extra)*(b-t)>Math.min(limit, w*h*.05)) return null
   return [[l,t],[r,t],[r+extra,Y],[r+extra,b],[l-extra,b],[l-extra,Y]].map(([x,y])=>[x/w,y/h])
 }

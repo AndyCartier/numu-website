@@ -662,7 +662,7 @@ body:has(.td-studio) { overflow-x: clip; }
 /* The sticky navigation already carries the mark. Show just the tile in the
    form preview, leaving the full labelled card available for download. */
 .td-signature[data-revealing] { opacity: .6; transform: translateY(4px); }
-.td-signature:has(.td-label[data-send]) .td-mark { display: none; }
+
 .td-send-head img.td-card-thumb { object-position: top; }
 .td-send-head .td-card-thumb { block-size: auto; aspect-ratio: 1.04; }
 
@@ -673,6 +673,11 @@ body:has(.td-studio) { overflow-x: clip; }
 .td-example svg {display:block; width:100%; border-radius:6px}
 .td-drop-foot :is(.td-library,.td-file-btn) {display:none}
 .td-track > [data-chapter="photo"] {min-height:calc(100svh - var(--td-start)); padding-block:16px 94px; gap:16px}
+.td-direction-touch {display:none}
+@media (pointer:coarse) {
+  .td-direction-touch {display:inline}
+  .td-direction-keys {display:none}
+}
 .td-pt {gap:10px}
 .td-pt h2 {font:500 clamp(30px,2.7vw,46px)/1.04 var(--td-display); letter-spacing:-.025em; margin-bottom:6px}
 .td-step-line,.td-object-row,.td-fade-control {display:flex; align-items:center; gap:10px}
@@ -702,6 +707,7 @@ body:has(.td-studio) { overflow-x: clip; }
   .td-chapter .td-choose {display:none}
   .td-track > [data-chapter="photo"] {padding-top:8px}
   .td-pt {gap:6px}
+  .td-pt:has(.td-object-row) {gap:4px}
   .td-pt h2 {font-size:26px;margin:0}
   .td-pt .td-ghost {padding-inline:10px}
 }
