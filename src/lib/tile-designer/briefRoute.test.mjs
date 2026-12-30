@@ -48,7 +48,7 @@ const design = { v: 2, shape: defaultDesignShape(), size: { outline: 'square', w
 const brief = {
   name: "Layla O'Neil", email: 'layla@studio.example', company: 'Studio <b>', phone: '+971 50 000 0000', projectType: 'Hospitality', location: 'Dubai',
   wallSize: '15 to 40 m²', timing: 'Within 3 months', message: 'Lobby wall\nbehind the desk', design, finishMap: { cols: 2, rows: 1, cells: { '0,0': 'ivory', '1,0': 'rust' } },
-  images: { tile: jpeg, room: jpeg }, wallMm: [3000, 2400], designTerms: DESIGN_TERMS_VERSION,
+  images: { tile: jpeg, room: jpeg }, wallMm: [3000, 2400], termsAccepted: true, designTerms: DESIGN_TERMS_VERSION,
 }
 
 let ip = 0
@@ -108,6 +108,16 @@ test('a failed shared limiter stops the design pack before sending', async () =>
   const w = world({ database: false })
   assert.equal((await send(POST_PACK, brief)).status, 503)
   assert.equal(w.rows.length + w.sent.length, 0)
+})
+
+test('a brief requires explicit acceptance of the design terms', async () => {
+  for (const termsAccepted of [undefined, false, 'true']) {
+    const w = world()
+    assert.equal((await send(POST, { ...brief, termsAccepted })).status, 400)
+    assert.equal(w.rows.length + w.sent.length, 0)
+  }
+  world()
+  assert.equal((await send(POST, { ...brief, termsAccepted: true })).status, 200)
 })
 
 test('a brief without the current design terms is refused before storage or mail', async () => {

@@ -220,7 +220,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
       if (!images) throw new Error('No images')
 
       const payload: TileBriefPayload = {
-        ...values, design: parts.design, designLink: shareLink, mould: parts.mould, finishMap: parts.finishMap, images, attachPhoto: attachPhoto && !!images.photo, designTerms: DESIGN_TERMS_VERSION, mayShow, wallMm,
+        ...values, design: parts.design, designLink: shareLink, mould: parts.mould, finishMap: parts.finishMap, images, attachPhoto: attachPhoto && !!images.photo, termsAccepted: terms, designTerms: DESIGN_TERMS_VERSION, mayShow, wallMm,
       }
       const response = await fetch('/api/tile-brief', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       if (response.ok) {

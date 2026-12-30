@@ -110,7 +110,7 @@ export async function POST(req: Request) {
   if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(email)) return json({ error: 'Please check your email address.' }, 400)
   if (!location) return json({ error: 'Please tell us the city or country.' }, 400)
 
-  if (body.designTerms !== DESIGN_TERMS_VERSION) return json({ error: 'Please accept the design terms. If you already did, reload the page and try again.' }, 400)
+  if (body.termsAccepted !== true || body.designTerms !== DESIGN_TERMS_VERSION) return json({ error: 'Please accept the design terms. If you already did, reload the page and try again.' }, 400)
 
   // Never trust the design from the browser: validate it, then rebuild the link from it.
   const design = sanitizeDesign(body.design)
