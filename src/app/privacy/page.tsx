@@ -35,7 +35,16 @@ export default function PrivacyPage() {
         <section>
           <p className="numu-label">Design your tile</p>
           <p className="numu-copy">
-            A design you make at numu.bio/design-your-tile is saved in your own browser, so a reload does not lose it. If you have not changed it for 90 days, it is removed the next time you open the page. Start again removes it straight away. We receive a design only when you send it to us, together with what you enter in the form, and we email you a confirmation. A photo of your own wall stays on your device. It reaches us only if you tick the box to attach it to your brief.
+            We try to save your design at numu.bio/design-your-tile in your own browser. If you have not changed it for 90 days, it is removed the next time you open the page. Start again removes it straight away. We receive a design only when you send it to us, together with what you enter in the form.
+          </p>
+          <p className="numu-copy">
+            A brief can include your contact, project, wall and design details. We record which design terms you accepted and whether we may show your design publicly with your name.
+            The email to NUMU includes tile and room images. A photo of your own wall stays on your device. It reaches us only if you tick the box to attach it to your brief.
+            If you receive a confirmation, it includes design details and a link to reopen your design. It may include a drawing of your tile, but no room image or wall photo.
+          </p>
+          <p className="numu-copy">
+            With “Email me my design”, we use your email address to send you a design pack. Your name and role are optional. Our team may also receive an email with your contact details, role and design summary.
+            For both forms, we may store your request and design links even if the email fails.
           </p>
         </section>
 
