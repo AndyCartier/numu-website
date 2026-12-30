@@ -7,7 +7,7 @@ import { ROUND2_FAMILIES } from './copyRound2'
 import { MOULD } from './limits'
 import { RECIPE_DEFAULTS } from './patterns/recipes'
 import { GENERATOR_DEFAULTS } from './patterns/generators'
-import { NEW_FAMILY_IDS, type NewFamilyId } from './patterns/ids'
+import { isNewFamily, NEW_FAMILY_IDS, type NewFamilyId } from './patterns/ids'
 import type { FamilyDef, FamilyId, ShapeSpec, TileDesign } from './types'
 
 export const FAMILIES: FamilyDef[] = [
@@ -321,9 +321,19 @@ export const NEW_FAMILIES: FamilyDef[] = NEW_FAMILY_IDS.map(id => {
 
 export const PICKER_FAMILIES = [...FAMILIES, ...NEW_FAMILIES]
 
-export function selectFamily(shape: ShapeSpec, primary: FamilyId): Partial<ShapeSpec> {
+export function defaultFrame(id: FamilyId) {
+  return ['weave', 'drops', 'dots', 'herringbone'].includes(id) ? 0 : MOULD.borderMm
+}
+
+export function selectFamily(
+  shape: ShapeSpec,
+  primary: FamilyId,
+  frameTouched = shape.borderMm !== undefined && shape.borderMm !== defaultFrame(shape.primary),
+): Partial<ShapeSpec> {
   const next: Partial<ShapeSpec> = { primary, secondary: shape.secondary === primary ? null : shape.secondary }
-  if (primary !== shape.primary && ['weave', 'drops', 'dots', 'herringbone'].includes(primary)) next.borderMm = 0
+  if (!frameTouched && primary !== shape.primary && (isNewFamily(primary) || isNewFamily(shape.primary))) {
+    next.borderMm = defaultFrame(primary)
+  }
   return next
 }
 

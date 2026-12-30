@@ -5,14 +5,16 @@ import { PICKER_FAMILIES, selectFamily, controlsFor, defaultControls, getFamily 
 import { MOULD, clampBorderMm } from '@/lib/tile-designer/limits'
 import { controlStops } from '@/lib/tile-designer/steps'
 import type { FamilyId, ShapeSpec, SizeSpec, TileDesign } from '@/lib/tile-designer/types'
-import { Chips, FamilyGlyph, FeelSlider, sliderValue } from '../controls'
+import { FamilyPicker } from './FamilyPicker'
+import { Chips, FeelSlider, sliderValue } from '../controls'
 
 type Props = {
   shape: TileDesign['shape']
   setShape: (p: Partial<ShapeSpec>) => void
 }
 
-export function ShapeControls({ shape, size, setShape, setControl }: Props & {
+export function ShapeControls({ shape, size, setShape, setControl, frameTouched }: Props & {
+  frameTouched: boolean
   size: SizeSpec
   setControl: (id: FamilyId, key: string, value: number) => void
 }) {
@@ -36,15 +38,7 @@ export function ShapeControls({ shape, size, setShape, setControl }: Props & {
   const extra = second ? sliders(second.id) : []
   return (
     <>
-      <div className="td-families" role="group" aria-label={COPY.shape.family}>
-        {PICKER_FAMILIES.map(f => (
-          <button key={f.id} type="button" className="td-family" aria-pressed={f.id === shape.primary}
-            onClick={() => setShape(selectFamily(shape, f.id))}>
-            <FamilyGlyph id={f.id} />
-            {f.name}
-          </button>
-        ))}
-      </div>
+      <FamilyPicker value={fam.id} onChange={id => setShape(selectFamily(shape, id, frameTouched))} />
       {main?.input}
       <Options label="More shape options" count={more.length + 1} value={main?.summary ?? fam.name}>
         <Chips name={COPY.shape.presets} actions value={-1 as number}
