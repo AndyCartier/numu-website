@@ -1804,7 +1804,8 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
   }
 
   tt = lap('families', tt)
-  if (pattern) smoothField(h, nx, ny, 3.5 / c)
+  // Keep the initial filter narrow. Round the shoulders with the radius below.
+  if (pattern) smoothField(h, nx, ny, 1.8 / c)
   // 3. Edge envelope.
   const env = new Float32Array(N)
   for (let k = 0; k < N; k++) {
@@ -1838,7 +1839,7 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
   for (let pass = firstPass; pass <= lastPass; pass++) {
     const attempt = pattern ? pass : Math.max(0, pass - 1)
     const disc = DISC + 1.25 * attempt
-    const R = softRadius(soft) + attempt
+    const R = softRadius(pattern ? soft * soft : soft) + attempt
     const edgeR = EDGE_FILLET + 0.5 + 2 * attempt
     // 5. Width filters, then small islands and small pits.
     const rc = disc / c
@@ -1864,7 +1865,7 @@ export function buildHeightfield(shape: ShapeSpec, size: SizeSpec, opts?: { cell
     paraOpen(w, nx, ny, c, R)
     paraClose(w, nx, ny, c, R)
     // 7. Settle, then the edge transition: a wider rolling ball near the border, faded out inward.
-    if (pattern) smoothField(w, nx, ny, (4.5 + 0.5 * attempt) / c)
+    if (pattern) smoothField(w, nx, ny, (3.6 + 0.5 * attempt) / c)
     else blur3(w, nx, ny)
     if (!flush) {
       const we = Float32Array.from(w)

@@ -19,8 +19,8 @@ const mod = (i: number, n: number) => ((i % n) + n) % n
 export const GENERATOR_DEFAULTS = {
   labyrinth: { size: 0.3, islands: 0, comb: 0 },
   weave: { size: 0.5, band: 0.8, flat: 0.3 },
-  whirl: { arms: 0.5, twist: 0.6, offset: 0.3 },
-  drops: { size: 0.3, drops: 0.34, fade: 0.3 },
+  whirl: { arms: 0.5, twist: 0.6, offset: 0 },
+  drops: { size: 0.3, drops: 0.4, fade: 0.3 },
   grain: { size: 0.6, knots: 0.5, wave: 0.4 },
   craters: { size: 0.6, crowd: 0.8, bowl: 0.6 },
   dunes: { size: 0.4, wind: 0.7, lean: 0.8 },
@@ -97,8 +97,8 @@ function repeats(count: number, make: (n: number) => Relief): Relief {
 }
 
 function labyrinth(w: number, r: Rng, p: Record<string, number>) {
-  const n = clamp(Math.round(w / 4), 16, 192)
-  const period = lerp(46, 85, p.size)
+  const n = clamp(Math.round(w / 4), 64, 96)
+  const period = w * lerp(0.14, 0.25, p.size)
   const sigma = period / (w / n) / 7.2
   const bias = lerp(0, 0.22, p.islands)
   const grain = lerp(0, 0.5, p.comb)
@@ -129,46 +129,47 @@ function labyrinth(w: number, r: Rng, p: Record<string, number>) {
 }
 
 function drops(w: number, h: number, r: Rng, p: Record<string, number>) {
-  const period = lerp(36, 70, p.size)
-  const count = 1 + p.drops * 3
-  const sources = Array.from({ length: Math.ceil(count) }, (): Point => [w * lerp(0.12, 0.88, r()), h * lerp(0.12, 0.88, r())])
-  const decay = lerp(1 / 10000, 1 / 190, p.fade)
+  const span = Math.min(w, h)
+  const period = span * lerp(0.14, 0.28, p.size)
+  const count = p.drops < 0.4 ? 1 + p.drops / 0.4 : 2 + (p.drops - 0.4) / 0.3
+  const sites: Point[] = [[0.31, 0.33], [0.69, 0.67], [0.27, 0.79], [0.75, 0.21]]
+  const sources = sites.slice(0, Math.ceil(count)).map(([x, y]) =>
+    [w * (x + 0.06 * (r() - 0.5)), h * (y + 0.06 * (r() - 0.5))])
   const sample: Sample = (x, y) => {
-    let v = 0
+    let v = 0, total = 0
     for (let i = 0; i < sources.length; i++) {
       const [a, b] = sources[i]
-      const d = Math.sqrt((x - a) ** 2 + (y - b) ** 2 + 60)
-      v += Math.cos(TAU * d / period) * Math.exp(-d * decay) * Math.min(1, count - i)
+      const d = Math.hypot(x - a, y - b)
+      const weight = Math.min(1, count - i) * Math.exp(-12 * d / span)
+      v += weight * Math.cos(TAU * d / period) * Math.exp(-2 * p.fade * d / span)
+      total += weight
     }
-    return v / Math.sqrt(count)
+    return v / total
   }
-  return { sample, featureMm: period / 2 }
+  return { sample, featureMm: period * 0.63 }
 }
 
 function whirl(w: number, h: number, p: Record<string, number>) {
-  return repeats(4 + 8 * p.arms, arms => {
-    const twist = lerp(0.6, 2.6, p.twist) * arms / 2.2
-    const ox = w * lerp(0.5, 0.22, p.offset), oy = h * lerp(0.5, 0.3, p.offset)
+  return repeats(5 + 6 * p.arms, arms => {
+    const twist = lerp(0.6, 3.4, p.twist)
+    const ox = w * lerp(0.5, 0.3, p.offset), oy = h * lerp(0.5, 0.36, p.offset)
     const sample: Sample = (x, y) => {
-      const radius = Math.hypot(x - ox, y - oy) + 1e-6
-      const width = Math.PI * radius / Math.hypot(arms, twist)
-      const phase = arms * Math.atan2(y - oy, x - ox) + twist * Math.log(radius / 50)
-      return 0.5 + 0.5 * smooth(16, 60, width) * Math.sin(phase)
+      const u = (x - ox) / w, v = (y - oy) / h
+      const radius = Math.hypot(u, v)
+      const phase = arms * (Math.atan2(v, u) + twist * radius)
+      return 0.5 + 0.5 * smooth(0.025, 0.19, radius) * Math.sin(phase)
     }
-    return { sample, featureMm: 40 }
+    return { sample, featureMm: Math.min(w, h) * 1.1 / arms }
   })
 }
 
-// Land on complete repeats at the starting position as well as both ends.
 function repeatCount(fine: number, middle: number, broad: number, start: number, value: number) {
   const count = clamp(middle, broad + 1, fine - 1)
   return value < start ? lerp(fine, count, value / start) : lerp(count, broad, (value - start) / (1 - start))
 }
 
 function weave(w: number, p: Record<string, number>) {
-  const broad = Math.max(1, Math.round(w / 160))
-  const fine = Math.max(broad + 2, Math.round(w / 72))
-  const count = repeatCount(fine, Math.round(w / 116), broad, GENERATOR_DEFAULTS.weave.size, p.size)
+  const count = repeatCount(4, 3, 2, GENERATOR_DEFAULTS.weave.size, p.size)
   return repeats(count, pairs => wovenBands(w, pairs * 2, p))
 }
 
@@ -189,7 +190,7 @@ function wovenBands(w: number, count: number, p: Record<string, number>) {
 }
 
 function dunes(w: number, r: Rng, p: Record<string, number>) {
-  const count = Math.max(1, Math.round(w / 70))
+  const count = 4
   const f = softNoise(r, w, 2), g = softNoise(r, w, 3)
   const wind = lerp(0.2, 1.5, p.wind), lean = lerp(-0.55, 0.55, p.lean)
   const sample: Sample = (x, y) => {
@@ -201,90 +202,77 @@ function dunes(w: number, r: Rng, p: Record<string, number>) {
 }
 
 function grain(w: number, r: Rng, p: Record<string, number>) {
-  const broad = Math.max(1, Math.round(w / 66))
-  const fine = Math.max(broad + 2, Math.round(w / 38))
-  const points: Point[] = []
-  for (let i = 0; i < 3000 && points.length < 6; i++) {
-    const x = r() * w, y = r() * w
-    if (points.every(([a, b]) => Math.hypot(wrap(x - a, w), wrap(y - b, w)) > Math.min(115, w * 0.29))) points.push([x, y])
-  }
-  // Draw all knot parameters before the flow noise, even for hidden knots.
-  const knots = points.map(([x, y], i) => {
-    const radius = Math.min(w * 0.16, lerp(38, 58, r()))
-    const weight = (r() < 0.5 ? -1 : 1) * clamp(p.knots * points.length - i, 0, 1)
-    return { x, y, radius, weight }
-  }).filter(k => k.weight)
+  const count = repeatCount(8, 6, 4, GENERATOR_DEFAULTS.grain.size, p.size)
   const noise = softNoise(r, w, 2)
-  const flow = (x: number, y: number) => {
-    let q = 0.7 * p.wave * noise(x, y)
-    for (const knot of knots) {
-      const dx = wrap(x - knot.x, w), dy = wrap(y - knot.y, w) * 0.62
-      q += knot.weight * 1.25 * Math.exp(-(dx * dx + dy * dy) / (2 * knot.radius ** 2))
-    }
-    return q
-  }
-  const count = repeatCount(fine, Math.round(w / 54.8), broad, GENERATOR_DEFAULTS.grain.size, p.size)
-  const whole = Math.floor(count)
+  const knots = [[0.42, 0.54], [0.81, 0.24], [0.78, 0.8]].map(([x, y], i) => ({
+    x: w * (x + 0.1 * (r() - 0.5)), y: w * (y + 0.1 * (r() - 0.5)),
+    weight: clamp(i ? 4 * p.knots - i - 1 : p.knots * 2, 0, 1),
+  }))
   const sample: Sample = (x, y) => {
-    const q = flow(x, y), dx = flow(x + 1, y) - q, dy = flow(x, y + 1) - q
-    const stripe = (n: number) => {
-      const period = 1 / (Math.hypot(dx + n / w, dy) + 1e-6)
-      return 0.5 * Math.cos(TAU * (n * x / w + q)) * smooth(14, 48, period)
+    let u = x / w + 0.11 * p.wave * noise(x, y)
+    let eye = 0, mask = 0
+    for (const knot of knots) {
+      if (!knot.weight) continue
+      const dx = wrap(x - knot.x, w) / w, dy = wrap(y - knot.y, w) / w
+      const d = Math.hypot(dx, dy * 0.63)
+      const weight = knot.weight * (1 - smooth(0.065, 0.135, d))
+      u -= knot.weight * dx * (1 - smooth(0, 0.29, d))
+      eye += weight * Math.cos(TAU * d / 0.115)
+      mask += weight
     }
-    return lerp(stripe(whole), stripe(whole + 1), count - whole)
+    const stripe = (n: number) => Math.cos(TAU * n * u)
+    const n = Math.floor(count)
+    return eye + (1 - mask) * lerp(stripe(n), stripe(n + 1), count - n)
   }
-  return { sample, featureMm: w / count / 2.4 }
+  return { sample, featureMm: w / count * 0.55 }
 }
 
 function craters(w: number, r: Rng, p: Record<string, number>) {
-  // Pack once at full size. Smaller bowls appear between the large ones as the crowd grows.
-  const packed: [number, number, number][] = []
-  const largest = clamp(w * 0.27, 24, 85)
-  for (let i = 0; i < 2500; i++) {
-    const radius = lerp(18, largest, (1 - i / 2500) ** 3), x = r() * w, y = r() * w
-    if (packed.every(([a, b, s]) => Math.hypot(wrap(x - a, w), wrap(y - b, w)) > (radius + s) * 1.12)) packed.push([x, y, radius])
-  }
-  const big = lerp(0.48, 1, p.size) * largest
-  const centers = packed.map(([a, b, s], i) => {
-    const radius = lerp(16, big, (s - 18) / (largest - 18))
-    const start = i / packed.length - 0.35
-    const weight = i === 0 ? 1 : smooth(start, start + 0.35, p.crowd)
-    return [a, b, radius, weight]
-  })
+  // Leave room for each rim and its outer slope across the tile joins.
+  const sites = [
+    [0.23, 0.23, 0.158], [0.77, 0.75, 0.165], [0.47, 0.51, 0.135],
+    [0.83, 0.31, 0.12], [0.33, 0.84, 0.103], [0.58, 0.16, 0.095], [0.14, 0.64, 0.088],
+  ]
+  const centers = sites.map(([x, y, radius], i) => ({
+    x: w * (x + 0.035 * (r() - 0.5)), y: w * (y + 0.035 * (r() - 0.5)),
+    radius: w * radius * lerp(0.62, 1.21, p.size),
+    weight: clamp(2 + 6 * p.crowd - i, 0, 1),
+  }))
   const sample: Sample = (x, y) => {
     let v = 0
-    for (const [a, b, radius, weight] of centers) {
-      const d = Math.hypot(wrap(x - a, w), wrap(y - b, w)) / radius
-      if (d < 1.9) {
-        const profile = d < 1 ? lerp(-1.1 * p.bowl - 0.1, 0.5, d ** 3) : 0.5 * (1 - smooth(1, 1.9, d))
-        v += weight * radius / big * profile
-      }
+    for (const c of centers) {
+      const d = Math.hypot(wrap(x - c.x, w), wrap(y - c.y, w)) / c.radius
+      if (d >= 1.4) continue
+      const rim = 0.55 * (1 - smooth(0, 0.4, Math.abs(d - 1)))
+      const bowl = (0.25 + 0.85 * p.bowl) * (1 - smooth(0.04, 0.94, d))
+      v += c.weight * (rim - bowl)
     }
     return v
   }
-  return { sample, featureMm: 20 }
+  return { sample, featureMm: w * 0.14 }
 }
 
 export function generatedField(id: GeneratedId, size: SizeSpec, seed: number, controls: Record<string, number>) {
-  const w = size.widthMm, h = size.heightMm
+  const widthMm = size.widthMm, h = size.heightMm
+  const w = Math.min(widthMm, h)
   const r = rng(seed)
   const p = { ...GENERATOR_DEFAULTS[id], ...controls }
   const periodic = id !== 'whirl' && id !== 'drops'
   const { sample, featureMm } = id === 'labyrinth' ? labyrinth(w, r, p)
     : id === 'weave' ? weave(w, p)
-    : id === 'whirl' ? whirl(w, h, p)
-    : id === 'drops' ? drops(w, h, r, p)
+    : id === 'whirl' ? whirl(widthMm, h, p)
+    : id === 'drops' ? drops(widthMm, h, r, p)
     : id === 'grain' ? grain(w, r, p)
     : id === 'craters' ? craters(w, r, p)
     : dunes(w, r, p)
   const hex = size.outline === 'hexagon'
   const q = Math.sqrt(3) / 2
-  const at: Sample = !periodic ? (x, y) => sample(x + w / 2, y + h / 2)
+  const at: Sample = !periodic ? (x, y) => sample(x + widthMm / 2, y + h / 2)
     : hex ? (x, y) => sample(x / q + w / 2, y - x / (2 * q) + w / 2)
-    : (x, y) => sample(x + w / 2, y * w / h + w / 2)
+    : (x, y) => sample(x * Math.round(widthMm / w) * w / widthMm + w / 2, y * Math.round(h / w) * w / h + w / 2)
   // Estimate the range once. Sampling the height later still uses the original field.
   const inside = outlineSignedDistance(size)
-  const width = hex ? w / q : w
+  const width = hex ? w / q : widthMm
   const nx = clamp(Math.ceil(width / 4), 16, 96), ny = clamp(Math.ceil(h / 4), 16, 96)
   let low = Infinity, high = -Infinity
   for (let j = 0; j <= ny; j++) {

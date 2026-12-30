@@ -12,7 +12,7 @@ export const RECIPE_DEFAULTS = {
   pebbles: { size: 0.6, mix: 0.6 },
   rings: { size: 0.5, width: 0.5 },
   blocks: { size: 0.6, bend: 0.7, soft: 0.6 },
-  crosses: { size: 0.7, turn: 0.6, width: 0.5 },
+  crosses: { size: 0.7, turn: 0.45, width: 0.5 },
 }
 
 function single(depthMm: number, grid: Layer['grid'], shape: Layer['shape'], change?: Layer['change']): Recipe {
@@ -22,22 +22,24 @@ function single(depthMm: number, grid: Layer['grid'], shape: Layer['shape'], cha
 export function recipe(id: Exclude<RecipeId, 'river'>, p: Record<string, number>, span: number): Recipe {
   const size = 0.65 + 0.35 * p.size
   switch (id) {
-    case 'dots': return single(10, { type: 'triangular', spacing: 62 }, { type: 'dome', size }, [
-      { type: 'attractor', x: 0.2, y: 0.15, radius: 0.6, to: 'size', amount: 0.55 * p.mix },
+    case 'dots': return single(15, { type: 'triangular', spacing: span / 5 }, { type: 'dome', size }, [
+      { type: 'attractor', x: 0.2, y: 0.15, radius: 0.6, to: 'size', amount: 0.37 * p.mix },
     ])
-    case 'bricks': return single(14, { type: 'brick', spacing: 130 }, { type: 'brick', size, soft: p.soft }, [
+    case 'bricks': return single(14, { type: 'brick', spacing: span / 3 }, { type: 'brick', size, soft: p.soft }, [
       { type: 'random', to: 'height', amount: 0.85 * p.mix },
     ])
-    case 'herringbone': return single(11, { type: 'herringbone', spacing: 100 }, { type: 'brick', size, soft: p.soft })
-    case 'petals': return single(12, { type: 'radial', spacing: Math.min(75, span / 5.2) },
-      { type: 'petal', size: 0.7 + 0.55 * p.size, turn: 90 * p.turn })
-    case 'pebbles': return single(13, { type: 'scatter', spacing: 75, seed: 4 }, { type: 'dome', size: 0.75 + 0.5 * p.size }, [
-      { type: 'random', to: 'size', amount: 0.42 * p.mix },
-    ])
-    case 'rings': return single(10, { type: 'square', spacing: 210, stretch: 0.6, dy: span / 4 }, { type: 'ring', size: 1.16 + 0.43 * p.size, width: p.width })
-    case 'blocks': return single(13, { type: 'square', spacing: 80, warp: Math.min(32, span / 8) * p.bend },
-      { type: 'block', size, soft: p.soft })
-    case 'crosses': return single(10, { type: 'square', spacing: 100 },
-      { type: 'cross', size: 0.66 + 0.32 * p.size, turn: 45 * p.turn, width: p.width })
+    case 'herringbone': return single(15, { type: 'herringbone', spacing: span / 3 }, { type: 'brick', size, soft: p.soft })
+    case 'petals': return single(17, { type: 'radial', spacing: span / 5.1 },
+      { type: 'petal', size: 0.83 + 0.42 * p.size, turn: 90 * p.turn })
+    case 'pebbles': return single(18, { type: 'scatter', spacing: span / 4, seed: 4 },
+      { type: 'dome', size: 0.61 + 0.31 * p.size }, [
+        { type: 'random', to: 'size', amount: 0.21 * p.mix },
+      ])
+    case 'rings': return single(16, { type: 'chain', spacing: span / 3 },
+      { type: 'ring', size: 1.2 + 0.24 * p.size, width: p.width })
+    case 'blocks': return single(12, { type: 'square', spacing: span / 5, warp: span * 0.063 * p.bend },
+      { type: 'block', size: 0.59 + 0.36 * p.size, soft: p.soft })
+    case 'crosses': return single(12, { type: 'square', spacing: span / 3 },
+      { type: 'cross', size: 0.66 + 0.29 * p.size, turn: 45 * p.turn, width: p.width })
   }
 }

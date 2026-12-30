@@ -39,6 +39,7 @@ function rng(seed: number) {
 }
 
 const LATTICES = {
+  chain: [[1, 1 / 3, 0, 1], [[0, 0, 0]]],
   square: [[1, 0, 0, 1], [[0, 0, 0]]],
   brick: [[1, 0.5, 0, 0.5], [[0, 0, 0]]],
   triangular: [[1, 0.5, 0, Q], [[0, 0, 0]]],
@@ -93,7 +94,7 @@ function torus(dx: number, dy: number, t: Matrix) {
 }
 
 function sites(grid: Grid, tile: SizeSpec, t: Matrix, seed: number) {
-  const spacing = max(45, grid.spacing)
+  const spacing = grid.spacing
   const angle = (grid.angle ?? 0) * PI / 180
   const stretch = grid.stretch ?? 1
   const random = rng((grid.seed ?? 1) + seed - 1)
@@ -127,10 +128,10 @@ function sites(grid: Grid, tile: SizeSpec, t: Matrix, seed: number) {
   const add = (x: number, y: number, turn = 0) => out.push({ x, y, turn, transform, random: random() })
   const reach = min(tile.widthMm, tile.heightMm) / 2 - 14 - spacing * 0.4
   if (grid.type === 'radial') {
-    for (let i = 1; i * spacing < reach; i++) {
+    for (let i = 1; i <= 2; i++) {
       const count = max(3, round(TAU * i / stretch))
       for (let j = 0; j < count; j++) {
-        const phase = TAU * j / count + angle
+        const phase = TAU * (j + (i - 1) / 2) / count + angle
         add(i * spacing * cos(phase), i * spacing * sin(phase), phase)
       }
     }
@@ -144,7 +145,7 @@ function sites(grid: Grid, tile: SizeSpec, t: Matrix, seed: number) {
   } else {
     for (let i = 0; i < 6000; i++) {
       const [x, y] = ap(t, random(), random())
-      if (out.every(site => torus(site.x - x, site.y - y, t) >= spacing * 0.9)) add(x, y, random() * PI)
+      if (out.every(site => torus(site.x - x, site.y - y, t) >= spacing * 0.86)) add(x, y, random() * PI)
     }
   }
   if (!out.length) add(0, 0, angle)
@@ -161,28 +162,29 @@ const SHAPES = {
   dome: (x, y, z) => smooth(1 - (hypot(x, y) / (0.5 * z)) ** 2),
   disc: (x, y, z) => flat(hypot(x, y) - 0.5 * z, 0.16),
   brick: (x, y, z, soft) => {
-    const shoulder = z * (0.1 + 0.14 * soft)
+    const shoulder = z * (0.06 + 0.12 * soft)
     return flat(box(x, y, 0.5 * z, 0.25 * z, shoulder), shoulder)
   },
   block: (x, y, z, soft) => {
-    const shoulder = z * (0.12 + 0.26 * soft)
+    const shoulder = z * (0.06 + 0.12 * soft)
     return flat(box(x, y, 0.5 * z, 0.5 * z, shoulder), shoulder)
   },
   diamond: (x, y, z) => flat((abs(x) + abs(y) * 0.6 - 0.5 * z) * 0.8, 0.2),
   ring: (x, y, z, width) => {
-    y *= 1.65
-    const r = hypot(x, y)
-    const band = max(0, 1 - ((r - 0.46 * z) / (0.155 + 0.16 * width)) ** 2)
-    // Opposite slopes at a crossing give one loop the higher crest.
-    return band ** 2 * (0.89 + 0.22 * x * y / max(0.01, r * r))
+    // Keep the band the same width around the long and short axes.
+    const aspect = 1.95
+    const r = hypot(x, y * aspect)
+    const distance = (r - 0.5 * z) * max(0.01, r) / max(0.01, hypot(x, y * aspect ** 2))
+    const band = smooth((0.13 + 0.06 * width - abs(distance)) / 0.105)
+    return band * (0.72 + 0.28 * Math.tanh(18 * x * y))
   },
-  petal: (x, y, z) => smooth(1 - (x / (0.49 * z)) ** 2 - (y / (0.29 * z)) ** 2),
+  petal: (x, y, z) => smooth(1 - (x / (0.48 * z)) ** 2 - (y / (0.34 * z)) ** 2),
   hexagon: (x, y, z) => flat(max(abs(y) * Q + abs(x) * 0.5, abs(x)) - 0.47 * z, 0.15),
   cross: (x, y, z, width) => {
-    const r = z * (0.135 + 0.105 * width)
-    const a = flat(box(x, y, 0.5 * z, r, r), r)
-    const b = flat(box(y, x, 0.5 * z, r, r), r)
-    return a + b - a * b
+    const r = z * (0.122 + 0.086 * width)
+    const a = flat(box(x, y, 0.5 * z, r, r * 0.47), r * 0.5)
+    const b = flat(box(y, x, 0.5 * z, r, r * 0.47), r * 0.5)
+    return max(a, b) * (1 - 0.22 * smooth(1 - hypot(x, y) / (2 * r)))
   },
   arcs: (x, y) => {
     if (abs(x) > 0.5 || abs(y) > 0.5) return 0
@@ -202,6 +204,7 @@ function change(m: Change, site: Site, tile: SizeSpec, t: Matrix, ti: Matrix) {
 }
 
 function layer(l: Layer, tile: SizeSpec, t: Matrix, ti: Matrix, seed: number): Sample {
+  const radial = l.grid.type === 'radial'
   const warp = l.grid.warp ?? 0
   const halfWidth = t[0] / 2 + abs(warp)
   const halfHeight = (t[2] + t[3]) / 2 + abs(warp)
@@ -229,9 +232,11 @@ function layer(l: Layer, tile: SizeSpec, t: Matrix, ti: Matrix, seed: number): S
     const rx = 1.5 * hypot(a, b), ry = 1.5 * hypot(c, d)
     const i0 = ceil((-halfWidth - rx - site.x) / t[0]), i1 = floor((halfWidth + rx - site.x) / t[0])
     for (let i = i0; i <= i1; i++) {
+      if (radial && i) continue
       const x = site.x + t[0] * i, y0 = site.y + t[2] * i
       const j0 = ceil((-halfHeight - ry - y0) / t[3]), j1 = floor((halfHeight + ry - y0) / t[3])
       for (let j = j0; j <= j1; j++) {
+        if (radial && j) continue
         const y = y0 + t[3] * j
         const motif = { x, y, transform, size, height }
         for (let by = max(0, row(y - ry)); by <= min(rows - 1, row(y + ry)); by++) {
@@ -246,8 +251,10 @@ function layer(l: Layer, tile: SizeSpec, t: Matrix, ti: Matrix, seed: number): S
   return (x, y) => {
     const [u, v] = ap(ti, x, y)
     // Use the nearest period so the same motifs can be sampled outside the tile.
-    x -= t[0] * round(u)
-    y -= t[2] * round(u) + t[3] * round(v)
+    if (!radial) {
+      x -= t[0] * round(u)
+      y -= t[2] * round(u) + t[3] * round(v)
+    }
     if (warp) {
       x += warp * sin(TAU * v)
       y += warp * sin(TAU * u)
@@ -295,16 +302,20 @@ export function recipeField(recipe: Recipe, tile: SizeSpec, seed: number) {
 
 // Measure the distance to a repeating sine curve in millimetres.
 export function riverField(tile: SizeSpec, p: Record<string, number>) {
-  const [w, , shift, h] = translations(tile)
+  const alongX = tile.widthMm > tile.heightMm
+  const [width, , shift, heightMm] = translations(tile)
+  const w = alongX ? heightMm : width, h = alongX ? width : heightMm
   const span = min(w, h)
-  const radius = span * (0.055 + 0.065 * p.width)
-  const amplitude = span * (0.04 + 0.21 * p.bend)
+  const radius = span * (0.105 + 0.13 * p.width)
+  const amplitude = (radius - w / 2) * (0.25 + 0.68 * p.bend)
   const frequency = TAU / h
   const height: Sample = (x, y) => {
+    if (alongX) [x, y] = [y, x]
+    y += h / 4
     const column = round(x / w)
     x -= column * w
     y -= column * shift
-    if (abs(x) > amplitude + radius) return 0
+    if (abs(x) > abs(amplitude) + radius) return 0
     let best = radius * radius, offset = 0
     // Only the section within one radius can contribute to this sample.
     for (let i = -10; i <= 10; i++) {
@@ -331,5 +342,5 @@ export function riverField(tile: SizeSpec, p: Record<string, number>) {
     }
     return (1 - best / (radius * radius)) ** 2
   }
-  return { height, depthMm: min(18, radius * 0.6) }
+  return { height, depthMm: min(24, radius * 0.53) }
 }

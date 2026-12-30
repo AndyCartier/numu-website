@@ -319,10 +319,10 @@ export const NEW_FAMILIES: FamilyDef[] = NEW_FAMILY_IDS.map(id => {
   return { id, name, blurb, organic, ...PATTERN_CONTROLS[id] }
 })
 
-export const PICKER_FAMILIES = [...FAMILIES, ...NEW_FAMILIES]
+export const PICKER_FAMILIES = [...FAMILIES, ...NEW_FAMILIES.filter(f => f.id !== 'crosses')]
 
 export function defaultFrame(id: FamilyId) {
-  return ['weave', 'drops', 'dots', 'herringbone'].includes(id) ? 0 : MOULD.borderMm
+  return isNewFamily(id) ? 0 : MOULD.borderMm
 }
 
 export function selectFamily(

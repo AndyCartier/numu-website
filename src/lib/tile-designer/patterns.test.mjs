@@ -157,7 +157,7 @@ for (const family of NEW_FAMILIES) {
   const shape = { ...defaultDesignShape(), ...selectFamily(defaultDesignShape(), id), depth: 0.5 }
   const repeats = !['whirl', 'drops', 'petals'].includes(id)
   test(`${id} presets and frame`, () => {
-    assert.equal(shape.borderMm === 0, ['weave', 'drops', 'herringbone', 'dots'].includes(id))
+    assert.equal(shape.borderMm, 0)
     if (!repeats) assert.match(family.blurb, /one figure per tile/)
     if (['labyrinth', 'weave', 'whirl', 'drops', 'grain', 'craters'].includes(id)) assert.equal(family.controls.length, 3)
     else assert.ok([2, 3].includes(family.controls.length))
