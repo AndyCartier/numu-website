@@ -59,7 +59,12 @@ export function DrawEntry({ selected, drawing, size, choose, field, children, on
   }, [open, track])
 
   return (
-    <>
+    <div className="td-draw-root"
+      onPointerDownCapture={event => { event.currentTarget.dataset.pointer = 'true' }}
+      onBlurCapture={event => {
+        if (!open && !event.currentTarget.contains(event.relatedTarget)) delete event.currentTarget.dataset.pointer
+      }}
+      onKeyDownCapture={event => { delete event.currentTarget.dataset.pointer }}>
       <div className="td-draw-entry">
         {exists && (
           <button type="button" className="td-family" aria-pressed={selected} onClick={() => choose(value)}>
@@ -72,7 +77,7 @@ export function DrawEntry({ selected, drawing, size, choose, field, children, on
         </button>
       </div>
       {open && <DrawSheet drawing={value} size={size} field={field} choose={choose}>{children}</DrawSheet>}
-    </>
+    </div>
   )
 }
 
@@ -105,7 +110,9 @@ function DrawSheet({ drawing, choose, size, field, children }: SheetProps) {
 
   useLayoutEffect(() => {
     const sheet = dialog.current!
+    const top = window.scrollY
     sheet.showModal()
+    window.scrollTo({ top, behavior: 'instant' })
     const media = matchMedia('(min-width: 1200px) and (min-height: 580px)')
     const update = () => { setWide(media.matches); setSee(false) }
     update()
@@ -113,6 +120,7 @@ function DrawSheet({ drawing, choose, size, field, children }: SheetProps) {
     return () => {
       media.removeEventListener('change', update)
       sheet.close()
+      window.scrollTo({ top, behavior: 'instant' })
     }
   }, [])
 
@@ -136,6 +144,14 @@ function DrawSheet({ drawing, choose, size, field, children }: SheetProps) {
     choose(next)
   }
 
+  const actions = (
+    <div className="td-draw-actions">
+      {full && <span role="alert">{words.full}</span>}
+      {marked
+        ? <button type="button" onClick={() => change(fitDrawing(drawing, size))}>{words.fit}</button>
+        : <button type="button" onClick={() => change(fitDrawing(exampleDrawing, size))}>{words.example}</button>}
+    </div>
+  )
   const closing = useRef(false)
   const done = () => {
     if (closing.current) return
@@ -153,20 +169,18 @@ function DrawSheet({ drawing, choose, size, field, children }: SheetProps) {
       }}>
       <div className="td-draw-head">
         <h2>{words.open}</h2>
-        {!wide && marked && <button type="button" className="td-ghost" onClick={() => setSee(!see)}>{see ? words.back : words.see}</button>}
+        {!wide && <button type="button" className="td-ghost" style={{ visibility: marked ? 'visible' : 'hidden' }} onClick={() => setSee(!see)}>{see ? words.back : words.see}</button>}
         <button type="button" className="td-primary" onClick={done}>{words.done}</button>
       </div>
       <div className="td-draw-stage">
         {!see && <DrawCanvas size={size} brush={brush} drawing={drawing} field={field} change={change} />}
-        {marked && (wide || see) && <div className="td-draw-model" role="img" aria-label={words.name}>{children}</div>}
+        {(wide || see) && <div className="td-draw-side">
+          {marked && <div className="td-draw-model" role="img" aria-label={words.name}>{children}</div>}
+          {wide && actions}
+        </div>}
       </div>
       {!see && <>
-        <div className="td-draw-actions">
-          {full && <span role="alert">{words.full}</span>}
-          {marked
-            ? <button type="button" onClick={() => change(fitDrawing(drawing, size))}>{words.fit}</button>
-            : <button type="button" onClick={() => change(fitDrawing(exampleDrawing, size))}>{words.example}</button>}
-        </div>
+        {!wide && actions}
         <div className="td-draw-bar" data-open={settings}>
           <div className="td-draw-tools">
             {(['raise', 'carve', 'erase'] as const).map(mode => (

@@ -20,8 +20,8 @@ export function shade({ nx, ny, cellMm, data, mask }: Grid) {
       const right = i + 1 < nx && mask[k + 1] ? k + 1 : k
       const bottom = j && mask[k - nx] ? k - nx : k
       const top = j + 1 < ny && mask[k + nx] ? k + nx : k
-      const dx = (data[right] - data[left]) / (2 * cellMm)
-      const dy = (data[top] - data[bottom]) / (2 * cellMm)
+      const dx = !mask[k] ? 0 : (data[right] - data[left]) / (2 * cellMm)
+      const dy = !mask[k] ? 0 : (data[top] - data[bottom]) / (2 * cellMm)
       const tone = 94 + 200 * (0.48 + 0.74 * dx - 0.47 * dy) / Math.hypot(1, dx, dy)
       const p = 4 * ((ny - 1 - j) * nx + i)
       image.data[p] = tone + 10

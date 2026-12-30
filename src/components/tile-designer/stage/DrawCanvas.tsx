@@ -95,6 +95,7 @@ export function DrawCanvas({ size, drawing, brush, change, field }: Props) {
     const box = event.currentTarget.getBoundingClientRect()
     const x = Math.max(0, Math.min(w, (event.clientX - box.left) * w / box.width))
     const y = Math.max(0, Math.min(h, (event.clientY - box.top) * h / box.height))
+    ring.current?.removeAttribute('visibility')
     ring.current?.setAttribute('cx', String(x))
     ring.current?.setAttribute('cy', String(y))
     if (!current) return
@@ -116,6 +117,7 @@ export function DrawCanvas({ size, drawing, brush, change, field }: Props) {
     if (!current || current.id !== event.pointerId) return
     if (save) move(event)
     active.current = null
+    if (event.pointerType !== 'mouse') ring.current?.setAttribute('visibility', 'hidden')
     line.current?.points.clear()
     preview.current?.send(null)
     if (!save || !change(stroke(current.points, current.brush))) {
@@ -133,6 +135,7 @@ export function DrawCanvas({ size, drawing, brush, change, field }: Props) {
             active.current = { id: event.pointerId, points: [], brush }
             move(event)
           }}
+          onPointerLeave={() => { if (!active.current) ring.current?.setAttribute('visibility', 'hidden') }}
           onPointerMove={move} onPointerUp={event => finish(event, true)}
           onPointerCancel={event => finish(event, false)} onLostPointerCapture={event => finish(event, false)} />
         {!drawing.strokes.length && <span aria-hidden="true">{words.hint}</span>}

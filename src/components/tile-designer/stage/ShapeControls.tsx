@@ -40,8 +40,8 @@ export function ShapeControls({ shape, size, setShape, setControl, frameTouched,
   const extra = second ? sliders(second.id) : []
   return (
     <>
-      <FamilyPicker value={fam.id} onChange={id => setShape(selectFamily(shape, id, frameTouched))} />
       {children}
+      <FamilyPicker value={fam.id} onChange={id => setShape(selectFamily(shape, id, frameTouched))} />
       {fam.id !== 'drawn' && <>
         {main?.input}
         <Options label="More shape options" count={more.length + 1} value={main?.summary ?? fam.name}>

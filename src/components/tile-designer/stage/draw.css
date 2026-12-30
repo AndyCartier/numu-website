@@ -4,7 +4,11 @@
 .td-draw-entry .td-family[aria-pressed="true"] { border-color: currentColor; background: var(--td-raised); }
 .td-draw-entry .td-family canvas { inline-size: auto; block-size: auto; max-inline-size: 46px; max-block-size: 46px; }
 
-html:has(.td-draw[open]), body:has(.td-draw[open]) { overflow: hidden; }
+.td-draw-root { display: contents; }
+.td-page .td-draw-root[data-pointer] button:focus-visible { outline: none !important; box-shadow: none; }
+
+/* Keep the sticky header and stage anchored to the viewport. */
+html:has(.td-draw[open]) { overflow: hidden; }
 .td-draw {
   position: fixed; inset: var(--td-nav) 0 0; margin: 0; padding: 0 0 max(10px, env(safe-area-inset-bottom));
   inline-size: calc(100% - var(--td-controls)); block-size: var(--td-stage-h); max-inline-size: none; max-block-size: none;
@@ -34,8 +38,11 @@ html:has(.td-draw[open]), body:has(.td-draw[open]) { overflow: hidden; }
   font: 500 clamp(15px, 4cqw, 28px)/1.1 var(--td-display); user-select: none;
 }
 .td-draw-face:has(canvas:active) span { display: none; }
-.td-draw-model { position: relative; flex: 0 0 36%; overflow: hidden; }
-.td-draw-model:only-child { flex: 1; }
+.td-draw-side { display: flex; flex-direction: column; flex: 0 0 32%; min-inline-size: 0; justify-content: center; }
+.td-draw-side:only-child { flex: 1; }
+.td-draw-model { position: relative; flex: 1; overflow: hidden; }
+.td-draw-side .td-draw-actions { flex-direction: column; padding: 8px; text-align: center; }
+.td-draw-side .td-draw-actions:only-child button { padding-inline: 16px; background: var(--td-raised); }
 .td-draw-actions { justify-content: center; background: var(--td-well); color: var(--td-paper); }
 .td-draw-actions button { text-decoration: underline; text-underline-offset: 4px; }
 .td-draw-bar { display: contents; }
@@ -60,6 +67,19 @@ html:has(.td-draw[open]), body:has(.td-draw[open]) { overflow: hidden; }
 .td-page .td-draw .td-draw-copies input:checked { background: var(--td-on); color: var(--td-on-ink); }
 .td-draw-copies input:checked::after { margin-inline-start: auto; }
 
+@media (min-width: 1200px) and (min-height: 580px) {
+  .td-draw { --draw-pad: 16px; }
+  .td-draw-head { padding-block: 8px; }
+  .td-draw-bar {
+    display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; align-items: center;
+    gap: 2px 20px; padding: 8px var(--draw-pad) 0;
+  }
+  .td-draw-tools { padding: 0; }
+  .td-draw-tools button { padding-inline: 4px; }
+  .td-draw-tools button span { display: none; }
+  .td-draw-controls { display: contents; }
+  .td-draw-copies { grid-column: 1 / -1; }
+}
 @media (max-width: 1039px) {
   .td-draw-tools button span { display: none; }
   .td-draw-tools button { padding-inline: 4px; }
@@ -86,7 +106,7 @@ html:has(.td-draw[open]), body:has(.td-draw[open]) { overflow: hidden; }
   .td-draw-bar[data-open="false"] .td-draw-tools { flex-basis: 100%; }
 }
 @media (max-width: 519px) {
-  .td-draw-head h2 { font-size: 21px; }
+  .td-draw-head h2 { font-size: clamp(17px, 5.4vw, 21px); }
   .td-draw-actions:has([role="alert"]) { font-size: 13px; }
   .td-draw-tools { font-size: 14px; }
   .td-draw .td-slider .td-slider-label { display: grid; justify-items: start; font-size: 13px; }
