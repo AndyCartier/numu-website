@@ -66,6 +66,48 @@ test('malformed pattern links return null', () => {
   for (const link of invalid) assert.equal(decodeDesign(link), null, link)
 })
 
+test('Pebbles and Linked rings have smooth crests', () => {
+  const size = { outline: 'square', widthMm: 400, heightMm: 400 }
+  for (const primary of ['pebbles', 'rings']) {
+    const shape = { ...defaultDesignShape(), primary, controls: {}, borderMm: 0, depth: 1 }
+    const { data, nx, ny, cellMm } = buildHeightfield(shape, size)
+    const peak = Math.max(...data)
+    const sigma = 6 / cellMm
+    const radius = Math.ceil(3 * sigma)
+    const residual = new Float64Array(data.length)
+    for (let j = radius; j < ny - radius; j++) {
+      for (let i = radius; i < nx - radius; i++) {
+        const k = j * nx + i
+        let sum = 0, weight = 0
+        for (let y = -radius; y <= radius; y++) {
+          for (let x = -radius; x <= radius; x++) {
+            const w = Math.exp(-(x * x + y * y) / (2 * sigma * sigma))
+            sum += w * data[k + y * nx + x]
+            weight += w
+          }
+        }
+        residual[k] = data[k] - sum / weight
+      }
+    }
+
+    // A round dome stands above its smoothed copy. Look for abrupt changes
+    // in that difference inside the crest, away from the foot and tile edges.
+    let count = 0, worst = 0
+    const margin = radius + 1
+    for (let j = margin; j < ny - margin; j++) {
+      for (let i = margin; i < nx - margin; i++) {
+        const k = j * nx + i
+        if (data[k] < 0.75 * peak) continue
+        const mean = (residual[k - 1] + residual[k + 1] + residual[k - nx] + residual[k + nx]) / 4
+        worst = Math.max(worst, Math.abs(residual[k] - mean))
+        count++
+      }
+    }
+    assert.ok(count > 1000, primary)
+    assert.ok(worst < 0.0035 * peak, `${primary} crest ripple ${worst} mm`)
+  }
+})
+
 for (const { id } of NEW_FAMILIES) {
   test(`${id} passes mould checks on all outlines with and without a border`, () => {
     for (const size of sizes) {
