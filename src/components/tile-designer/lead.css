@@ -22,3 +22,9 @@
   .td-lead { padding: 14px; }
   .td-lead-actions > * { flex: 1 1 auto; }
 }
+
+@media (min-width: 900px) {
+  .td-lead.is-done { min-block-size: var(--lead-height, auto); }
+  /* If the form starts behind the chapter bar, keep the result in view without scrolling. */
+  .td-lead.is-done .td-lead-title { margin-block-start: max(0px, var(--td-start) - var(--lead-top, 100vh)); }
+}

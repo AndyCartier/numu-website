@@ -18,7 +18,9 @@ import './lead.css'
 const COPY = ALL.lead
 
 export type LeadPack = { design: TileDesign; wall: PackWall | null }
-export type LeadSent = { key: string; email: string; sent: boolean; link: string; sheet: string | null }
+export type LeadSent = { key: string; email: string; sent: boolean; link: string; sheet: string | null
+  layout?: { roomHeight?: number; sendHeight: number; top: number }
+}
 
 /** Lead state kept by the designer, so the offer and its sent state agree across steps. */
 export function useLeadOffer(design: TileDesign) {
@@ -26,6 +28,7 @@ export function useLeadOffer(design: TileDesign) {
   const [dismissed, setDismissed] = useState(false)
   const [sent, setSent] = useState<LeadSent | null>(null)
   const [lastEmail, setLastEmail] = useState('')
+  const roomForm = useRef<HTMLFormElement>(null)
   const first = useRef(design)
   // A change counts once the design has been still for a moment, so a slider drag counts once.
   useEffect(() => {
@@ -41,7 +44,7 @@ export function useLeadOffer(design: TileDesign) {
     /** The pack for this exact design has gone out (a later change offers it again). */
     sent: sent && sent.key === key ? sent : null,
     /** The address used last time, to fill the form for a later version. */
-    lastEmail,
+    lastEmail, roomForm,
     onSent: (s: LeadSent) => { setSent(s); setLastEmail(s.email) },
   }
 }
@@ -73,7 +76,7 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
 
   // Opening the one-line offer moves focus to the email field; a sent pack moves focus to its result.
   useEffect(() => { if (open && opened.current) emailRef.current?.focus() }, [open])
-  useEffect(() => { if (sent && justSent.current) { justSent.current = false; doneRef.current?.focus() } }, [sent])
+  useEffect(() => { if (sent && justSent.current) { justSent.current = false; doneRef.current?.focus({ preventScroll: !!sent.layout }) } }, [sent])
 
   const [cardUrl, setCardUrl] = useState<{ key: string; url: string } | null>(null)
   useEffect(() => {
@@ -85,8 +88,13 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
   const cardReady = cardUrl && cardUrl.key === card.key ? cardUrl.url : null
 
   if (sent) {
+    const layout = sent.layout
+    const height = variant === 'full' ? layout?.roomHeight : variant === 'alt' ? layout?.sendHeight : undefined
     return (
-      <section className="td-lead is-done" aria-labelledby={`${id}-done`}>
+      <section className="td-lead is-done" style={height ? {
+        '--lead-height': `${height}px`,
+        '--lead-top': variant === 'alt' ? `${layout?.top}px` : undefined,
+      } as React.CSSProperties : undefined} aria-labelledby={`${id}-done`}>
         <h2 className="td-lead-title" id={`${id}-done`} ref={doneRef} tabIndex={-1}>{sent.sent ? fill(COPY.sent, { email: sent.email }) : COPY.sentNoEmail}</h2>
         {!sent.sent && (
           <label className="td-field">
@@ -118,7 +126,8 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (status === 'sending') return
-    const form = new FormData(event.currentTarget)
+    const element = event.currentTarget
+    const form = new FormData(element)
     const get = (k: string) => String(form.get(k) ?? '').trim()
     const email = get('email')
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setEmailError(COPY.needEmail); emailRef.current?.focus(); return }
@@ -132,7 +141,12 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
         const r = await response.json().catch(() => ({}))
         const origin = window.location.origin
         justSent.current = true
-        offer.onSent({ key: encodeDesign(pack.design), email, sent: r.sent === true, link: designLink(pack.design, origin), sheet: LEAD_FLAGS.designSheet ? sheetLink(pack.design, origin, room) : null })
+        // Both forms collapse together. Keep Room above the viewport and Send under the pointer.
+        const rect = element.getBoundingClientRect()
+        const layout = variant === 'alt' && window.matchMedia('(min-width: 900px)').matches
+          ? { roomHeight: offer.roomForm.current?.getBoundingClientRect().height, sendHeight: rect.height, top: rect.top }
+          : undefined
+        offer.onSent({ layout, key: encodeDesign(pack.design), email, sent: r.sent === true, link: designLink(pack.design, origin), sheet: LEAD_FLAGS.designSheet ? sheetLink(pack.design, origin, room) : null })
         setStatus('idle')
         return
       }
@@ -147,7 +161,7 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
 
   const opt = <span className="td-field-opt">{COPY.optional}</span>
   return (
-    <form className="td-lead" onSubmit={submit} noValidate aria-busy={status === 'sending'} aria-labelledby={`${id}-title`}>
+    <form ref={variant === 'full' ? offer.roomForm : undefined} className="td-lead" onSubmit={submit} noValidate aria-busy={status === 'sending'} aria-labelledby={`${id}-title`}>
       <div className="td-lead-head">
         {cardReady
           // eslint-disable-next-line @next/next/no-img-element
