@@ -114,6 +114,7 @@ export function DrawCanvas({ size, drawing, brush, change, field }: Props) {
       point.x = x
       point.y = y
       line.current?.points.appendItem(point)
+      if (line.current && line.current.points.numberOfItems > 1500) line.current.points.removeItem(0)
     }
     preview.current?.send(() => stroke(points, current.brush))
   }

@@ -126,7 +126,7 @@ function DrawSheet({ drawing, choose, size, field, children }: SheetProps) {
 
   function change(next: Drawing) {
     if (!sanitizeDrawing(next, size)) { setFull(true); return false }
-    setPast([...past, drawing])
+    setPast([...past.slice(-99), drawing])
     setFuture([])
     setFull(false)
     choose(next)
@@ -137,7 +137,7 @@ function DrawSheet({ drawing, choose, size, field, children }: SheetProps) {
     const source = redo ? future : past
     const next = source.at(-1)
     if (!next) return
-    setPast(redo ? [...past, drawing] : past.slice(0, -1))
+    setPast(redo ? [...past.slice(-99), drawing] : past.slice(0, -1))
     setFuture(redo ? future.slice(0, -1) : [...future, drawing])
     setFull(false)
     setSee(false)
