@@ -118,3 +118,22 @@ test('"Email me my design" in production needs its own switch, set to exactly "o
     }
   }
 })
+
+test('the same study label sits outside the picture on both social sizes, the card and the cover', async () => {
+  const { specimenWords } = await import('./copy.ts')
+  const { drawWallLabel, labelHeight } = await import('../../components/tile-designer/stamp.ts')
+  const { POST_SIZE, postPictureSize } = await import('../../components/tile-designer/shareImages.ts')
+  const d = design()
+  const code = S.studyCode(d)
+  const sizes = Object.entries(POST_SIZE).map(([shape, [w, h]]) => [w, h, postPictureSize(shape)[1]])
+  for (const [width, height, imageBottom] of [...sizes, [1200, 1500, 1128], [1800, 1800 + labelHeight(1800), 1800]]) {
+    const lines = []
+    const ctx = {
+      save() {}, restore() {}, scale() {}, fillRect() {},
+      translate(x, y) { assert.ok(y >= imageBottom) },
+      fillText(line) { lines.push(line.trim().replace(/ +/g, ' ')) },
+    }
+    drawWallLabel({ width, height, getContext: () => ctx }, { ...specimenWords(d), code })
+    assert.deepEqual(lines, ['Fluted', 'White · 300 × 300 mm', `VISUALISATION STUDY ${code}`])
+  }
+})

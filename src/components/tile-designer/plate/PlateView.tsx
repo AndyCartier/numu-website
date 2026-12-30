@@ -17,8 +17,7 @@ import type { WallPlate } from '@/lib/tile-designer/plate'
 import type { SendReveal } from '../moments/useSendReveal'
 import { addLights, bindFinish, buildField, getTileMaterial, releaseRenderer, trackRenderer, wallClip } from '../tileField'
 import { adjustWarmth } from '@/lib/tile-designer/photoLight'
-import { stampCanvas } from '../stamp'
-import { loadMark } from '../watermark'
+import { markFonts, stampCanvas } from '../stamp'
 import { applyH, homography, solveCamera } from './solve'
 import { measurePhoto, wallMapWithMask, type PhotoStats } from '../photo/photoStats'
 
@@ -499,7 +498,7 @@ const PlateView = forwardRef<PlateViewHandle, Props>(function PlateView(props, r
       return [x * 1000, y * 1000]
     },
     async snapshot() {
-      await loadMark()
+      await markFonts()
       const s = st.current
       // Only a picture of the plate asked for now: never the previous room while the new one loads or after it failed.
       const want = plateKey(latest.current.plate)

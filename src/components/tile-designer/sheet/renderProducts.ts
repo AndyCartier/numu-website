@@ -3,10 +3,14 @@ import { buildTileGeometry, tileBounds } from '@/lib/tile-designer/geometry'
 import { FINISH_ORDER, representativeFinish } from '@/lib/tile-designer/arrangement'
 import type { FinishId, TileDesign } from '@/lib/tile-designer/types'
 import { renderCloseUp } from '../TileCloseUp'
-import { drawMark, loadMark } from '../watermark'
+import { markFonts, stampCanvas } from '../stamp'
+import { specimenWords } from '@/lib/tile-designer/copy'
+import { studyCode } from '@/lib/tile-designer/share'
+import { drawMark } from '../watermark'
 
-export async function renderProducts({ size, shape, wall }: TileDesign, signal: AbortSignal) {
-  await loadMark()
+export async function renderProducts(design: TileDesign, signal: AbortSignal) {
+  const { size, shape, wall } = design
+  await markFonts()
   signal.throwIfAborted()
   const field = buildHeightfield(shape, size)
   const geometry = buildTileGeometry(field, size)
@@ -14,8 +18,9 @@ export async function renderProducts({ size, shape, wall }: TileDesign, signal: 
   const chosen = representativeFinish(wall)
   const samples = {} as Record<FinishId, string>
 
-  async function picture(finish: FinishId, pixels: number, detail = false) {
+  async function picture(finish: FinishId, pixels: number, view: 'cover' | 'sample' | 'detail') {
     signal.throwIfAborted()
+    const detail = view === 'detail'
     const canvas = await renderCloseUp({
       geometry, size, seed: shape.seed, finish, pxW: pixels, pxH: pixels, paper: !detail,
       pose: {
@@ -24,14 +29,17 @@ export async function renderProducts({ size, shape, wall }: TileDesign, signal: 
         focusX: 0, focusY: detail ? -0.5 + 0.24 * Math.min(1, widthMm / heightMm) : 0, azimuthDeg: 155, elevationDeg: detail ? 23 : 37,
       },
     })
+    if (view === 'cover') return stampCanvas(canvas, {
+      ...specimenWords(design), code: studyCode(design), maxSide: 2400, quality: 0.95,
+    })
     drawMark(canvas, { inset: pixels * 0.025, width: pixels * (pixels < 1000 ? 0.11 : 0.085) })
     return canvas.toDataURL('image/jpeg', 0.95)
   }
 
   try {
-    const cover = await picture(chosen, 1800)
-    for (const id of FINISH_ORDER) samples[id] = await picture(id, 800)
-    const detail = await picture(chosen, 1800, true)
+    const cover = await picture(chosen, 1800, 'cover')
+    for (const id of FINISH_ORDER) samples[id] = await picture(id, 800, 'sample')
+    const detail = await picture(chosen, 1800, 'detail')
     const depth = field.data.reduce((max, h) => Math.max(max, h), 0)
     return { cover, samples, detail, depth, field }
   } finally {

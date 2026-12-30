@@ -63,13 +63,16 @@ function localPhoto(signal: AbortSignal): Promise<Picture | null> {
 }
 
 function Page({ index, code, title, children }: { index: number; code: string; title: string; children: ReactNode }) {
-  const Heading = index === 1 ? 'h1' : 'h2'
   return (
     <section className="tds-sheet">
-      <header className="tds-line"><span>NUMU · {VISUALISATION_TAG}</span><span>{code}</span></header>
-      <Heading>{title}</Heading>
+      {index === 1 ? <h1 className="sr-only">{title}</h1> : (
+        <>
+          <header className="tds-line"><span>NUMU · {VISUALISATION_TAG}</span><span>{code}</span></header>
+          <h2>{title}</h2>
+        </>
+      )}
       <div className="tds-body">{children}</div>
-      <footer className="tds-line"><span>{P.title}</span><span>0{index} / 06</span></footer>
+      <footer className="tds-line"><span>{index === 1 ? COPY.title : P.title}</span><span>0{index} / 06</span></footer>
     </section>
   )
 }
@@ -99,12 +102,11 @@ function Manual({ design, link, products, picture }: { design: TileDesign; link:
   ]
   return (
     <article className="tds-manual">
-      <Page index={1} code={code} title={words.name}>
-        <p>{words.values}</p>
+      <Page index={1} code={code} title={COPY.title}>
         <figure className="tds-cover">
-          <Still url={products.cover} alt={`${words.name}, ${finish}`} />
+          <Still url={products.cover} alt={`${words.name}, ${words.values}, ${VISUALISATION_TAG} ${code}`} />
         </figure>
-        <p className="tds-note">{P.about}</p>
+
       </Page>
       <Page index={2} code={code} title={P.finishes}>
         <p>{words.name} · {facts.find(([key]) => key === S.size)?.[1]}</p>
@@ -153,7 +155,7 @@ function Manual({ design, link, products, picture }: { design: TileDesign; link:
         </div>
         <figure className="tds-last">
           <Still url={products.samples[representativeFinish(wall)]} alt="" />
-          <figcaption>{P.about}</figcaption>
+          <figcaption>{COPY.title} · www.numu.bio</figcaption>
         </figure>
         <div className="tds-url">
           <h3>{S.linkLabel}</h3>
@@ -202,10 +204,10 @@ export default function SheetImages({ design, encoded, link, room: roomId, light
     const layout = layoutWall(size, ...PLAIN_WALL_MM, wall.jointMm)
     renderWallFlat({ geometry, layout, finishes: assignFinishes(wall, layout), light: CLOSE_UP_LIGHT,
       seed: shape.seed, pxW: 1500, pxH: 1000 }).then(canvas => {
-      if (alive) setPicture({ url: stampCanvas(canvas), wallMm: PLAIN_WALL_MM, caption: S.plainCaption })
+      if (alive) setPicture({ url: stampCanvas(canvas, { ...specimenWords(design), code: studyCode(design) }), wallMm: PLAIN_WALL_MM, caption: S.plainCaption })
     }).catch(() => { if (alive) setFailed(true) })
     return () => { alive = false }
-  }, [room, geometry, size, wall, shape.seed])
+  }, [room, geometry, size, wall, shape.seed, design])
 
   useEffect(() => {
     if (!products || !picture) return

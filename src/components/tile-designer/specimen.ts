@@ -3,6 +3,7 @@
  * drawn as a printed card (paper ground, square corners, no rules, no shadows). Client side, canvas only.
  * The tile picture is an input, so any renderer can supply it (renderWallFlat today, a refined still later).
  */
+import { drawWallLabel, LABEL_PAPER } from './stamp'
 import { COPY } from '@/lib/tile-designer/copy'
 import { addImageInfoToUrl } from '@/lib/tile-designer/jpegInfo'
 import { VISUALISATION_TAG } from '@/lib/tile-designer/types'
@@ -24,7 +25,7 @@ export type SpecimenInput = {
 export type SpecimenKind = 'card' | 'share'
 
 /** Ground of the card, and the plate the tile sits on. Render the tile on SPECIMEN_WELL so its corners blend. */
-export const SPECIMEN_PAPER = '#eeeae3'
+export const SPECIMEN_PAPER = LABEL_PAPER
 export const SPECIMEN_WELL = '#e4ded3'
 const INK = '#1a1714'
 const MUTED = '#4a4642'
@@ -33,38 +34,18 @@ const FAINT = '#6b645c'
 /** Card 1200 × 1500, share image 1200 × 630, in canvas pixels. */
 export const SPECIMEN_SIZE: Record<SpecimenKind, [number, number]> = { card: [1200, 1500], share: [1200, 630] }
 
-type Layout = {
-  well: [number, number, number, number]
-  tileMax: number
-  textStart: number
-  textEnd: number
-  name: { size: number; base: number }
-  values: { size: number; base: number }
-  study: { size: number; base: number; track: number }
-  site: { size: number; base: number; endAligned: boolean; text: string }
-}
+const LAYOUT = {
+  card: { well: [72, 72, 1056, 1056], tileMax: 860 },
+  share: { well: [0, 0, 630, 630], tileMax: 500 },
+} as const
 
-const LAYOUT: Record<SpecimenKind, Layout> = {
-  card: {
-    well: [72, 72, 1056, 1056],
-    tileMax: 860,
-    textStart: 72,
-    textEnd: 1128,
-    name: { size: 88, base: 1248 },
-    values: { size: 32, base: 1312 },
-    study: { size: 22, base: 1416, track: 3 },
-    site: { size: 22, base: 1416, endAligned: true, text: COPY.card.site },
-  },
-  share: {
-    well: [0, 0, 630, 630],
-    tileMax: 500,
-    textStart: 690,
-    textEnd: 1128,
-    name: { size: 84, base: 168 },
-    values: { size: 28, base: 224 },
-    study: { size: 18, base: 540, track: 2.5 },
-    site: { size: 20, base: 576, endAligned: false, text: COPY.share.site },
-  },
+const SHARE_TEXT = {
+  textStart: 690,
+  textEnd: 1128,
+  name: { size: 84, base: 168 },
+  values: { size: 28, base: 224 },
+  study: { size: 18, base: 540, track: 2.5 },
+  site: { size: 20, base: 576, text: COPY.share.site },
 }
 
 function cssFamily(variable: string, fallback: string) {
@@ -113,7 +94,7 @@ function fitSize(ctx: CanvasRenderingContext2D, text: string, font: (px: number)
 /** Draws the card (1200 × 1500) or the share image (1200 × 630). Mirrors for right-to-left. */
 export async function drawSpecimen(input: SpecimenInput, kind: SpecimenKind): Promise<HTMLCanvasElement> {
   const [W, H] = SPECIMEN_SIZE[kind]
-  const L = LAYOUT[kind]
+  const layout = LAYOUT[kind]
   const rtl = input.dir === 'rtl'
   const display = cssFamily('--font-fraunces', 'Georgia, serif')
   const text = cssFamily('--font-inter', 'system-ui, sans-serif')
@@ -131,19 +112,25 @@ export async function drawSpecimen(input: SpecimenInput, kind: SpecimenKind): Pr
   ctx.fillRect(0, 0, W, H)
 
   // The plate and the tile on it, centred.
-  const [wx, wy, ww, wh] = L.well
+  const [wx, wy, ww, wh] = layout.well
   const plateX = rtl ? W - wx - ww : wx
   ctx.fillStyle = SPECIMEN_WELL
   ctx.fillRect(plateX, wy, ww, wh)
   const t = input.tile
   if (t.width > 0 && t.height > 0) {
-    const s = L.tileMax / Math.max(t.width, t.height)
+    const s = layout.tileMax / Math.max(t.width, t.height)
     const tw = Math.round(t.width * s), th = Math.round(t.height * s)
     ctx.imageSmoothingEnabled = true
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(t, Math.round(plateX + (ww - tw) / 2), Math.round(wy + (wh - th) / 2), tw, th)
   }
 
+  if (kind === 'card') {
+    drawWallLabel(out, input)
+    return out
+  }
+
+  const L = SHARE_TEXT
   ctx.textBaseline = 'alphabetic'
   ctx.direction = rtl ? 'rtl' : 'ltr'
   ctx.textAlign = rtl ? 'right' : 'left'
@@ -158,8 +145,7 @@ export async function drawSpecimen(input: SpecimenInput, kind: SpecimenKind): Pr
 
   // Values.
   const valuesFont = (px: number) => `500 ${px}px ${text}`
-  // On the card the mark stands at the end of this line.
-  fitSize(ctx, input.values, valuesFont, L.values.size, kind === 'card' ? maxW - 128 : maxW)
+  fitSize(ctx, input.values, valuesFont, L.values.size, maxW)
   ctx.fillStyle = MUTED
   ctx.fillText(input.values, start, L.values.base)
 
@@ -168,13 +154,11 @@ export async function drawSpecimen(input: SpecimenInput, kind: SpecimenKind): Pr
   const study = [{ text: `${VISUALISATION_TAG} `, color: FAINT }, { text: input.code, color: INK }]
   tracked(ctx, study, start, L.study.base, L.study.track, rtl)
 
-  // The site, at the end of the study line on the card, under it on the share image.
   ctx.font = `500 ${L.site.size}px ${text}`
   ctx.fillStyle = FAINT
-  const siteAtEnd = L.site.endAligned !== rtl
-  ctx.textAlign = siteAtEnd ? 'right' : 'left'
-  ctx.fillText(L.site.text, L.site.endAligned ? X(L.textEnd) : start, L.site.base)
-  drawMark(out, { inset: 0, dir: input.dir, width: 88, corner: [X(L.textEnd), kind === 'card' ? L.site.base - 42 : L.site.base] })
+  ctx.textAlign = rtl ? 'right' : 'left'
+  ctx.fillText(L.site.text, start, L.site.base)
+  drawMark(out, { inset: 0, dir: input.dir, width: 88, corner: [X(L.textEnd), L.site.base] })
   return out
 }
 

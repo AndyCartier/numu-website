@@ -21,8 +21,7 @@ import { GenerateMeshBVHWorker } from 'three-mesh-bvh/worker'
 import type { FinishId, SizeSpec } from '@/lib/tile-designer/types'
 import type { SeededTile } from '@/lib/tile-designer/look/material'
 import { addSurfaceShade, getTileMaterial, studioEnvironment } from '../tileField'
-import { drawWallLabel, type StampOptions } from '../stamp'
-import { drawMark, loadMark } from '../watermark'
+import { drawWallLabel, labelHeight, markFonts, type StampOptions } from '../stamp'
 import { studioView, type StudioView } from '../TileCloseUp'
 import { markSlow, refineSupported } from './gate'
 
@@ -568,13 +567,12 @@ export async function renderStill(opts: StillOptions): Promise<HTMLCanvasElement
     // Draw the last presented frame onto a 2D canvas, and stamp the wall label.
     const out = document.createElement('canvas')
     out.width = W
-    out.height = H
+    out.height = H + labelHeight(W)
     const ctx = out.getContext('2d') as CanvasRenderingContext2D
     e.tracer.renderSample()
     ctx.drawImage(work, 0, 0)
-    const clear = drawWallLabel(ctx, W, H, opts.label ?? {})
-    await loadMark()
-    drawMark(out, { inset: clear.inset, clear, dir: opts.label?.dir })
+    await markFonts()
+    drawWallLabel(out, opts.label ?? {})
     return out
   } finally {
     await readbackSettled(e.tracer)

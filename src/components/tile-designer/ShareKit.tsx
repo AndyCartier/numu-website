@@ -2,8 +2,8 @@
 
 /**
  * Save images (the Send step): portrait (4:5) and square (1:1) pictures of the visitor's tile, close up and in the
- * room, ready for Instagram and LinkedIn. Made in the browser from the designer's own renders, each with the small
- * VISUALISATION STUDY and numu.bio mark (shareImages.ts). Nothing is sent or stored: the pictures are object URLs
+ * room, ready for Instagram and LinkedIn. Made in the browser from the designer's own renders, each with one
+ * label and wordmark (shareImages.ts). Nothing is sent or stored: the pictures are object URLs
  * that are let go when the design changes or the step closes (TileDesigner keys this by the design and the photo).
  * The visitor's own wall photo is only used when they tick the box here, and those pictures stay on the device too.
  */
@@ -12,7 +12,7 @@ import type * as T from 'three'
 import { COPY as ALL, fill } from '@/lib/tile-designer/copy'
 import type { FinishId, SizeSpec } from '@/lib/tile-designer/types'
 import { renderCloseUp } from './TileCloseUp'
-import { makePost, markFonts, POST_SIZE, toJpegBlob, type PostShape } from './shareImages'
+import { makePost, markFonts, postPictureSize, toJpegBlob, type PostShape } from './shareImages'
 import './share-kit.css'
 
 const COPY = ALL.kit
@@ -59,8 +59,7 @@ export default function ShareKit({ closeUp, getRoom, roomName, getPhoto, photoId
   const latest = useRef({ closeUp, getRoom, getPhoto, roomName, code, name, values, photoId })
   useEffect(() => { latest.current = { closeUp, getRoom, getPhoto, roomName, code, name, values, photoId } })
 
-  // The parent keys this component by the design and the photo: a new one starts afresh, and the pictures made for
-  // the old one are let go here, as is any run still going.
+  // Changing the design or photo retires the previous downloads and cancels work in progress.
   useEffect(() => () => { run.current++ }, [])
   const itemsRef = useRef(items)
   useEffect(() => { itemsRef.current = items }, [items])
@@ -73,7 +72,9 @@ export default function ShareKit({ closeUp, getRoom, roomName, getPhoto, photoId
     setItems(old => { old.forEach(i => URL.revokeObjectURL(i.url)); return [] })
     const L = latest.current
     const dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+    const label = { code: L.code, name: L.name, values: L.values, dir } as const
     const made: Item[] = []
+    let published = false
     const add = async (canvas: HTMLCanvasElement, kind: string, shape: PostShape) => {
       const blob = await toJpegBlob(canvas, 0.9)
       if (!blob) return
@@ -87,28 +88,30 @@ export default function ShareKit({ closeUp, getRoom, roomName, getPhoto, photoId
       await markFonts()
       // Close up: drawn at each shape, so the tile is framed for it rather than cut from a wider frame.
       for (const shape of SHAPES) {
-        const [w, h] = POST_SIZE[shape]
+        const [w, h] = postPictureSize(shape)
         const still = await renderCloseUp({ ...L.closeUp, pxW: w, pxH: h })
         if (mine !== run.current) return
-        await add(makePost(still, shape, { code: L.code, dir }), COPY.kinds.closeUp, shape)
+        await add(makePost(still, shape, label), COPY.kinds.closeUp, shape)
       }
       const room = await roomStill(L.getRoom)
       if (mine !== run.current) return
-      if (room) for (const shape of SHAPES) await add(makePost(room.canvas, shape, { code: L.code, focus: room.focus, dir }), L.roomName || COPY.kinds.room, shape)
+      if (room) for (const shape of SHAPES) await add(makePost(room.canvas, shape, { ...label, focus: room.focus }), L.roomName || COPY.kinds.room, shape)
       // The visitor's own photo: only when ticked, for the photo loaded now.
       if (withPhoto && L.photoId !== null) {
         const photo = await L.getPhoto()?.still(2560)
         if (mine !== run.current) return
-        if (photo && latest.current.photoId === L.photoId) for (const shape of SHAPES) await add(makePost(photo.canvas, shape, { code: L.code, focus: photo.focus, dir }), COPY.kinds.photo, shape)
+        if (photo && latest.current.photoId === L.photoId) for (const shape of SHAPES) await add(makePost(photo.canvas, shape, { ...label, focus: photo.focus }), COPY.kinds.photo, shape)
       }
-      if (mine !== run.current) { made.forEach(i => URL.revokeObjectURL(i.url)); return }
-      setItems(made)
-      setStatus(made.length ? 'ready' : 'failed')
+      if (mine !== run.current) return
       const files = made.map(i => new File([i.blob], i.file, { type: 'image/jpeg' }))
       setCanShare(typeof navigator.canShare === 'function' && files.length > 0 && navigator.canShare({ files }))
+      setItems(made)
+      setStatus(made.length ? 'ready' : 'failed')
+      published = true
     } catch {
-      made.forEach(i => URL.revokeObjectURL(i.url))
       if (mine === run.current) setStatus('failed')
+    } finally {
+      if (!published) made.forEach(i => URL.revokeObjectURL(i.url))
     }
   }
 

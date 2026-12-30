@@ -18,7 +18,7 @@ import { layoutWall } from '@/lib/tile-designer/layout'
 import { assignFinishes, defaultWall } from '@/lib/tile-designer/arrangement'
 import { designLink, studyCode } from '@/lib/tile-designer/share'
 import { SIZE_PRESETS } from '@/lib/tile-designer/limits'
-import { COPY } from '@/lib/tile-designer/copy'
+import { COPY, specimenWords } from '@/lib/tile-designer/copy'
 import { designCaption } from '@/lib/tile-designer/captions'
 import { sheetLink } from '@/lib/tile-designer/leadPack'
 import { LEAD_FLAGS } from '@/lib/tile-designer/leadFlags'
@@ -26,7 +26,7 @@ import { SITE_URL } from '@/lib/site'
 import PlateView, { type PlateViewHandle } from '../plate/PlateView'
 import { renderCloseUp } from '../TileCloseUp'
 import { Chips } from '../controls'
-import { makePost, markFonts, POST_SIZE, toJpegBlob, type PostShape } from '../shareImages'
+import { makePost, markFonts, postPictureSize, toJpegBlob, type PostShape } from '../shareImages'
 import './studio.css'
 
 const FINISHES: FinishId[] = ['ivory', 'rust', 'dark']
@@ -152,6 +152,7 @@ export default function Studio() {
       let result: Result = { failed: true }
       try {
         const code = studyCode(it.design)
+        const label = { ...specimenWords(it.design), code }
         const posts: Partial<Record<PostShape, string>> = {}
         const put = async (canvas: HTMLCanvasElement, shape: PostShape) => {
           const blob = await toJpegBlob(canvas, 0.92)
@@ -162,14 +163,14 @@ export default function Studio() {
         }
         if (it.scene.kind === 'closeUp') {
           for (const shape of ['portrait', 'square'] as PostShape[]) {
-            const [w, h] = POST_SIZE[shape]
+            const [w, h] = postPictureSize(shape)
             const c = await renderCloseUp({ geometry: geometryFor(it.design, 'full'), size: it.size, finish: it.finish, seed: it.design.shape.seed, pxW: w, pxH: h })
-            await put(makePost(c, shape, { code }), shape)
+            await put(makePost(c, shape, label), shape)
           }
         } else {
           const plate = await loadPlate(plateUrlFor(it.scene.room, it.scene.lightId))
           const s = plate ? await roomStill(plate, geometryFor(it.design, 'wall'), it.design) : null
-          if (s) for (const shape of ['portrait', 'square'] as PostShape[]) await put(makePost(s.canvas, shape, { code, focus: s.focus }), shape)
+          if (s) for (const shape of ['portrait', 'square'] as PostShape[]) await put(makePost(s.canvas, shape, { ...label, focus: s.focus }), shape)
         }
         if (posts.portrait && posts.square) {
           const scene = it.scene.kind === 'closeUp' ? { kind: 'closeUp' as const } : { kind: 'room' as const, roomId: it.scene.room.id, roomName: it.scene.room.name, lightId: it.scene.lightId }

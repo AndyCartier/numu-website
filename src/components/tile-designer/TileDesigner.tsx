@@ -22,12 +22,11 @@ import type { FlatWallHandle } from './FlatWall'
 import { Chips } from './controls'
 import { loadTileSolid, useTileSolid } from './load/useTileSolid'
 import { useLateFinishCrops } from './load/useLateFinishCrops'
-import { stampCanvas } from './stamp'
+import { markFonts, stampCanvas } from './stamp'
 import { Options, Reset, roomy } from './Options'
 import ChapterCue from './stage/ChapterCue'
 import StageZoom from './stage/StageZoom'
 import StageMark from './stage/StageMark'
-import { loadMark } from './watermark'
 import WallLabel from './WallLabel'
 import { useSendReveal } from './moments/useSendReveal'
 import { useSettle } from './useSettle'
@@ -455,7 +454,7 @@ export default function TileDesigner() {
   // The specimen's words: the label, the step values, the card and every render's accessible name.
   const words = specimenWords(design)
   const code = useMemo(() => studyCode(dDesign), [dDesign])
-  const stampWords = useMemo(() => ({ name: words.name, values: words.values, code }), [words.name, words.values, code])
+  const stampWords = useMemo(() => ({ ...specimenWords(dDesign), code }), [dDesign, code])
 
   // The Gallery wall stands in for a room in the brief when there is no room picture to send (no room chosen, the
   // visitor's own photo without consent, or a room that failed). It is drawn off screen, only on the Send step.
@@ -533,7 +532,7 @@ export default function TileDesigner() {
       const lay = layoutWall(size, PLAIN_WALL_MM[0], PLAIN_WALL_MM[1], wall.jointMm)
       const cells = assignFinishes(wall, lay)
       const w = specimenWords(design)
-      await loadMark()
+      await markFonts()
       roomImg = stampCanvas(await renderWallFlat({ geometry: wallGeo ?? (await loadTileSolid())(hf, dSize), layout: lay, finishes: cells, light: { elevationDeg: 28 }, seed: shape.seed, pxW: 1500, pxH: 1000 }), { name: w.name, values: w.values, code: studyCode(design) })
       map = { cols: lay.cols, rows: lay.rows, cells }
     }
@@ -781,7 +780,7 @@ export default function TileDesigner() {
                         photoId={photoId} getPhoto={() => photoRef.current}
                         getRoom={() => (roomId && roomSendState !== 'failed' ? plateRef.current : galleryRef.current)}
                         roomName={roomName(roomId && roomSendState !== 'failed' ? roomId : 'gallery')}
-                        code={code} name={words.name} values={words.values} />
+                        {...stampWords} />
                     )}
                     {LEAD_FLAGS.offerOnSend && TileBriefForm && showForms && offer('alt')}
                   </>
