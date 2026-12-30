@@ -29,7 +29,7 @@ export function FeelSlider({ label, left, right, value: raw, stops = null, onCha
         max={last || 1}
         step={last ? 1 : 0.01}
         value={last ? Math.round(value * last) : value}
-        aria-valuetext={last ? `${Math.round(value * last) + 1} / ${last + 1}` : value < 0.2 ? left : value < 0.4 ? `Toward ${left.toLowerCase()}` : value <= 0.6 ? 'Middle' : value <= 0.8 ? `Toward ${right.toLowerCase()}` : right}
+        aria-valuetext={last ? `${Math.round(value * last) + 1} / ${last + 1}` : `${display}, ${value < 0.2 ? left : value < 0.4 ? `Toward ${left.toLowerCase()}` : value <= 0.6 ? 'Middle' : value <= 0.8 ? `Toward ${right.toLowerCase()}` : right}`}
         onChange={e => onChange(Number(e.target.value) / (last || 1))}
         style={{ ['--td-fill' as string]: `${Math.round(value * 100)}%` }}
       />
