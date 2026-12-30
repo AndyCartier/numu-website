@@ -316,7 +316,7 @@ export const COPY = {
     make: 'Save images',
     making: 'Preparing the images',
     again: 'Make them again',
-    photo: 'Add pictures of my wall photo',
+    photo: 'Include my wall photo',
     photoNote: 'These stay on your device. Nothing is sent.',
     share: 'Share',
     failed: 'The images could not be made in this browser.',

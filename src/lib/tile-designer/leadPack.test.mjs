@@ -71,6 +71,11 @@ test('only a plain first name is echoed into the email', () => {
   assert.equal(P.greetingName(''), '')
 })
 
+test('the save-images photo checkbox uses clear wording', async () => {
+  const { COPY } = await import('./copy.ts')
+  assert.equal(COPY.kit.photo, 'Include my wall photo')
+})
+
 test('the pack email says visualisation study and carries both links', () => {
   const d = design()
   const lead = { email: 'a@b.co', name: 'Sam', role: 'An architect', design: d, designLink: S.designLink(d, 'https://numu.bio'), sheetLink: P.sheetLink(d, 'https://numu.bio'), wall: null }
