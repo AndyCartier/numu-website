@@ -18,10 +18,10 @@ export type FlatWallHandle = {
 }
 
 const FlatWall = forwardRef<FlatWallHandle, {
-  geometry: T.BufferGeometry; layout: WallLayout; finishes: Record<string, FinishId>; seed: number; className?: string
+  geometry: T.BufferGeometry; layout: WallLayout; finishes: Record<string, FinishId>; stages?: Record<string, number>; seed: number; className?: string
   /** How far the resting view is zoomed in: the wall is drawn that much finer. */
   detail?: number
-}>(function FlatWall({ geometry, layout, finishes, seed, className, detail = 1 }, ref) {
+}>(function FlatWall({ geometry, layout, finishes, stages, seed, className, detail = 1 }, ref) {
   const boxRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const layoutRef = useRef(layout)
@@ -57,7 +57,7 @@ const FlatWall = forwardRef<FlatWallHandle, {
       const aspect = layout.wallWidthMm / layout.wallHeightMm
       const w = Math.min(bw, bh * aspect), h = w / aspect
       try {
-        const out = await renderWallFlat({ geometry, layout, finishes, light: { ...CLOSE_UP_LIGHT, elevationDeg: 28 }, seed, pxW: w * dpr, pxH: h * dpr })
+        const out = await renderWallFlat({ geometry, layout, finishes, stages, light: { ...CLOSE_UP_LIGHT, elevationDeg: 28 }, seed, pxW: w * dpr, pxH: h * dpr })
         const c = canvasRef.current
         if (cancelled || !c) return
         c.width = out.width
@@ -71,7 +71,7 @@ const FlatWall = forwardRef<FlatWallHandle, {
       }
     }, 120)
     return () => { cancelled = true; window.clearTimeout(timer) }
-  }, [box, geometry, layout, finishes, seed, detail])
+  }, [box, geometry, layout, finishes, stages, seed, detail])
 
   return (
     <div ref={boxRef} className={className} style={{ display: 'grid', placeItems: 'center' }} data-failed={failed ? '1' : undefined}

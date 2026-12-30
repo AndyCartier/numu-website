@@ -15,7 +15,7 @@ import { FAMILIES, defaultControls, defaultDesignShape } from '@/lib/tile-design
 import { buildHeightfield } from '@/lib/tile-designer/heightfield'
 import { buildTileGeometry } from '@/lib/tile-designer/geometry'
 import { layoutWall } from '@/lib/tile-designer/layout'
-import { assignFinishes, defaultWall } from '@/lib/tile-designer/arrangement'
+import { assignFinishes, defaultWall, finishStages } from '@/lib/tile-designer/arrangement'
 import { designLink, studyCode } from '@/lib/tile-designer/share'
 import { SIZE_PRESETS } from '@/lib/tile-designer/limits'
 import { COPY, specimenWords } from '@/lib/tile-designer/copy'
@@ -59,7 +59,7 @@ function loadPlate(url: string) {
   return p
 }
 
-type RoomJob = { id: number; plate: WallPlate; geometry: T.BufferGeometry; layout: ReturnType<typeof layoutWall>; finishes: Record<string, FinishId>; seed: number }
+type RoomJob = { id: number; plate: WallPlate; geometry: T.BufferGeometry; layout: ReturnType<typeof layoutWall>; finishes: Record<string, FinishId>; stages: Record<string, number>; seed: number }
 
 export default function Studio() {
   const [rooms, setRooms] = useState<PlateIndexRoom[]>([])
@@ -114,7 +114,8 @@ export default function Studio() {
   const roomStill = async (plate: WallPlate, geometry: T.BufferGeometry, d: TileDesign) => {
     const layout = layoutWall(d.size, plate.wall.widthM * 1000, plate.wall.heightM * 1000, d.wall.jointMm)
     const id = ++jobId.current
-    setRoomJob({ id, plate, geometry, layout, finishes: assignFinishes(d.wall, layout), seed: d.shape.seed })
+    const finishes = assignFinishes(d.wall, layout)
+    setRoomJob({ id, plate, geometry, layout, finishes, stages: finishStages(d.wall, layout, finishes), seed: d.shape.seed })
     for (let i = 0; i < 150; i++) {
       await new Promise(r => setTimeout(r, 100))
       if (committed.current !== id) continue
@@ -247,7 +248,7 @@ export default function Studio() {
       </ul>
       {roomJob && (
         <div aria-hidden="true" style={{ position: 'fixed', left: -10000, top: 0, width: 1200, height: 800, pointerEvents: 'none' }}>
-          <PlateView ref={plateRef} plate={roomJob.plate} geometry={roomJob.geometry} layout={roomJob.layout} finishes={roomJob.finishes} seed={roomJob.seed} />
+          <PlateView ref={plateRef} plate={roomJob.plate} geometry={roomJob.geometry} layout={roomJob.layout} finishes={roomJob.finishes} stages={roomJob.stages} seed={roomJob.seed} />
         </div>
       )}
     </div>

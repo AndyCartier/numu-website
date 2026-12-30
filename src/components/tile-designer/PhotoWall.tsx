@@ -41,6 +41,7 @@ export type PhotoWallProps = {
   geometry: THREE.BufferGeometry | null
   layout: WallLayout | null
   finishes: Record<string, FinishId>
+  stages?: Record<string, number>
   seed: number
   onWallSizeChange?: (wallWidthMm: number, wallHeightMm: number) => void
   /** Where the visitor is: choosing a photo, placing the corners, or looking at the tiles on it. */
@@ -994,6 +995,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
               geometry={props.geometry}
               layout={props.layout}
               finishes={props.finishes}
+              stages={props.stages}
               seed={props.seed}
               detail={props.detail}
               stamp={props.stamp}

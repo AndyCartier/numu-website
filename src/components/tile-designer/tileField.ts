@@ -9,7 +9,6 @@ import { wallAnchor } from '@/lib/tile-designer/layout'
 import { createTileMaterial, type SeededTile } from '@/lib/tile-designer/look/material'
 
 const FINISH_CODE: Record<FinishId, number> = { ivory: 0, rust: 1, dark: 2 }
-const FINISH_IDS: FinishId[] = ['ivory', 'rust', 'dark']
 
 let materialPromise: Promise<SeededTile> | null = null
 export function getTileMaterial() {
@@ -75,14 +74,15 @@ export function lightDirection(azimuthDeg: number, elevationDeg: number) {
  * Instanced tiles for a wall. Layout centres are mm from the wall's bottom-left; `originX` and `originY` place that corner in metres.
  * Instance order is bottom-left first, across each row, as the seeded material expects.
  */
-export function buildField(geometry: T.BufferGeometry, tile: SeededTile, layout: WallLayout, finishes: Record<string, FinishId>, seed: number, originX = 0, originY = 0) {
+export function buildField(geometry: T.BufferGeometry, tile: SeededTile, layout: WallLayout, finishes: Record<string, FinishId>, seed: number, originX = 0, originY = 0, stages?: Record<string, number>) {
   const cells = [...layout.cells].sort((a, b) => a.row - b.row || a.col - b.col)
-  const codes = cells.map(c => FINISH_CODE[finishes[`${c.col},${c.row}`] ?? 'ivory'])
+  const keys = cells.map(c => `${c.col},${c.row}`)
+  const codes = keys.map(key => stages?.[key] ?? FINISH_CODE[finishes[key] ?? 'ivory'])
   finishPerTile(tile)
   // Every view reads the finish per tile, one tone or mixed, so the shader never changes when a tile does.
   const finishAttr = new T.InstancedBufferAttribute(new Float32Array(codes.length ? codes : [0]), 1)
   geometry.setAttribute('tileFinish', finishAttr)
-  tile.setFinish(FINISH_IDS[codes[0] ?? 0])
+  tile.setFinish(finishes[keys[0]] ?? 'ivory')
   tile.setLayout(seed, Math.max(1, layout.cols))
   addSurfaceShade(geometry)
   const mesh = new T.InstancedMesh(geometry, tile.material, Math.max(1, cells.length))

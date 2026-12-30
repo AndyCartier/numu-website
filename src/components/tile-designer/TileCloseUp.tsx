@@ -244,8 +244,7 @@ const l0 = (intro: IntroState | null) => intro ?? STUDIO_LIGHT
 const HERO_FILL = 0.69
 const HERO_FILL_PHONE = 0.75
 const STUDIO_ROUGHNESS: Record<FinishId, number> = { ivory: 0.92, rust: 0.72, dark: 0.8 }
-/** Fill per finish: Orange's busy growth needs deeper flank shadows for the relief to read through it. */
-const STUDIO_FILL: Record<FinishId, number> = { ivory: 1, rust: 0.72, dark: 0.92 }
+const STUDIO_FILL: Record<FinishId, number> = { ivory: 1, rust: 1, dark: 0.92 }
 /** White sits a little lower, so its lit side stays out of the tone curve's shoulder and gentle domes keep their gradient. */
 const STUDIO_EXPOSURE_FINISH: Record<FinishId, number> = { ivory: 0.92, rust: 1, dark: 1 }
 /** Softbox falloff across the tile (per tile span): the side nearest the light is brighter, so a gentle dome reads. */
@@ -619,7 +618,7 @@ const FLAT_LOOK: Record<FinishId, { gain: number; warm: [number, number, number]
 const devFlat = () => (process.env.NODE_ENV === 'development' && typeof window !== 'undefined' ? (window as { __tdFlatLook?: Partial<Record<FinishId, { gain: number; warm: [number, number, number] }>> }).__tdFlatLook : undefined)
 
 /** Straight-on render of a wall of tiles, used for the tile image in the brief. */
-export async function renderWallFlat(input: { geometry: T.BufferGeometry; layout: WallLayout; finishes: Record<string, FinishId>; light: typeof CLOSE_UP_LIGHT; seed: number; pxW: number; pxH: number; background?: string }) {
+export async function renderWallFlat(input: { geometry: T.BufferGeometry; layout: WallLayout; finishes: Record<string, FinishId>; stages?: Record<string, number>; light: typeof CLOSE_UP_LIGHT; seed: number; pxW: number; pxH: number; background?: string }) {
   const tile = await getTileMaterial()
   flat ??= new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
   prepareRenderer(flat)
@@ -636,7 +635,7 @@ export async function renderWallFlat(input: { geometry: T.BufferGeometry; layout
   let joint: T.Mesh | null = null
   try {
     mat.clippingPlanes = wallClip(W, H)
-    field = buildField(input.geometry, tile, input.layout, input.finishes, input.seed)
+    field = buildField(input.geometry, tile, input.layout, input.finishes, input.seed, 0, 0, input.stages)
     scene.add(field)
     // The background is the wall paint. Only cast shadows darken it.
     if (input.layout.cells.length) {

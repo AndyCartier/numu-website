@@ -9,7 +9,7 @@ import { studyCode } from '@/lib/tile-designer/share'
 import { packFacts, toneCounts } from '@/lib/tile-designer/leadPack'
 import { VISUALISATION_TAG, type TileDesign } from '@/lib/tile-designer/types'
 import { fitWall, layoutWall, PLAIN_WALL_MM } from '@/lib/tile-designer/layout'
-import { assignFinishes, countFinishes, FINISH_ORDER, representativeFinish } from '@/lib/tile-designer/arrangement'
+import { assignFinishes, countFinishes, finishStages, FINISH_ORDER, representativeFinish } from '@/lib/tile-designer/arrangement'
 import { buildHeightfield } from '@/lib/tile-designer/heightfield'
 import { buildTileGeometry } from '@/lib/tile-designer/geometry'
 import { FinishImage } from '../FinishPhotos'
@@ -202,7 +202,8 @@ export default function SheetImages({ design, encoded, link, room: roomId, light
     if (room !== null || !geometry) return
     let alive = true
     const layout = layoutWall(size, ...PLAIN_WALL_MM, wall.jointMm)
-    renderWallFlat({ geometry, layout, finishes: assignFinishes(wall, layout), light: CLOSE_UP_LIGHT,
+    const finishes = assignFinishes(wall, layout)
+    renderWallFlat({ geometry, layout, finishes, stages: finishStages(wall, layout, finishes), light: CLOSE_UP_LIGHT,
       seed: shape.seed, pxW: 1500, pxH: 1000 }).then(canvas => {
       if (alive) setPicture({ url: stampCanvas(canvas, { ...specimenWords(design), code: studyCode(design) }), wallMm: PLAIN_WALL_MM, caption: S.plainCaption })
     }).catch(() => { if (alive) setFailed(true) })
@@ -218,6 +219,8 @@ export default function SheetImages({ design, encoded, link, room: roomId, light
   const plate = room && room !== 'loading' ? room.plate : null
   const layout = useMemo(() => plate ? layoutWall(size, plate.wall.widthM * 1000, plate.wall.heightM * 1000, wall.jointMm) : null,
     [plate, size, wall.jointMm])
+  const finishes = useMemo(() => layout ? assignFinishes(wall, layout) : {}, [wall, layout])
+  const stages = useMemo(() => layout ? finishStages(wall, layout, finishes) : {}, [wall, layout, finishes])
 
   return (
     <>
@@ -230,7 +233,7 @@ export default function SheetImages({ design, encoded, link, room: roomId, light
       {geometry && layout && room && room !== 'loading' && (
         <div className="tds-offscreen" aria-hidden="true">
           <PlateView ref={handle} geometry={geometry} plate={room.plate} layout={layout}
-            finishes={assignFinishes(wall, layout)} seed={shape.seed} stamp={{ ...specimenWords(design), code: studyCode(design) }}
+            finishes={finishes} stages={stages} seed={shape.seed} stamp={{ ...specimenWords(design), code: studyCode(design) }}
             onStatus={status => {
               if (status === 'failed') setRoom(null)
               if (status !== 'ready') return

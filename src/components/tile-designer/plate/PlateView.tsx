@@ -46,6 +46,7 @@ type Props = {
   geometry: T.BufferGeometry | null
   layout: WallLayout | null
   finishes: Record<string, FinishId>
+  stages?: Record<string, number>
   seed: number
   /** How far the resting view is zoomed in (1 or more): the plate is drawn finer to match. */
   detail?: number
@@ -638,7 +639,7 @@ const PlateView = forwardRef<PlateViewHandle, Props>(function PlateView(props, r
       // so the read waits only for this tiny render, not for the whole tile pass.
       const ef = flatWhite(renderer, light, soft)
       const efKey = sunOn ? flatWhite(renderer, keyLight) : null, efFill = sunOn ? flatWhite(renderer, fillLight) : null
-      const madeRefs = [tile, p.geometry, p.layout, p.finishes]
+      const madeRefs = [tile, p.geometry, p.layout, p.finishes, p.stages]
       const reveal = !snapshotLong && p.layout.cells.length > 1 && p.reveal?.pending() ? p.reveal : undefined
       let play: (() => void) | undefined
       const reuse = !reveal && !snapshotLong && !!rtMade && rtMade.key === madeKey && madeRefs.every((r, i) => r === rtMade!.refs[i])
@@ -646,7 +647,7 @@ const PlateView = forwardRef<PlateViewHandle, Props>(function PlateView(props, r
       if (!reuse) {
         const scene = new T.Scene()
         ;(tile.material as T.MeshStandardMaterial).clippingPlanes = wallClip(W, H)
-        const field = buildField(p.geometry, tile, p.layout, p.finishes, p.seed)
+        const field = buildField(p.geometry, tile, p.layout, p.finishes, p.seed, 0, 0, p.stages)
         // The catcher runs a little past the tiled area so the outer tiles' shadows land on the wall.
         const pad = Math.max(W, H) * 0.08
         const catcher = new T.Mesh(new T.PlaneGeometry(W + 2 * pad, H + 2 * pad), catcherMat)
@@ -826,7 +827,7 @@ const PlateView = forwardRef<PlateViewHandle, Props>(function PlateView(props, r
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
-  useEffect(() => { st.current.draw?.() }, [props.geometry, props.layout, props.finishes, props.seed, props.light, props.warmth, props.softOverhead, props.maskVersion, props.foregroundCanvas, props.plate, props.detail, props.reveal])
+  useEffect(() => { st.current.draw?.() }, [props.geometry, props.layout, props.finishes, props.stages, props.seed, props.light, props.warmth, props.softOverhead, props.maskVersion, props.foregroundCanvas, props.plate, props.detail, props.reveal])
 
   // After painting settles, light the tiles from the wall around what was brushed forward, not from the object itself.
   useEffect(() => {

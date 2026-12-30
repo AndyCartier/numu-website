@@ -14,7 +14,7 @@ import { buildHeightfield } from '@/lib/tile-designer/heightfield'
 import { tileOutline } from '@/lib/tile-designer/outline'
 import { cellAtPoint, fitWall, handMap, layoutOne, layoutWall, PLAIN_WALL_MM } from '@/lib/tile-designer/layout'
 import { checkMould } from '@/lib/tile-designer/mouldCheck'
-import { assignFinishes, cellKey, countFinishes, defaultWall, FINISH_ORDER, nextFinish, representativeFinish } from '@/lib/tile-designer/arrangement'
+import { assignFinishes, cellKey, countFinishes, defaultWall, finishStages, FINISH_ORDER, nextFinish, representativeFinish } from '@/lib/tile-designer/arrangement'
 import { decodeDesign, designLink, encodeDesign, MAX_OVERRIDES, studyCode } from '@/lib/tile-designer/share'
 import { clearSaved, readSaved, serializeSaved, writeSaved, type SavedStep as Step } from '@/lib/tile-designer/saved'
 import ShareLink from './ShareLink'
@@ -335,12 +335,15 @@ export default function TileDesigner() {
     : roomPlate && roomRender?.url === requestedPlateUrl && roomRender.s === 'ready' ? null : 'waiting'
   const layout = useMemo(() => layoutWall(dSize, ...dimensions, wall.jointMm), [dSize, dimensions, wall.jointMm])
   const finishes = useMemo(() => assignFinishes(wall, layout), [wall, layout])
+  const stages = useMemo(() => finishStages(wall, layout, finishes), [wall, layout, finishes])
   const roomLayout = useMemo(() => roomPlate
     ? layoutWall(dSize, roomPlate.wall.widthM * 1000, roomPlate.wall.heightM * 1000, wall.jointMm)
     : layout, [roomPlate, dSize, wall.jointMm, layout])
   const roomFinishes = useMemo(() => assignFinishes(wall, roomLayout), [wall, roomLayout])
+  const roomStages = useMemo(() => finishStages(wall, roomLayout, roomFinishes), [wall, roomLayout, roomFinishes])
   const photoLayout = useMemo(() => layoutWall(dSize, ...photoWallMm, wall.jointMm), [dSize, photoWallMm, wall.jointMm])
   const photoFinishes = useMemo(() => assignFinishes(wall, photoLayout), [wall, photoLayout])
+  const photoStages = useMemo(() => finishStages(wall, photoLayout, photoFinishes), [wall, photoLayout, photoFinishes])
   const tileFinish: FinishId = representativeFinish(wall)
   // The close-up settles a little after a discrete change of the tile (useSettle.ts); sliders are left out.
   useSettle(stageRef, '.td-tile-layer', [shape.primary, shape.secondary, shape.blendMode, size.outline, size.widthMm, size.heightMm, tileFinish, shape.seed].join('|'), view === 'tile')
@@ -508,6 +511,7 @@ export default function TileDesigner() {
   }, [needGallery, galleryUrl])
   const galleryLayout = useMemo(() => (galleryPlate ? layoutWall(dSize, galleryPlate.wall.widthM * 1000, galleryPlate.wall.heightM * 1000, wall.jointMm) : null), [galleryPlate, dSize, wall.jointMm])
   const galleryFinishes = useMemo(() => (galleryLayout ? assignFinishes(wall, galleryLayout) : {}), [galleryLayout, wall])
+  const galleryStages = useMemo(() => (galleryLayout ? finishStages(wall, galleryLayout, galleryFinishes) : {}), [wall, galleryLayout, galleryFinishes])
   const announce = fill(COPY.label.announce, { name: words.name, finish: words.values.split(COPY.label.sep)[0], size: words.values.split(COPY.label.sep).slice(1).join(COPY.label.sep), code })
   const studyName = (where: string) => `${where}. ${announce}`
 
@@ -562,7 +566,7 @@ export default function TileDesigner() {
       const cells = assignFinishes(wall, lay)
       const w = specimenWords(design)
       await markFonts()
-      roomImg = stampCanvas(await renderWallFlat({ geometry: wallGeo ?? (await loadTileSolid())(hf, dSize), layout: lay, finishes: cells, light: { elevationDeg: 28 }, seed: shape.seed, pxW: 1500, pxH: 1000 }), { name: w.name, values: w.values, code: studyCode(design) })
+      roomImg = stampCanvas(await renderWallFlat({ geometry: wallGeo ?? (await loadTileSolid())(hf, dSize), layout: lay, finishes: cells, stages: finishStages(wall, lay, cells), light: { elevationDeg: 28 }, seed: shape.seed, pxW: 1500, pxH: 1000 }), { name: w.name, values: w.values, code: studyCode(design) })
       map = { cols: lay.cols, rows: lay.rows, cells }
     }
     const photo = usePhoto ? ((await photoRef.current?.original()) ?? null) : null
@@ -642,7 +646,7 @@ export default function TileDesigner() {
   } : null
   const roomFrame = roomPlate && requestedPlateUrl && wallGeo ? {
     reveal: view === 'room' && roomSendState === null ? reveal : undefined,
-    url: requestedPlateUrl, plate: roomPlate, geometry: wallGeo, layout: roomLayout, finishes: roomFinishes, seed: dShape.seed, stamp: stampWords,
+    url: requestedPlateUrl, plate: roomPlate, geometry: wallGeo, layout: roomLayout, finishes: roomFinishes, stages: roomStages, seed: dShape.seed, stamp: stampWords,
     detail: view === 'room' ? detail : 1,
   } : null
   // The room, its shaders and the later chapters' parts take a third of a second to set up. That happens in a quiet
@@ -666,7 +670,7 @@ export default function TileDesigner() {
       window.clearTimeout(timer); (window.cancelIdleCallback ?? window.clearTimeout)(idle)
       for (const e of busy) window.removeEventListener(e, later)
     }
-  }, [preparing, wallGeo, roomLayout, roomFinishes, roomPlate])
+  }, [preparing, wallGeo, roomLayout, roomFinishes, roomStages, roomPlate])
   return (
     <TileAnalytics chapter={chapter}>
     <section className="td-shell td-studio" aria-label={COPY.eyebrow}>
@@ -680,7 +684,7 @@ export default function TileDesigner() {
           <div className="td-canvas td-wall-layer" role="img" aria-label={studyName(COPY.views.wall)} inert={view !== 'wall'}>
             <div className="td-wall-frame">
               {FlatWall && wallView && wallGeo && layout.cells.length > 0 && (
-                <FlatWall ref={flatRef} geometry={previewGeometry ?? wallGeo} layout={layout} finishes={finishes} seed={dShape.seed} detail={view === 'wall' ? detail : 1} className="td-canvas" />
+                <FlatWall ref={flatRef} geometry={previewGeometry ?? wallGeo} layout={layout} finishes={finishes} stages={stages} seed={dShape.seed} detail={view === 'wall' ? detail : 1} className="td-canvas" />
               )}
               {layout.cells.length === 0 && <p className="td-plate-note">{STAGE_COPY.none}</p>}
             </div>
@@ -694,12 +698,12 @@ export default function TileDesigner() {
           </div>
           {needGallery && galleryPlate && galleryLayout && PlateView && wallGeo && (
             <div aria-hidden="true" style={{ position: 'fixed', left: -10000, top: 0, width: 1200, height: 800, pointerEvents: 'none' }}>
-              <PlateView ref={galleryRef} plate={galleryPlate} geometry={wallGeo} layout={galleryLayout} finishes={galleryFinishes} seed={dShape.seed} stamp={stampWords}
+              <PlateView ref={galleryRef} plate={galleryPlate} geometry={wallGeo} layout={galleryLayout} finishes={galleryFinishes} stages={galleryStages} seed={dShape.seed} stamp={stampWords}
                 onStatus={st => { galleryState.current = st }} />
             </div>
           )}
           <div className={`td-canvas td-photo-layer${chapter === 'send' ? ' is-still' : ''}`} inert={view !== 'photo'}>
-            {PhotoWall && <PhotoWall ref={photoRef} reveal={wallConfirmed ? reveal : undefined} stamp={stampWords} geometry={wallGeo} layout={photoLayout} finishes={photoFinishes}
+            {PhotoWall && <PhotoWall ref={photoRef} reveal={wallConfirmed ? reveal : undefined} stamp={stampWords} geometry={wallGeo} layout={photoLayout} finishes={photoFinishes} stages={photoStages}
               seed={dShape.seed} onWallSizeChange={(w, h) => setPhotoWallMm([w, h])} onStepChange={photoChanged}
               toolsEl={toolsEl} active={chapter==="photo"} onAction={setPhotoAction} confirmOutside detail={view === 'photo' ? detail : 1} imgLabel={studyName(COPY.views.photo)} className="td-canvas" />}
           </div>
