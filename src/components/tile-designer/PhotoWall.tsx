@@ -180,17 +180,6 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   const [selected, setSelected] = useState(-1)
   const [fade, setFade] = useState(55)
   const [preview, setPreview] = useState(false)
-  const [picker, setPicker] = useState<'idle' | 'tap' | 'busy'>('idle')
-  const finder = useRef<Worker | null>(null)
-  const cancelPicker = useCallback(() => {
-    finder.current?.terminate()
-    finder.current = null
-    setPicker('idle')
-  }, [])
-  useEffect(() => () => {
-    finder.current?.terminate()
-    finder.current = null
-  }, [])
   const [message, announce] = useState('')
   const [undoCount, setUndoCount] = useState(0)
   const edits = useRef<{ shapes: Shape[]; selected: number; paint: boolean }[]>([])
@@ -200,17 +189,15 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
   const composite = objects || step === 'view'
   const populated = shapes.length > 0 || hasPaint
   const transparency = objects && (paintOn || selected >= 0 || preview) ? fade : 0
-  const manualPick = picker !== 'idle'
-  const mainLabel = manualPick ? 'Mark it by hand' : objects ? paintOn ? 'Done brushing' : populated ? 'Next: size and light' : 'Add object' : T.looksGood
+  const mainLabel = objects ? paintOn ? 'Done brushing' : populated ? 'Next: size and light' : 'Add object' : T.looksGood
   useEffect(() => { onAction?.(mainLabel) }, [mainLabel, onAction])
   useEffect(() => {
     if (props.active === false && objects) {
-      cancelPicker()
       setSelected(-1)
       setPreview(false)
       setPaintOn(false)
     }
-  }, [props.active, objects, cancelPicker])
+  }, [props.active, objects])
   const [dropping, setDropping] = useState(false)
   const [cursor, setCursor] = useState<Pt | null>(null)
 
@@ -352,7 +339,6 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       edits.current=[]
       setUndoCount(0)
       setShapes([])
-      cancelPicker()
       setSelected(-1)
       setPreview(false)
       setFade(55)
@@ -392,7 +378,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
       const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)
       setError(heic ? T.heicPhoto : T.badPhoto)
     }
-  }, [setBlob, cancelPicker, trackTile])
+  }, [setBlob, trackTile])
 
   // ---- corners ------------------------------------------------------------------------------
 
@@ -664,7 +650,6 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     announce('Brush cleared.')
   }
   const select = (index: number) => {
-    cancelPicker()
     setSelected(index)
     setPreview(false)
     announce(index < 0 ? 'Selection cleared.' : `Object ${index + 1} selected.`)
@@ -679,42 +664,6 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     select(shape ? index : -1)
     announce(note)
     requestRedraw()
-  }
-  const pickObject = (event: React.MouseEvent) => {
-    const photo = photoRef.current
-    if (!photo || !dim || picker !== 'tap' || finder.current || shapes.length >= 8) return
-    const [x, y] = toPhoto(event)
-    const finish = (points: Pt[] | null) => {
-      cancelPicker()
-      if (!points) {
-        announce('Mark it by hand')
-        return
-      }
-      change(shapes.length, { soft: false, points: points.map(([u, v]) => [u * dim.w, v * dim.h]) }, 'Object added.')
-      refocus('.td-object-layer .td-point')
-    }
-    try {
-      const canvas = document.createElement('canvas')
-      const scale = Math.min(1, 480 / dim.w, 400 / dim.h)
-      const width = canvas.width = Math.round(dim.w * scale)
-      const height = canvas.height = Math.round(dim.h * scale)
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return finish(null)
-      ctx.imageSmoothingQuality = 'high'
-      ctx.drawImage(photo, 0, 0, width, height)
-      const pixels = ctx.getImageData(0, 0, width, height).data
-      const worker = new Worker(new URL('./photo/select.worker.mjs', import.meta.url), { type: 'module' })
-      finder.current = worker
-      setPicker('busy')
-      worker.onmessage = e => { if (finder.current === worker) finish(e.data) }
-      worker.onerror = () => { if (finder.current === worker) finish(null) }
-      worker.postMessage({
-        pixels, width, height, tap: [x / dim.w, y / dim.h],
-        wall: quad.map(([u, v]) => [u / dim.w, v / dim.h]),
-      }, [pixels.buffer])
-    } catch {
-      finish(null)
-    }
   }
   const addObject = () => {
     if (!dim || !wrapRef.current) return
@@ -742,7 +691,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
     if (back) backToCorners()
     else setStep('view')
   }
-  confirmRef.current = manualPick ? addObject : objects ? paintOn ? () => {
+  confirmRef.current = objects ? paintOn ? () => {
     setPaintOn(false)
     setPreview(false)
     refocus('.td-pt-paint')
@@ -957,8 +906,7 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
           Photo
         </label>
         <p className="td-pt-hint" aria-live="polite">
-          {picker === 'busy' ? 'Finding the outline…' : picker === 'tap' ? 'Tap the centre of one object.' :
-            paintOn ? T.paintHint : message === 'Mark it by hand' ? message :
+          {paintOn ? T.paintHint :
             chosen && !overlaps(chosen, quad) ? 'This object is off the wall. Drag it onto the wall to see its effect.' : shapes.length ? 'Drag points. Tap an edge to add one. Tap a point to remove it.' : 'Outline furniture or plants to keep them in front of the tiles.'}
           <span className={message.includes('most') || message.includes('needs') ? 'td-pt-hint2' : 'td-sr'}>{message}</span>
         </p>
@@ -981,25 +929,19 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
               <span aria-hidden="true">{T.broad}</span>
             </label>
           </> : <>
-            <button type="button" className="td-ghost" disabled={shapes.length >= 8} aria-pressed={picker !== 'idle'}
-              onClick={() => {
-                if (picker !== 'idle') return cancelPicker()
-                announce('')
-                setPicker('tap')
-              }}>{picker === 'idle' ? 'Select object' : 'Cancel'}</button>
-            {populated && !manualPick && <button type="button" className="td-ghost" onClick={addObject}>Add object</button>}
-            <button type="button" className="td-ghost td-pt-paint" onClick={() => { cancelPicker(); setPaintOn(true); refocus('.td-pt [role=radio]') }}>Brush edges</button>
+            {populated && <button type="button" className="td-ghost" onClick={addObject}>Add object</button>}
+            <button type="button" className="td-ghost td-pt-paint" onClick={() => { setPaintOn(true); refocus('.td-pt [role=radio]') }}>Brush edges</button>
           </>}
           {paintOn && <button type="button" disabled={!hasPaint} className="td-ghost" onClick={clearPaint}>Clear brush</button>}
         </div>
         {!paintOn && !populated && <button type="button" className="td-skip" onClick={() => leaveObjects()}>Nothing stands in front</button>}
-        {!paintOn && picker === 'idle' && shapes.length > 0 && <div className="td-object-row">
+        {!paintOn && shapes.length > 0 && <div className="td-object-row">
           <button type="button" aria-label="Previous object" onClick={() => cycle(-1)}>‹</button>
           <span>{chosen ? `Object ${selected + 1} of ${shapes.length}` : 'Select object'}</span>
           <button type="button" aria-label="Next object" onClick={() => cycle(1)}>›</button>
           {chosen && <button type="button" className="td-remove" onClick={() => change(selected, null, 'Object removed.')}>Remove object</button>}
         </div>}
-        {!paintOn && picker === 'idle' && chosen && <div className="td-object-row">Edges
+        {!paintOn && chosen && <div className="td-object-row">Edges
           {['Straight', 'Soft'].map((label, i) => <button type="button" key={label} aria-pressed={chosen.soft === !!i} className="td-ghost"
             onClick={() => { if (chosen.soft !== !!i) change(selected, { ...chosen, soft: !!i }, label + ' edges.') }}>{label}</button>)}
         </div>}
@@ -1112,10 +1054,8 @@ const PhotoWall = forwardRef<PhotoWallHandle, PhotoWallProps>(function PhotoWall
         )}
 
         {objects && blobUrl && <div className="td-photo-fade absolute inset-0 pointer-events-none"
-          style={{backgroundImage:`url("${blobUrl}")`,backgroundSize:'100% 100%',opacity:picker !== 'idle' ? 1 : transparency/100}}/>}
-        {objects && picker !== 'idle' && <button type="button" aria-label="Tap the centre of one object"
-          className="absolute inset-0 z-20 w-full cursor-crosshair" onClick={pickObject} />}
-        {objects && picker === 'idle' && !paintOn && <ObjectLayer dim={dim} quad={quad} photo={photoRef.current}
+          style={{backgroundImage:`url("${blobUrl}")`,backgroundSize:'100% 100%',opacity:transparency/100}}/>}
+        {objects && !paintOn && <ObjectLayer dim={dim} quad={quad} photo={photoRef.current}
           shapes={shapes} selected={selected} select={select} change={change} announce={announce} toPhoto={toPhoto}/>}
         {viewing && props.active && mark && <KnownLengthMarks mark={mark} dim={dim} photo={photoRef.current} toPhoto={toPhoto} onChange={setMark} />}
 
