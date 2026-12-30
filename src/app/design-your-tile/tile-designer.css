@@ -389,30 +389,27 @@ body:has(.td-studio) { overflow-x: clip; }
 .td-h2 { font: 600 18px/24px var(--font-sans), system-ui, sans-serif; letter-spacing: -.01em; margin: 0; color: var(--td-ink); }
 .td-dev { font-size: 12px; color: var(--td-neg); padding: 0 20px 16px; margin: 0; }
 
-/* The glyphs read as a single set of samples, with one ink underline. */
+/* Shape picker */
 .td-families { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
 .td-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.td-picker-group { min-inline-size: 0; position: relative; }
-.td-picker-heading { display: flex; justify-content: space-between; font: 500 14px/22px var(--font-sans); color: var(--td-muted); }
-.td-picker-heading strong { color: var(--td-ink); font-weight: 600; }
-.td-picker-row { display: flex; gap: 4px; overflow-x: auto; }
+.td-picker-tabs { display: grid; grid-template-columns: repeat(4, minmax(44px, 1fr)); gap: 6px; }
+.td-picker-tabs .td-chip { padding-inline: 0; font-size: 14px; }
+.td-picker-grid { display: grid; grid-template-columns: repeat(3, minmax(44px, 1fr)); gap: 6px; }
 .td-family {
-  display: grid; place-items: center; flex: 1 0 44px; min-inline-size: 44px; min-block-size: 50px;
-  padding: 2px; color: var(--td-muted); border: 2px solid transparent; border-radius: var(--td-r-inner);
+  display: grid; justify-items: center; align-content: start; gap: 4px; min-block-size: 44px;
+  padding: 4px 0; color: var(--td-ink); cursor: pointer; border: 2px solid transparent; border-radius: var(--td-r-inner);
 }
-.td-family svg { inline-size: 42px; max-inline-size: 100%; block-size: auto; }
-.td-family canvas { inline-size: 36px; block-size: 36px; border-radius: 3px; }
-.td-family canvas[hidden], .td-family canvas:not([hidden]) + svg { display: none; }
-.td-family[aria-pressed="true"] { border-color: currentColor; color: var(--td-ink); }
-.td-page .td-family:focus-visible { outline-offset: -5px; outline-style: dashed !important; }
-.td-family span { position: absolute; inset-block-start: 0; inset-inline-start: 0; opacity: 0; pointer-events: none; font: 500 14px/22px var(--font-sans); }
-.td-picker-group:has(.td-family[aria-pressed="false"]:focus-visible) .td-picker-heading span { opacity: 0; }
-.td-family[aria-pressed="false"]:focus-visible span { opacity: 1; }
-@media (hover: hover) {
-  .td-picker-group:not(:has(:focus-visible)):has(.td-family[aria-pressed="false"]:hover) .td-picker-heading span { opacity: 0; }
-  .td-picker-group:not(:has(:focus-visible)) .td-family[aria-pressed="false"]:hover span { opacity: 1; }
+.td-family canvas { inline-size: 54px; block-size: 54px; background: #d3cbbb; border-radius: 3px; }
+.td-family span { font: 500 14px/17px var(--font-sans); overflow-wrap: anywhere; }
+.td-family[aria-checked="true"] { border-color: currentColor; background: var(--td-raised); }
+.td-family[aria-checked="true"] span { font-weight: 600; }
+.td-page .td-family:focus-visible { outline-offset: -4px; outline-style: dashed !important; }
+@media (max-width: 899px) {
+  .td-picker, .td-picker-grid { gap: 4px; }
+  .td-family { padding: 0; gap: 0; }
+  .td-family span { line-height: 16px; }
+  .td-family canvas { inline-size: 32px; block-size: 32px; }
 }
-.td-family[aria-pressed="true"] svg > rect:first-child { opacity: 1; }
 .td-skel-family { min-block-size: 92px; }
 
 /* Single choices and presets. */
@@ -591,7 +588,7 @@ body:has(.td-studio) { overflow-x: clip; }
    their inversion; a hovered one only brightens. */
 @media (hover: hover) and (pointer: fine) {
   .td-seg-btn:not(.is-on):hover { color: var(--td-ink); }
-  .td-family:hover { color: var(--td-ink); }
+  .td-family:hover { background: var(--td-raised2); }
   .td-advance:hover svg { translate: 0 3px; }
   .td-chip:not(.is-on):hover, .td-swatch:not(.is-on):hover { background: var(--td-raised2); }
   .td-room:hover { color: var(--td-ink); }
@@ -777,6 +774,7 @@ body:has(.td-studio) { overflow-x: clip; }
 @media (max-width: 899px) {
   .td-chapter { gap: 10px; padding-block-start: 10px; }
   .td-chapter[data-chapter="shape"], .td-chapter[data-chapter="size"] { gap: 6px; padding-block-start: 6px; }
+  .td-chapter[data-chapter="shape"] { gap: 4px; }
   .td-about { gap: 2px; }
   .td-maker { line-height: 17px; }
   .td-chapter .td-slider-label span { font: 600 17px/22px var(--font-sans); }

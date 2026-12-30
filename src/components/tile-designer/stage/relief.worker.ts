@@ -1,11 +1,10 @@
 import { defaultDesignShape, selectFamily } from '@/lib/tile-designer/families'
 import { buildHeightfield } from '@/lib/tile-designer/heightfield'
-import type { NewFamilyId } from '@/lib/tile-designer/patterns/ids'
-import type { ShapeSpec, SizeSpec } from '@/lib/tile-designer/types'
+import type { FamilyId, ShapeSpec, SizeSpec } from '@/lib/tile-designer/types'
 
-type Request = NewFamilyId | { shape: ShapeSpec; size: SizeSpec }
+type Request = FamilyId | { shape: ShapeSpec; size: SizeSpec }
 
-function thumbnail(id: NewFamilyId) {
+function thumbnail(id: FamilyId) {
   const shape = defaultDesignShape()
   const size = { outline: 'square', widthMm: 300, heightMm: 300 } as const
   const { data, nx, ny, cellMm } = buildHeightfield({ ...shape, ...selectFamily(shape, id) }, size)
