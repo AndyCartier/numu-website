@@ -81,19 +81,19 @@ export const STAGE_COPY = {
 export const FINISH_PHOTO_COPY = {
   first: 'Real NUMU finish, FOLD panel',
   legend: 'Choose a finish for your tile',
-  note: 'Photos of finishes on our FOLD panels.',
+  note: 'White and Brown are photos of real NUMU FOLD panels. Orange is a visualisation.',
   ivory: {
     alt: 'Warm ivory with fine fibres and a few golden flecks.',
     name: 'White',
     caption: 'White finish on a real NUMU FOLD panel',
   },
   rust: {
-    alt: 'Deep rust and amber with scattered pale flecks.',
+    alt: 'Cream white with ragged honey, ochre and light brown stains.',
     name: 'Orange',
-    caption: 'Orange finish on a real NUMU FOLD panel',
+    caption: 'Orange finish, visualisation',
   },
   dark: {
-    alt: 'Pale tan fibres with patches of deep brown.',
+    alt: 'Glossy red brown and amber with pale grey growth.',
     name: 'Brown',
     caption: 'Brown finish on a real NUMU FOLD panel',
   },
@@ -119,7 +119,7 @@ export const PACK_COPY = {
   title: 'Tile design pack',
   about: 'NUMU grows wall surfaces from mycelium and palm fibre in Dubai. www.numu.bio',
   finishes: 'Three finishes',
-  samples: 'Finish photographs',
+  samples: 'Finish pictures',
   detail: 'Relief detail',
   room: 'On the wall',
   photo: 'Your wall photo',

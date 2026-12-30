@@ -117,7 +117,7 @@ export const COPY = {
     intro: 'Three natural tones. Choose the one for your wall.',
     introMixed: 'Three natural tones. Use one, or play with them across the wall.',
     names: { ivory: 'White', rust: 'Orange', dark: 'Brown' },
-    notes: { ivory: 'Clean and pale', rust: 'Warm rust, stained across the face', dark: 'Straw, with dark patches of growth' },
+    notes: { ivory: 'Clean and pale', rust: 'Cream white with honey and amber stains', dark: 'Deep red brown, glossy, with amber and pale growth' },
     modes: { single: 'All one', checker: 'Checker', scatter: 'Scatter', drift: 'Drift' },
     mix: 'How much of each',
     shuffle: 'Shuffle',

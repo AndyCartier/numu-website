@@ -13,8 +13,8 @@ import type { FinishId, Heightfield, ShapeSpec, SizeSpec } from './types'
 /** Flat tones, as the Finish step's dots show them before their rendered crops arrive (controls.tsx). */
 export const RELIEF_TONE: Record<FinishId, [number, number, number]> = {
   ivory: [0xd4, 0xcd, 0xbd],
-  rust: [0x92, 0x68, 0x4a],
-  dark: [0x9a, 0x8b, 0x75],
+  rust: [0xd9, 0xb0, 0x83],
+  dark: [0x6a, 0x3d, 0x28],
 }
 
 const KEY_AZIMUTH_DEG = 155
@@ -81,13 +81,11 @@ function finishTone(finish: FinishId, x: number, y: number, up: number): Rgb {
   // Fine flakes at two sizes, gathered into soft patches: never a hard-edged blotch.
   const flake = 0.55 * noise(x / 1.5, y / 1.1, 11) + 0.45 * noise(x / 0.7, y / 0.9, 19)
   if (finish === 'rust') {
-    c = mix([0x74, 0x47, 0x32], [0xb2, 0x7c, 0x3e], smooth(0.3, 0.72, broad))
-    const patch = 0.55 * noise(x / 34, y / 34, 13) + 0.25 * noise(x / 11, y / 11, 23) + 0.2 * up
-    c = mix(c, [0xcf, 0xc5, 0xb5], 0.8 * smooth(0.0, 0.16, flake - 0.98 + 0.78 * patch))
+    const stain = 0.8 * broad + 0.2 * flake
+    c = mix(RELIEF_TONE.ivory, [0xc5, 0x89, 0x46], smooth(0.5, 0.72, stain))
   } else if (finish === 'dark') {
-    c = mix([0xcf, 0xc4, 0xae], [0xb4, 0xa4, 0x89], smooth(0.35, 0.7, broad))
-    const patch = 0.65 * noise(x / 40, y / 40, 17) + 0.2 * noise(x / 11, y / 11, 29) + 0.15 * (1 - up)
-    c = mix(c, [0x45, 0x34, 0x28], 0.85 * smooth(0.0, 0.18, flake - 1.08 + 0.92 * patch))
+    c = mix(c, [0xb8, 0x6b, 0x26], smooth(0.52, 0.76, broad))
+    c = mix(c, [0xcf, 0xc5, 0xb5], smooth(0.8, 0.96, flake + 0.1 * up))
   }
   return [c[0] * grain, c[1] * grain, c[2] * grain]
 }

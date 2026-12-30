@@ -132,7 +132,7 @@ export function FamilyGlyph({ id }: { id: FamilyId }) {
  * Each finish's average colour as the renderer draws it: the mean sRGB of the swatch crops (finishCrops.ts) of the
  * default Fluted tile. The wall map uses these, and a dot shows one until its crop arrives.
  */
-const SWATCH: Record<FinishId, string> = { ivory: '#d4cdbd', rust: '#92684a', dark: '#9a8b75' }
+const SWATCH: Record<FinishId, string> = { ivory: '#d4cdbd', rust: '#d9b083', dark: '#6a3d28' }
 
 /**
  * The neighbouring tile in an arrow direction, or null at the wall's edge. Across: the next column, same row when it

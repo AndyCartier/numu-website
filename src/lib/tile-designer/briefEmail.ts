@@ -54,7 +54,7 @@ export const BRIEF_PERMISSION = 'reply to this request only'
 export const esc = (value: string) => value.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]!))
 const FINISH_NAME: Record<FinishId, string> = { ivory: 'White', rust: 'Orange', dark: 'Brown' }
 const FINISH_LETTER: Record<FinishId, string> = { ivory: 'W', rust: 'O', dark: 'B' }
-const FINISH_BG: Record<FinishId, string> = { ivory: '#f5f1e8', rust: '#e3a26e', dark: '#8a6a4f' }
+const FINISH_BG: Record<FinishId, string> = { ivory: '#f5f1e8', rust: '#edcf9f', dark: '#6a3d28' }
 const ARRANGEMENT_NAME = { single: 'All one finish', checker: 'Checker, two finishes', scatter: 'Scatter, mixed finishes', drift: 'Drift, White to Orange to Brown' } as const
 const pct = (n: number) => `${Math.round(n * 100)}%`
 const dash = (v: string) => v || 'not given'
@@ -209,7 +209,7 @@ export function buildNumuEmail(b: CleanBrief, recorded: boolean | null = null): 
   const letters = b.finishMap.cols <= 20
   const cellHtml = (letter: string) => {
     const f = (Object.keys(FINISH_LETTER) as FinishId[]).find(k => FINISH_LETTER[k] === letter)
-    return `<td${f ? ` bgcolor="${FINISH_BG[f]}"` : ''} style="height:${letters ? 20 : 8}px;text-align:center;font-size:${letters ? 10 : 1}px;line-height:${letters ? 20 : 8}px;border:1px solid #d8d0c0;${f ? `background-color:${FINISH_BG[f]};` : ''}color:#1a1714;${font}">${f && letters ? letter : '&nbsp;'}</td>`
+    return `<td${f ? ` bgcolor="${FINISH_BG[f]}"` : ''} style="height:${letters ? 20 : 8}px;text-align:center;font-size:${letters ? 10 : 1}px;line-height:${letters ? 20 : 8}px;border:1px solid #d8d0c0;${f ? `background-color:${FINISH_BG[f]};` : ''}color:${f === 'dark' ? '#ffffff' : '#1a1714'};${font}">${f && letters ? letter : '&nbsp;'}</td>`
   }
   const mapHtml = grid.length
     ? `${heading('Finish map')}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;border-collapse:collapse;">${grid.map(row => `<tr>${row.map(cellHtml).join('')}</tr>`).join('')}</table><p style="margin:8px 0 0;font-size:13px;line-height:19px;color:#62584d;${font}">W white, O orange, B brown. The top row is the top of the wall.</p>`

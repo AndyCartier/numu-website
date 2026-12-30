@@ -21,7 +21,7 @@ function watchDensity(update: () => void) {
 const density = () => Math.max(1, window.devicePixelRatio || 1)
 
 /** A plain plate of the photo's own size and average tone, in the HTML itself, until the photo may load. */
-const TONE: Record<FinishId, string> = { ivory: '#d1cdc1', rust: '#806757', dark: '#908478' }
+const TONE: Record<FinishId, string> = { ivory: '#d1cdc1', rust: '#b9a184', dark: '#7e6554' }
 const plate = (id: FinishId, width: number, height: number) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${TONE[id]}"/></svg>`)}`
 
@@ -57,7 +57,7 @@ export default function FinishPhotos({ value, onChange, className }: Props) {
         ))}
       </div>
       <p id={`${group}-note`}>{copy.note}</p>
-      <Options label="Larger photo" count={1} value={FINISH_PHOTOS.find(f => f.id === value)!.name} initial={false}>
+      <Options label="Larger picture" count={1} value={FINISH_PHOTOS.find(f => f.id === value)!.name} initial={false}>
         <div className="td-finish-detail">
         <FinishImage id={value} large wait={wait} />
         </div>
