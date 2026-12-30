@@ -706,7 +706,7 @@ export default function TileDesigner() {
                       <div>
                         <p className="td-kicker" aria-hidden="true">{COPY.title}</p>
                         <p className="td-maker">{STAGE_COPY.maker}</p>
-                        <p className="td-maker">Grown from plant fibre and mycelium, then dried.</p>
+                        <p className="td-maker">Grown from plant fibre, then dried.</p>
                         <p className="td-maker">Pick a shape and send.<span> Everything else is optional.</span></p>
                       </div>
                     </div>

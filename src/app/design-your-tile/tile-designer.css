@@ -351,12 +351,12 @@ body:has(.td-studio) { overflow-x: clip; }
 .td-grown > :is(img, video) { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .td-grown-hex > :is(img, video) { clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%); }
 .td-about .td-kicker { margin: 0; }
-.td-maker { margin: 0; font-size: 12px; line-height: 13px; color: var(--td-ink); }
+.td-maker { margin: 0; font-size: 12px; line-height: 16px; color: var(--td-ink); }
 @container (min-width: 370px) {
-  .td-maker { font-size: 13px; line-height: 15px; }
+  .td-maker { font-size: 13px; line-height: 18px; }
 }
 @container (min-width: 420px) {
-  .td-maker { font-size: 14px; line-height: 16px; }
+  .td-maker { font-size: 14px; line-height: 19px; }
 }
 @container (max-width: 409px) {
   .td-maker span { display: none; }
