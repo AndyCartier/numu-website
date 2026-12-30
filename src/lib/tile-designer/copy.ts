@@ -198,6 +198,8 @@ export const COPY = {
     waitRoom: 'Preparing the room view to send with your tile.',
     roomFailed: 'The room view did not load, so a plain wall of your tiles goes with your brief.',
     intro: "A person at NUMU will look at your tile. We'll review your design and reply with next steps.",
+    /** Paid sample. No price, lead time, fixing or certification here until the facts are confirmed. */
+    sample: 'Want to hold it first? We can make a physical sample of your design. It is a paid sample that covers the mould and the substrate. To ask for one, write "sample" in the note under Project details.',
     keep: 'Yours to keep now: your design link, your card and a printable design pack.',
     name: 'Your name', email: 'Email', company: 'Company', phone: 'Phone or WhatsApp', projectType: 'Kind of project',
     location: 'City or country', wallSize: 'Size of the wall', timing: 'Timing', message: 'Anything you would like us to know',

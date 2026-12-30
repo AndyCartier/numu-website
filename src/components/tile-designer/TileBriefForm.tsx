@@ -317,6 +317,8 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
         </div>
       </div>
 
+      <p className="td-note">{COPY.sample}</p>
+
       <label className="td-field">
         <span className="td-field-label">{COPY.name}</span>
         <input required name="name" autoComplete="name" autoCapitalize="words" enterKeyHint="next" maxLength={120} className="td-input" onInput={onInput('name')} onKeyDown={onEnter('name')} {...err('name')} />
