@@ -66,6 +66,45 @@ function wallOption(mm: Props['wallMm']): string {
   return BRIEF_OPTIONS.wallSize[m2 < 5 ? 0 : m2 <= 15 ? 1 : m2 <= 40 ? 2 : 3]
 }
 
+const shortLabels: Record<string, string> = {
+  'Under 5 m²': '< 5', '5 to 15 m²': '5–15', '15 to 40 m²': '15–40', 'Over 40 m²': '> 40', 'Not sure yet': 'Unsure',
+  Exploring: 'Just exploring', 'Within 3 months': 'Within 3\u00a0months', 'Within 6 months': 'Within 6\u00a0months',
+}
+
+function BriefChoices({ name, value, choose }: {
+  name: 'wallSize' | 'timing'
+  value: string
+  choose: (value: string) => void
+}) {
+  return (
+    <fieldset className="td-brief-choices">
+      <legend className="td-field-label">
+        {COPY[name]}{name === 'wallSize' && ' (m²)'} <span className="td-field-opt">{COPY.optional}</span>
+      </legend>
+      <div>
+        {BRIEF_OPTIONS[name].map(option => {
+          const selected = value === option
+          return (
+            <label key={option} className={`td-chip${selected ? ' is-on' : ''}`}>
+              <input type="radio" name={name} value={option} checked={selected}
+                aria-label={option === 'Exploring' ? shortLabels[option] : option}
+                onChange={() => { if (!selected) choose(option) }}
+                onKeyDown={event => {
+                  if (event.key === ' ' && selected) {
+                    event.preventDefault()
+                    choose('')
+                  }
+                }}
+                onClick={() => { if (selected) choose('') }} />
+              {shortLabels[option] ?? option}
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
+  )
+}
+
 export default function TileBriefForm({ getDesignParts, getCard, card, photoId, photoOnWall = false, getThumb, backToPhoto, room = null, shareLink, packLink, wallMm, onName, onSent, className }: Props) {
   const trackTile = useTileTracker()
   const id = useId()
@@ -80,13 +119,14 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
   const [filled, setFilled] = useState(0)
   const countDetails = () => {
     const data = new FormData(formRef.current!)
-    setFilled(['projectType', 'timing', 'company', 'phone', 'message'].filter(k => data.get(k)).length)
+    setFilled(['projectType', 'company', 'phone', 'message'].filter(k => data.get(k)).length)
   }
   // The tick belongs to the photo it was given for: another photo starts without it.
   const [ticked, setTicked] = useState<number | null>(null)
   const attached = photoId !== null && ticked === photoId
   // The wall set in Size answers this question until the visitor picks something else.
   const [wallSize, setWallSize] = useState<string | null>(null)
+  const [timing, setTiming] = useState('')
   const [thumb, setThumb] = useState<{ id: number; url: string } | null>(null)
   const readThumb = useEffectEvent(() => getThumb?.() ?? Promise.resolve(null))
   useEffect(() => {
@@ -256,6 +296,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
             const data = new FormData(form)
             form.reset()
             setWallSize(null)
+            setTiming('')
             setTicked(null)
             setFilled(0)
             setErrors({})
@@ -267,6 +308,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
                 if (field && 'value' in field && key !== 'attachPhoto' && typeof value === 'string') field.value = value
               })
               setWallSize(wallSize)
+              setTiming(timing)
               setTicked(ticked)
               setFilled(filled)
               onName?.(String(data.get('name') ?? '').trim())
@@ -291,9 +333,11 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
         {fieldError('location')}
       </label>
 
-      <Options label="Project details" count={6} value={`${filled + Number(!!(wallSize ?? wallOption(wallMm)))} filled`}>
+      <BriefChoices name="wallSize" value={wallSize ?? wallOption(wallMm)} choose={setWallSize} />
+      <BriefChoices name="timing" value={timing} choose={setTiming} />
+
+      <Options label="Project details" count={4} value={`${filled} filled`}>
       <div className="td-form-more" onChange={countDetails}>
-      <div className="td-form-pair">
         <label className="td-field">
           <span className="td-field-label">{COPY.projectType} {opt}</span>
           <select name="projectType" defaultValue="" className="td-input">
@@ -301,22 +345,6 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
             {BRIEF_OPTIONS.projectType.map(o => <option key={o}>{o}</option>)}
           </select>
         </label>
-        <label className="td-field">
-          <span className="td-field-label">{COPY.wallSize} {opt}</span>
-          <select name="wallSize" value={wallSize ?? wallOption(wallMm)} onChange={e => setWallSize(e.currentTarget.value)} className="td-input">
-            <option value="">{COPY.select}</option>
-            {BRIEF_OPTIONS.wallSize.map(o => <option key={o}>{o}</option>)}
-          </select>
-        </label>
-      </div>
-        <label className="td-field">
-          <span className="td-field-label">{COPY.timing} {opt}</span>
-          <select name="timing" defaultValue="" className="td-input">
-            <option value="">{COPY.select}</option>
-            {BRIEF_OPTIONS.timing.map(o => <option key={o}>{o}</option>)}
-          </select>
-        </label>
-
         <label className="td-field">
           <span className="td-field-label">{COPY.company} {opt}</span>
           <input name="company" autoComplete="organization" maxLength={120} className="td-input" />

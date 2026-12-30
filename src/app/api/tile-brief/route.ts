@@ -122,7 +122,8 @@ export async function POST(req: Request) {
   const brief: CleanBrief = {
     name, email, location,
     company: text(body.company, 120), phone: text(body.phone, 40),
-    projectType: oneOf(body.projectType, BRIEF_OPTIONS.projectType), wallSize: oneOf(body.wallSize, BRIEF_OPTIONS.wallSize), timing: oneOf(body.timing, BRIEF_OPTIONS.timing),
+    projectType: oneOf(body.projectType, BRIEF_OPTIONS.projectType), wallSize: oneOf(body.wallSize, BRIEF_OPTIONS.wallSize),
+    timing: oneOf(body.timing, [...BRIEF_OPTIONS.timing, 'Just exploring']),
     message: text(body.message, 2000, true),
     design, designLink: link, mould: cleanMould(body.mould), finishMap: cleanFinishMap(body.finishMap), hasPhoto: !!photo,
     wallMm: cleanWallMm(body.wallMm),

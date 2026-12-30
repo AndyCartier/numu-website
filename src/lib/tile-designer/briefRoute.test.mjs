@@ -205,3 +205,21 @@ test('every shape family has a name in the emails', () => {
     assert.ok(E.buildNumuEmail(clean).text.includes(`Shape: ${f.name} blended with`), f.id)
   }
 })
+
+test('brief choices survive validation in notes and team mail, and may be omitted', async () => {
+  for (const timing of ['Exploring', 'Just exploring', 'Within 3 months', 'Within 6 months', 'Later', '', undefined, 'unknown']) {
+    const w = world()
+    const accepted = timing && timing !== 'unknown'
+    const wallSize = accepted ? 'Not sure yet' : timing
+    assert.equal((await send(POST, { ...brief, timing, wallSize })).status, 200)
+    const [team] = w.sent
+    for (const output of [w.rows[0].notes, team.text, team.html]) {
+      if (accepted) {
+        assert.ok(output.includes(timing === 'Exploring' ? 'Just exploring' : timing))
+        assert.ok(output.includes(wallSize))
+      } else {
+        assert.doesNotMatch(output, /Timing|Wall size/)
+      }
+    }
+  }
+})

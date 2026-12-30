@@ -153,6 +153,8 @@ const font = 'font-family:Helvetica,Arial,sans-serif;'
 const heading = (t: string) => `<p style="margin:26px 0 8px;font-size:15px;line-height:22px;font-weight:bold;color:#1a1714;${font}">${esc(t)}</p>`
 const small = (rows: [string, string][]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">${rows.map(([k, v]) => `<tr><td width="142" valign="top" style="width:142px;padding:3px 0;font-size:13px;line-height:19px;color:#62584d;${font}">${esc(k)}</td><td valign="top" style="padding:3px 0;font-size:13px;line-height:19px;color:#1a1714;word-break:break-word;${font}">${esc(v)}</td></tr>`).join('')}</table>`
 
+const timingLabel = (timing: string) => timing === 'Exploring' ? 'Just exploring' : timing
+
 /** What sales reads, in one fixed order, for the team email and the lead's notes. Empty facts are left out. */
 function briefFacts(b: CleanBrief): [string, string][] {
   const words = specimenWords(b.design)
@@ -166,7 +168,7 @@ function briefFacts(b: CleanBrief): [string, string][] {
     ['Project', b.projectType],
     ['Wall size', b.wallSize],
     ...(wall ? [[wall[0] === 'Your wall' ? 'Wall entered' : 'Wall shown', wall[1]] as [string, string]] : []),
-    ['Timing', b.timing],
+    ['Timing', timingLabel(b.timing)],
     ['Design', `${words.name}, ${words.values.split(COPY.label.sep).join(', ')}, study ${studyCode(b.design)}`],
     ['Message', b.message],
   ]
@@ -205,7 +207,7 @@ export function buildNumuEmail(b: CleanBrief, recorded: boolean | null = null): 
   const img = (cid: string, alt: string) => `<img src="cid:${cid}" width="260" alt="${esc(alt)}" style="width:260px;max-width:100%;height:auto;border:0;margin:0 8px 12px 0;vertical-align:top;">`
   const files = `Attached: ${cardFileName(b.design)}, room.jpg${b.hasPhoto ? ', and the visitor’s wall photo, photo.jpg' : ''}.`
 
-  const summary = [b.projectType, b.location, b.wallSize, b.timing].filter(Boolean).join(', ')
+  const summary = [b.projectType, b.location, b.wallSize, timingLabel(b.timing)].filter(Boolean).join(', ')
   return {
     subject,
     ...visitorEmail({
