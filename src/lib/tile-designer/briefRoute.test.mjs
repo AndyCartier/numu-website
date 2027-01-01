@@ -255,3 +255,18 @@ test('brief choices survive validation in notes and team mail, and may be omitte
     }
   }
 })
+
+test('the saved lead keeps the whole design link, and the pack states the entered wall and a readable sheet link', async () => {
+  const w = world()
+  const long = { ...brief, message: 'x'.repeat(2000), company: 'y'.repeat(120) }
+  await send(POST, long)
+  const link = w.sent[0].text.match(/Open the design: (\S+)/)[1]
+  assert.ok(w.rows[0].notes.endsWith(`Design link: ${link}`))
+  const p = world()
+  await send(POST_PACK, { email: 'layla@studio.example', design, wall: { cols: 2, rows: 2, counts: { ivory: 4, rust: 0, dark: 0 }, wallWidthMm: 3000, wallHeightMm: 2400 } })
+  const [pack, team] = p.sent
+  assert.match(pack.text, /Your wall: 3 × 2\.4 m: \d+ whole tiles/)
+  assert.match(pack.text, /open the design sheet \(https:\/\/www\.numu\.bio\/design-your-tile\/sheet\?\S+\)/)
+  assert.match(team.text, /Wall entered: 3 × 2\.4 m, \d+ whole tiles/)
+  assert.match(team.text, /Wait for their reply/)
+})

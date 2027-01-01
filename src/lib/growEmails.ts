@@ -92,7 +92,9 @@ ${signature}<tr><td class="pad" align="left" style="padding:0 28px 40px;">
 </td></tr></table>
 </body>
 </html>`
-  const strip = (t: string) => t.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '')
+  // A link keeps its address in the plain text, unless the address is already what the reader sees.
+  const strip = (t: string) => t.replace(/<a href="(https?:[^"]+)"[^>]*>([^<]*)<\/a>/g, (_, href, words) => (href.includes(words) ? words : `${words} (${href})`))
+    .replace(/<br>/g, '\n').replace(/<[^>]+>/g, '')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
   const text = [
     strip(c.title), ...c.paragraphs.map(strip), ...(c.facts?.length ? [c.facts.map(([k, v]) => `${strip(k)}: ${strip(v)}`).join('\n')] : []),

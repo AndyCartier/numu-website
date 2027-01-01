@@ -581,8 +581,8 @@ export default function TileDesigner() {
   }, [getCard, size, wallGeo, roomId, roomSendState, wall, design, mould, hf, dShape, dSize, photoLayout, photoFinishes, roomLayout, roomFinishes, shape.seed, galleryLayout, galleryFinishes])
   // The design pack: the design and the tone counts of the wall in the room. Nothing is drawn and no picture is sent.
   const getPack = useCallback(async () => (
-    { design, wall: { cols: roomLayout.cols, rows: roomLayout.rows, counts: countFinishes(roomFinishes) } }
-  ), [design, roomLayout, roomFinishes])
+    { design, wall: { cols: roomLayout.cols, rows: roomLayout.rows, counts: countFinishes(roomFinishes), ...(dimensions === PLAIN_WALL_MM ? {} : { wallWidthMm: dimensions[0], wallHeightMm: dimensions[1] }) } }
+  ), [design, roomLayout, roomFinishes, dimensions])
 
   const setControl = (id: FamilyId, key: string, v: number) =>
     setDesign(d => ({ ...d, shape: { ...d.shape, reliefVersion: 5, controls: { ...d.shape.controls, [id]: { ...defaultControls(id), ...(d.shape.controls[id] ?? {}), [key]: v } } } }))

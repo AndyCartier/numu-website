@@ -247,8 +247,7 @@ export function briefNotes(b: CleanBrief, submittedAt = new Date()): string {
     `Website request: tile_brief. Page source tag: tile-designer. Submitted ${submittedAt.toISOString()}. Permission: ${BRIEF_PERMISSION}.`,
     ...briefFacts(b).map(([k, v]) => `${k}: ${v.replace(/\s*\n\s*/g, ' ')}`),
     ...(b.mould.ok ? [] : ['Mould check: OUTSIDE LIMITS, review before quoting']),
-    `Design link: ${b.designLink}`,
-  ].join('\n').slice(0, 8000)
+  ].join('\n').slice(0, 8000) + `\nDesign link: ${b.designLink}`
 }
 
 /** The picture and rows both visitor emails share. */

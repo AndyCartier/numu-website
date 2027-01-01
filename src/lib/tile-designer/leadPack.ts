@@ -1,3 +1,4 @@
+import { fitWall } from './layout'
 import { publishLine } from './designTerms'
 import { emailDomain } from '../leads'
 import type { FinishId, FinishMix, TileDesign } from './types'
@@ -92,6 +93,16 @@ export type CleanLead = {
 /** What the form tells the visitor (COPY.lead.consent), stored with the lead as the contact route does. */
 export const PACK_PERMISSION = 'one email with the design and replies to it, no newsletter'
 
+/** NUMU's facts for a pack: the wall the visitor entered, fitted on its own, then the wall in the room picture. */
+export function packTeamFacts({ design, wall }: Pick<CleanLead, 'design' | 'wall'>): [string, string][] {
+  if (!wall?.wallWidthMm || !wall.wallHeightMm) return packFacts(design, wall)
+  const fit = fitWall(design.size, wall.wallWidthMm, wall.wallHeightMm, design.wall.jointMm)
+  return [
+    ['Wall entered', `${Number((wall.wallWidthMm / 1000).toFixed(2))} × ${Number((wall.wallHeightMm / 1000).toFixed(2))} m${fit.none ? '' : `, ${fit.tileCount} whole tiles`}`],
+    ...packFacts(design, { cols: wall.cols, rows: wall.rows, counts: wall.counts }),
+  ]
+}
+
 /** The lead row's notes, the way the brief route writes its own. */
 export function leadNotes(lead: CleanLead, submittedAt = new Date()): string {
   return [
@@ -100,7 +111,6 @@ export function leadNotes(lead: CleanLead, submittedAt = new Date()): string {
     'Tile design pack (email only, no brief)',
     ...([['Name', lead.name], ['Company', emailDomain(lead.email)], ['Role', lead.role]] as const).filter(([, v]) => v).map(([k, v]) => `${k}: ${v.replace(/\s*\n\s*/g, ' ')}`),
     `Design: ${specimenWords(lead.design).name}, study ${studyCode(lead.design)}`,
-    ...packFacts(lead.design, lead.wall).map(([k, v]) => `${k}: ${v}`),
-    `Design link: ${lead.designLink}`, ...(lead.sheetLink ? [`Sheet: ${lead.sheetLink}`] : []),
-  ].join('\n').slice(0, 8000)
+    ...packTeamFacts(lead).map(([k, v]) => `${k}: ${v}`),
+  ].join('\n').slice(0, 8000) + `\nDesign link: ${lead.designLink}${lead.sheetLink ? `\nSheet: ${lead.sheetLink}` : ''}`
 }

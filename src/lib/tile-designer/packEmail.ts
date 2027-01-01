@@ -1,7 +1,7 @@
 import { visitorEmail } from '../growEmails'
 import { designFacts, esc, tileFigure, type BuiltEmail } from './briefEmail'
 import { COPY, fill } from './copy'
-import { PACK_PERMISSION, packFacts, type CleanLead } from './leadPack'
+import { PACK_PERMISSION, packTeamFacts, type CleanLead } from './leadPack'
 import { publishBox, publishMark } from './designTerms'
 import { studyCode } from './share'
 
@@ -38,11 +38,11 @@ export function buildPackTeamEmail(lead: CleanLead): BuiltEmail {
     ...visitorEmail({
       preview: 'Email only, no brief yet.',
       title: 'Someone asked for their tile design by email',
-      paragraphs: [publishBox(false), 'Email only, no brief yet. Reply to this email to answer them directly.'],
+      paragraphs: [publishBox(false), 'They asked for a copy of their design only, and the page promised this one email. Wait for their reply before you write to them.'],
       facts: [
         ['Email', `<a href="mailto:${esc(lead.email)}" style="color:#1a1714;">${esc(lead.email)}</a>`],
         ['Name', esc(lead.name || 'not given')], ['Role', esc(lead.role || 'not given')],
-        ...packFacts(lead.design, lead.wall).map(([k, v]) => [esc(k), esc(v)] as [string, string]),
+        ...packTeamFacts(lead).map(([k, v]) => [esc(k), esc(v)] as [string, string]),
         ['Permission', PACK_PERMISSION],
       ],
       button: { label: 'Open the design', href: esc(lead.designLink) },

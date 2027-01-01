@@ -139,6 +139,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
     readThumb().then(url => { if (alive && url) setThumb({ id: photoId, url }) }).catch(() => {})
     return () => { alive = false }
   }, [photoId])
+  const keepRef = useRef<HTMLParagraphElement>(null)
   const thanksRef = useRef<HTMLHeadingElement>(null)
   // Once sent, the thanks line takes focus so keyboard and screen reader users land on the result.
   // The heading is scrolled into sight below the site bar (on a phone it would otherwise sit under the picture).
@@ -326,6 +327,8 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
         </div>
       </div>
 
+      {shareLink && packLink && <p className="td-note">{COPY.keepFirst} <button type="button" style={{ minBlockSize: 44, textDecoration: 'underline', textUnderlineOffset: '3px' }}
+        onClick={() => keepRef.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>{COPY.keepJump}</button></p>}
       <p className="td-note">{COPY.sample}</p>
 
       <label className="td-field">
@@ -429,7 +432,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
         </div>
       )}
     </form>
-          {shareLink && packLink && <p className="td-note td-keep">{COPY.keep}</p>}
+          {shareLink && packLink && <p ref={keepRef} className="td-note td-keep" style={{ scrollMarginTop: '12rem' }}>{COPY.keep}</p>}
           {shareLink && (
             <ShareLink getLink={shareLink}>
               {packLink}
