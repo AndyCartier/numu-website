@@ -10,9 +10,9 @@ import { LABEL_PAPER } from './stamp'
 export async function finishSample({ geometry, size, wall, seed }: {
   geometry: BufferGeometry; size: SizeSpec; wall: WallSpec; seed: number
 }) {
-  const tones = specimenFinishes(wall)
-  if (tones.length < 2) return
   try {
+    const tones = specimenFinishes(wall)
+    if (tones.length < 2) return
     const drift = wall.arrangement === 'drift'
     const hex = size.outline === 'hexagon'
     const { widthMm: w, heightMm: h } = tileBounds(size)
