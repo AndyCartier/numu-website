@@ -15,6 +15,7 @@ import { tileOutline } from '@/lib/tile-designer/outline'
 import { cellAtPoint, fitWall, handMap, layoutOne, layoutWall, PLAIN_WALL_MM } from '@/lib/tile-designer/layout'
 import { checkMould } from '@/lib/tile-designer/mouldCheck'
 import { assignFinishes, cellKey, countFinishes, defaultWall, finishStages, FINISH_ORDER, nextFinish, representativeFinish } from '@/lib/tile-designer/arrangement'
+import { cleanView, DEFAULT_LIGHT, readView, setViewParams, viewQuery, type LinkView } from '@/lib/tile-designer/linkView'
 import { decodeDesign, designLink, encodeDesign, MAX_OVERRIDES, studyCode } from '@/lib/tile-designer/share'
 import { clearSaved, readSaved, serializeSaved, writeSaved, type SavedStep as Step } from '@/lib/tile-designer/saved'
 import ShareLink from './ShareLink'
@@ -69,17 +70,20 @@ const DEFAULT_CODE = encodeDesign(defaultDesign())
  * scale and sending are next). A design kept in this browser (saved.ts) comes back with its step and room, also
  * when the link opened is the one for that same design (a reload, or the link from the visitor's own email).
  */
-type Start = { frameTouched?: boolean; kind: 'fresh' | 'shared' | 'restored'; design: TileDesign; step: Step; visited: Step[]; room: string | null; light: string; photo: boolean }
+type Start = { frameTouched?: boolean; kind: 'fresh' | 'shared' | 'restored'; design: TileDesign; step: Step; visited: Step[]; room: string | null; light: string; photo: boolean; wallMm?: readonly [number, number]; fit?: boolean }
 function startState(): Start {
   const shared = sharedDesign()
   const saved = typeof window === 'undefined' ? null : readSaved()
+  // The wall, fit, room and light a newer link carries (linkView.ts). They win over what this browser kept.
+  const view: LinkView = shared ? readView(new URLSearchParams(window.location.search)) : {}
+  const sees = viewQuery(view) !== '' && { wallMm: view.wallMm, fit: view.fit, light: view.light ?? DEFAULT_LIGHT, ...(view.room && { room: view.room }) }
   const pristine = saved && saved.d === DEFAULT_CODE && saved.step === 'shape'
   if (saved && !pristine && (!shared || saved.d === encodeDesign(shared))) {
     // A sent brief is not offered for sending again on its own: the visitor comes back to the rooms.
     const step: Step = saved.sent && saved.step === 'send' ? 'room' : saved.step
-    return { kind: 'restored', frameTouched: saved.frameTouched, design: saved.design, step, visited: saved.visited, room: saved.room, light: saved.light, photo: saved.photo }
+    return { kind: 'restored', frameTouched: saved.frameTouched, design: saved.design, step, visited: saved.visited, room: saved.room, light: saved.light, photo: saved.photo, wallMm: saved.wallMm, fit: saved.fit, ...sees }
   }
-  if (shared) return { kind: 'shared', design: shared, step: 'room', visited: ['shape', 'size', 'finish', 'room'], room: null, light: 'day', photo: false }
+  if (shared) return { kind: 'shared', design: shared, step: 'room', visited: ['shape', 'size', 'finish', 'room'], photo: false, wallMm: view.wallMm, fit: view.fit, room: view.room ?? null, light: view.light ?? DEFAULT_LIGHT }
   return { kind: 'fresh', design: defaultDesign(), step: 'shape', visited: ['shape'], room: null, light: 'day', photo: false }
 }
 /** Takes ?d= out of the address bar once the design on screen is no longer the one it names, so a reload keeps the
@@ -88,6 +92,14 @@ function dropShareParam() {
   const url = new URL(window.location.href)
   if (!url.searchParams.has('d')) return
   url.searchParams.delete('d')
+  setViewParams(url.searchParams, null)
+  window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+}
+/** The link's design is unchanged but the visitor moved on to another wall, room or light: a reload keeps that too. */
+function syncViewParams(view: LinkView) {
+  const url = new URL(window.location.href)
+  if (viewQuery(readView(url.searchParams)) === viewQuery(view)) return
+  setViewParams(url.searchParams, view)
   window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
 }
 
@@ -177,8 +189,8 @@ export default function TileDesigner() {
     !!start.frameTouched || start.design.shape.borderMm !== defaultFrame(start.design.shape.primary))
   const [chapter, setChapter] = useState<ChapterId>(start.step)
   const step = chapterFor(chapter).step
-  const [dimensions, setDimensions] = useState<readonly [number, number]>(PLAIN_WALL_MM)
-  const [autoFit, setAutoFit] = useState(false)
+  const [dimensions, setDimensions] = useState<readonly [number, number]>(start.wallMm ?? PLAIN_WALL_MM)
+  const [autoFit, setAutoFit] = useState(!!start.fit)
   const [mixing, setMixing] = useState(roomy)
   const [photoStep, setPhotoStep] = useState<PhotoStep>('upload')
   const [detail, setDetail] = useState(1)
@@ -412,12 +424,15 @@ export default function TileDesigner() {
   const { index, track, jump, camera, jumpY } = useChapterScroll(tileRef, stageRef, start.step, activate, { size: dSize, layout, plate: roomPlate }, wallConfirmed)
   const reveal = useSendReveal(chapter === 'send', wallConfirmed, stageRef, jumpY)
 
-  // The design, its step and its room are kept in this browser (never the photo), a beat after each change and
+  // What a link to this design carries beside it, so it opens on the same wall, room and light.
+  const linkView = useMemo(() => cleanView({ wallMm: dimensions, fit: autoFit, room: lastRoom, light: lightId }), [dimensions, autoFit, lastRoom, lightId])
+
+  // The design, its step, its wall and its room are kept in this browser (never the photo), a beat after each change and
   // when the page is left. Nothing is kept until the visitor changes something; a fresh, untouched tile clears it.
   const kept = useRef<{ first: string | null; acted: boolean; pending: string | null; timer: number }>({ first: null, acted: false, pending: null, timer: 0 })
   useEffect(() => {
     const k = kept.current
-    const entry = { design, step, visited: STEPS.filter(s => visited.has(s)), room: lastRoom, light: lightId, photo: photoId !== null, sent, ...(frameTouched && { frameTouched }) }
+    const entry = { design, step, visited: STEPS.filter(s => visited.has(s)), room: lastRoom, light: lightId, ...(linkView.wallMm && { wallMm: linkView.wallMm }), ...(autoFit && { fit: true }), photo: photoId !== null, sent, ...(frameTouched && { frameTouched }) }
     const now = serializeSaved(entry, 0)
     if (k.first === null) { k.first = now; return }
     if (!k.acted && now === k.first) return
@@ -430,8 +445,9 @@ export default function TileDesigner() {
     if (start.kind === 'shared' || start.kind === 'restored') {
       const d = new URLSearchParams(window.location.search).get('d')
       if (d && d !== encodeDesign(design)) dropShareParam()
+      else if (d) syncViewParams(linkView)
     }
-  }, [design, step, visited, lastRoom, lightId, photoId, sent, start.kind, frameTouched])
+  }, [design, step, visited, lastRoom, lightId, photoId, sent, start.kind, frameTouched, autoFit, linkView])
   useEffect(() => {
     const flush = () => { const k = kept.current; window.clearTimeout(k.timer); if (k.pending) writeSaved(k.pending); k.pending = null }
     window.addEventListener('pagehide', flush)
@@ -481,7 +497,7 @@ export default function TileDesigner() {
     setMixing(b.mixing)
     jump(b.chapter, true)
   }
-  const getShareLink = useCallback(() => designLink(design, window.location.origin), [design])
+  const getShareLink = useCallback(() => designLink(design, window.location.origin, linkView), [design, linkView])
 
   // The specimen's words: the label, the step values, the card and every render's accessible name.
   const words = specimenWords(design)
@@ -605,7 +621,7 @@ export default function TileDesigner() {
   const card = { code, key: cardKey, name: words.name, values: words.values }
   const offer = (variant: 'full' | 'alt' | 'nudge') => LEAD_FLAGS.emailMyDesign && !sent && (
     <LeadCapture offer={lead} variant={variant} getPack={getPack} getCard={getCard} card={card}
-      room={{ room: roomId, light: lightId }}
+      room={{ room: roomId, light: lightId }} view={linkView}
       onToBrief={variant === 'alt' ? undefined : () => jump('send')} />
   )
   const defaults = defaultDesign()
@@ -827,10 +843,10 @@ export default function TileDesigner() {
                 {c.id === 'send' && (
                   <>
                     {TileBriefForm && showForms && <TileBriefForm onName={setDesigner} getDesignParts={getDesignParts} getCard={getCard} card={card}
-                      packLink={LEAD_FLAGS.designSheet && <PackLink design={design} room={roomId} light={lightId}
+                      packLink={LEAD_FLAGS.designSheet && <PackLink design={design} room={roomId} light={lightId} view={linkView}
                         wallMm={photoWallMm} snapshot={wallConfirmed ? () => photoRef.current?.snapshot() : undefined} />}
                       photoId={photoId} photoOnWall={wallConfirmed} getThumb={() => photoRef.current?.original(240) ?? Promise.resolve(null)}
-                      backToPhoto={backToPhoto} room={roomSendState} shareLink={getShareLink}
+                      backToPhoto={backToPhoto} room={roomSendState} shareLink={getShareLink} view={linkView}
                       wallMm={dimensions === PLAIN_WALL_MM ? undefined : dimensions} onSent={() => setSent(true)} />}
                     {ShareKit && showForms && geometry && (
                       <ShareKit key={`${cardKey}|${photoId}|${requestedPlateUrl}`} closeUp={{ geometry, size: dSize, finish: tileFinish, seed: dShape.seed }}

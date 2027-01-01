@@ -3,6 +3,7 @@
 import type { MouseEvent } from 'react'
 import { PACK_COPY } from '@/lib/tile-designer/copyRound2'
 import { sheetLink } from '@/lib/tile-designer/leadPack'
+import type { LinkView } from '@/lib/tile-designer/linkView'
 import type { TileDesign } from '@/lib/tile-designer/types'
 
 type Props = {
@@ -10,11 +11,13 @@ type Props = {
   room?: string | null
   light: string
   wallMm: [number, number]
+  /** The wall entered on the Size step and whether the joints follow it, for the way back to the design. */
+  view?: LinkView
   snapshot?: () => Promise<string | null> | undefined
 }
 
-export default function PackLink({ design, room, light, wallMm, snapshot }: Props) {
-  const href = sheetLink(design, '', { room, light })
+export default function PackLink({ design, room, light, wallMm, view, snapshot }: Props) {
+  const href = sheetLink(design, '', { room, light, wallMm: view?.wallMm, fit: view?.fit })
 
   // Only the tab opened by this click can request the composited still. Nothing goes into storage or the URL.
   function open(event: MouseEvent<HTMLAnchorElement>) {

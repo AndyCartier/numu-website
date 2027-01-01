@@ -255,9 +255,10 @@ export function tileFigure(d: TileDesign) {
   const { name, values } = specimenWords(d)
   return { src: `cid:${CID_TILE}`, width: 300, alt: esc(`Drawing of your tile: ${name}, ${values.split(COPY.label.sep).join(', ')}`) }
 }
-export const TILE_HERO = { image: 'tile', imageAlt: 'A white tile with a fluted relief, lit from the side' } as const
+/** Only when the visitor's own tile could not be drawn. */
+const TILE_HERO = { image: 'tile', imageAlt: 'A white tile with a fluted relief, lit from the side' } as const
 
-/** The confirmation. `withPicture` is false when the tile could not be drawn. */
+/** The confirmation. It opens with the visitor's own tile. `withPicture` is false when the tile could not be drawn. */
 export function buildVisitorEmail(b: CleanBrief, withPicture = true): BuiltEmail {
   const first = greetingName(b.name)
   return {
@@ -265,10 +266,9 @@ export function buildVisitorEmail(b: CleanBrief, withPicture = true): BuiltEmail
     ...visitorEmail({
       preview: COPY.email.next,
       title: 'We received your tile design',
-      ...TILE_HERO,
       tileMail: true,
       paragraphs: [`${first ? `Thank you, ${esc(first)}.` : 'Thank you.'} ${COPY.email.next}`],
-      ...(withPicture ? { figure: tileFigure(b.design) } : {}),
+      ...(withPicture ? { image: 'header' as const, figure: tileFigure(b.design), figureFirst: true } : TILE_HERO),
       facts: designFacts(b.design, b.wallMm, b.finishMap.counts),
       button: { label: 'Reopen your design', href: esc(b.designLink) },
       after: ['If something changes, or you have a drawing or a photo of the wall, reply to this email.'],

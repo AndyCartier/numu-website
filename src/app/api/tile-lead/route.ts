@@ -8,6 +8,7 @@ import { enforceRateLimit, readJsonObject, requestErrorResponse } from '@/lib/re
 import { designLink, sanitizeDesign } from '@/lib/tile-designer/share'
 import { CID_TILE } from '@/lib/tile-designer/briefEmail'
 import { buildPackEmail, buildPackTeamEmail } from '@/lib/tile-designer/packEmail'
+import { knownView } from '@/lib/tile-designer/knownView'
 import { drawTile } from '@/lib/tile-designer/tilePicture'
 import { LEAD_FLAGS } from '@/lib/tile-designer/leadFlags'
 import roomIndex from '../../../../public/tile-designer/rooms/index.json' with { type: 'json' }
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
   if (!design) return json({ error: 'The design could not be read. Please reload the page and try again.' }, 400)
 
   const origin = DEFAULT_SITE_URL
+  const view = knownView(body.view)
   const room = roomIndex.rooms.find(r => r.id === body.room)
   const light = room?.variants.find(v => v.id === body.light)
   const lead: CleanLead = {
@@ -88,8 +90,8 @@ export async function POST(req: Request) {
     name: text(body.name, 120),
     role: oneOf(body.role, LEAD_ROLES),
     design,
-    designLink: designLink(design, origin),
-    sheetLink: LEAD_FLAGS.designSheet ? sheetLink(design, origin, { room: room?.id, light: light?.id }) : null,
+    designLink: designLink(design, origin, view),
+    sheetLink: LEAD_FLAGS.designSheet ? sheetLink(design, origin, { room: room?.id, light: light?.id, wallMm: view.wallMm, fit: view.fit }) : null,
     wall: cleanWall(body.wall),
   }
 
