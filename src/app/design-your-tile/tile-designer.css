@@ -816,10 +816,12 @@ body:has(.td-studio) { overflow-x: clip; }
   .td-form > .td-field { gap: 4px; }
 }
 
-/* Phones: step 04 ends above the next-step bar on a full-height screen, so "Wall size and fit" can be read. The gap's value stays beside its label. */
+/* Phones: steps 04 and 05. Step 04 ends above the next-step bar on a full-height screen, so "Wall size and fit" can be read. The gap's value stays beside its label. */
 @media (max-width: 659px) and (min-height: 700px) {
   .td-chapter[data-chapter="size"] { gap: 5px; padding-block-start: 0; }
   .td-chapter[data-chapter="size"] .td-group { gap: 6px; }
   .td-chapter[data-chapter="size"] .td-slider-ends { display: none; }
-  .td-chapter[data-chapter="size"] .td-options > button { min-block-size: 44px; padding-block: 0; }
+  .td-chapter:is([data-chapter="size"], [data-chapter="finish"]) .td-options > button { min-block-size: 44px; padding-block: 0; }
+  /* Step 05 the same way: slightly lower photos leave room for "Mix and place finishes". */
+  .td-finish-photos img { aspect-ratio: 4 / 3; object-fit: cover; }
 }

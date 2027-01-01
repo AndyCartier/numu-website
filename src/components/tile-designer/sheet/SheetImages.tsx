@@ -167,9 +167,9 @@ function Manual({ design, link, products, picture }: { design: TileDesign; link:
   )
 }
 
-type Props = { design: TileDesign; encoded: string; link: string; room?: string; light?: string }
+type Props = { design: TileDesign; link: string; room?: string; light?: string }
 
-export default function SheetImages({ design, encoded, link, room: roomId, light }: Props) {
+export default function SheetImages({ design, link, room: roomId, light }: Props) {
   const [products, setProducts] = useState<Products | null>(null)
   const [picture, setPicture] = useState<Picture | null>(null)
   const [room, setRoom] = useState<Room | 'loading'>('loading')
@@ -225,7 +225,7 @@ export default function SheetImages({ design, encoded, link, room: roomId, light
   return (
     <>
       <div className="tds-bar">
-        <Link className="tds-btn" href={`/design-your-tile?d=${encoded}`}>{S.back}</Link>
+        <Link className="tds-btn" href={link.slice(link.indexOf('/design-your-tile?'))}>{S.back}</Link>
         <button className="tds-btn tds-btn-primary" disabled={!ready} onClick={() => window.print()}>{S.print}</button>
       </div>
       {!ready && <p role="status">{failed ? P.unavailable : S.rendering}</p>}

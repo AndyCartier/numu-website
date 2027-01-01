@@ -43,7 +43,7 @@ export default async function DesignSheetPage({ searchParams }: { searchParams: 
   const link = designLink(design, buildAbsoluteUrl('/').origin, readView({ get: k => one(q[k]) ?? null }))
   return (
     <main className="tds-page" data-lightbox="off" aria-label={S.title}>
-      <SheetImages key={JSON.stringify([encoded, room, light])} design={design} encoded={encoded} link={link}
+      <SheetImages key={JSON.stringify([encoded, room, light])} design={design} link={link}
         room={room && ROOM_PARAM.test(room) ? room : undefined}
         light={light && ROOM_PARAM.test(light) ? light : undefined} />
     </main>
