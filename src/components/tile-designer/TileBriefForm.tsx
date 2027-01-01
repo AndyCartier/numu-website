@@ -7,6 +7,7 @@ import { COPY as ALL, fill } from '@/lib/tile-designer/copy'
 import { trackLead } from '@/lib/analytics'
 import { NUMU_NAP } from '@/lib/siteFacts'
 import { compressDataUrl } from '@/lib/tile-designer/compressImage'
+import type { LinkView } from '@/lib/tile-designer/linkView'
 import { BRIEF_OPTIONS, designLink } from '@/lib/tile-designer/share'
 import type { MouldReport, TileBriefPayload, TileDesign } from '@/lib/tile-designer/types'
 import { DESIGN_TERMS_PATH, DESIGN_TERMS_VERSION } from '@/lib/tile-designer/designTerms'
@@ -39,6 +40,8 @@ type Props = {
   room?: 'waiting' | 'failed' | null
   /** The link to the design on screen, offered before sending so it can be checked with someone first. */
   shareLink?: () => string
+  /** The wall, fit, room and light that go with the link. */
+  view?: LinkView
   packLink?: React.ReactNode
   /** The wall typed in the Size step, in mm; left out when it was never changed. */
   wallMm?: readonly [number, number]
@@ -106,7 +109,7 @@ function BriefChoices({ name, value, choose }: {
   )
 }
 
-export default function TileBriefForm({ getDesignParts, getCard, card, photoId, photoOnWall = false, getThumb, backToPhoto, room = null, shareLink, packLink, wallMm, onName, onSent, className }: Props) {
+export default function TileBriefForm({ getDesignParts, getCard, card, photoId, photoOnWall = false, getThumb, backToPhoto, room = null, shareLink, view, packLink, wallMm, onName, onSent, className }: Props) {
   const trackTile = useTileTracker()
   const id = useId()
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -200,7 +203,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
     let shareLink = ''
     try {
       const parts = await getDesignParts(attachPhoto ? photoId : null)
-      shareLink = designLink(parts.design, window.location.origin)
+      shareLink = designLink(parts.design, window.location.origin, view)
       setLink(shareLink)
       const opt = (label: string, v: string) => (v ? [`${label}: ${v}`] : [])
       const summary = [
@@ -221,7 +224,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
       if (!images) throw new Error('No images')
 
       const payload: TileBriefPayload = {
-        ...values, design: parts.design, designLink: shareLink, mould: parts.mould, finishMap: parts.finishMap, images, attachPhoto: attachPhoto && !!images.photo, termsAccepted: terms, designTerms: DESIGN_TERMS_VERSION, mayShow, wallMm,
+        ...values, design: parts.design, designLink: shareLink, mould: parts.mould, finishMap: parts.finishMap, images, attachPhoto: attachPhoto && !!images.photo, termsAccepted: terms, designTerms: DESIGN_TERMS_VERSION, mayShow, wallMm, view,
       }
       const response = await fetch('/api/tile-brief', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       if (response.ok) {

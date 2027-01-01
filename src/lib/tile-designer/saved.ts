@@ -1,9 +1,10 @@
 import { decodeDesign, encodeDesign } from './share'
+import { cleanView } from './linkView'
 import type { TileDesign } from './types'
 
 /**
  * The visitor's design kept in this browser, so a reload or a closed tab does not lose it.
- * Only the design (as its share string), the step, the room and its light are kept. Never the visitor's photo,
+ * Only the design (as its share string), the step, the wall size, the room and its light are kept. Never the visitor's photo,
  * never anything typed in the brief form. Everything read back is checked: a bad or old entry is ignored.
  */
 
@@ -22,6 +23,9 @@ export type SavedState = {
   /** The last ready room shown (an id from the room index), or null. */
   room: string | null
   light: string
+  /** The wall entered on the Size step, in mm, and whether the joints follow it. Left out for the plain wall. */
+  wallMm?: readonly [number, number]
+  fit?: boolean
   /** The visitor had their own photo on screen. The photo itself is never kept. */
   photo: boolean
   /** The brief for this design was sent. */
@@ -45,6 +49,7 @@ export function parseSaved(raw: string | null, now = Date.now()): (SavedState & 
     const design = decodeDesign(r.d)
     if (!design) return null
     const step = isStep(r.step) ? r.step : 'shape'
+    const { wallMm, fit } = cleanView({ wallMm: r.wallMm, fit: r.fit })
     const visited = Array.isArray(r.visited) ? STEPS.filter(s => (r.visited as unknown[]).includes(s)) : []
     if (!visited.includes(step)) visited.push(step)
     return {
@@ -54,6 +59,8 @@ export function parseSaved(raw: string | null, now = Date.now()): (SavedState & 
       visited: STEPS.filter(s => visited.includes(s) || s === 'shape'),
       room: typeof r.room === 'string' && ID.test(r.room) ? r.room : null,
       light: typeof r.light === 'string' && ID.test(r.light) ? r.light : 'day',
+      ...(wallMm && { wallMm }),
+      ...(fit && { fit }),
       photo: r.photo === true,
       sent: r.sent === true,
       ...(r.frameTouched === true && { frameTouched: true }),

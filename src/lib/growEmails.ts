@@ -19,14 +19,16 @@ export type EmailContent = {
   /** Shown in the inbox list after the subject. */
   preview: string
   title: string
-  /** File in public/email, 1200 x 900. The logo sits on cream inside the picture, so dark mode cannot hide it. */
-  image?: 'kit' | 'project' | 'samples' | 'packaging' | 'tile'
+  /** File in public/email, 1200 x 900 (header: the logo alone, 1040 x 300). The logo sits on cream inside the picture, so dark mode cannot hide it. */
+  image?: 'kit' | 'project' | 'samples' | 'packaging' | 'tile' | 'header'
   imageAlt?: string
   paragraphs: string[]
   /** Label and value rows above the button. Values are HTML: escape anything a visitor typed. */
   facts?: [string, string][]
   /** A smaller picture above the facts. Give it a transparent ground, so dark mode shows no second square. */
   figure?: { src: string; alt: string; width: number }
+  /** The figure stands above the title instead. */
+  figureFirst?: boolean
   button?: { label: string; href: string }
   /** Shown below the button. */
   after?: string[]
@@ -60,7 +62,7 @@ export function visitorEmail(c: EmailContent): Pick<Email, 'text' | 'html'> {
   const home = c.tileMail ? `${DEFAULT_SITE_URL}/` : 'https://www.numu.bio'
   const assetBase = c.tileMail ? DEFAULT_SITE_URL : EMAIL_ASSET_BASE
   const hero = c.image
-    ? `<tr><td><a href="${home}" style="text-decoration:none;"><img src="${assetBase}/email/numu-email-${c.image}.jpg" width="600" alt="NUMU. ${c.imageAlt ?? ''}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font-family:${SERIF};font-size:20px;color:#1a1714;"></a></td></tr>\n`
+    ? `<tr><td><a href="${home}" style="text-decoration:none;"><img src="${assetBase}/email/numu-email-${c.image}.jpg" width="600" alt="${c.imageAlt ? `NUMU. ${c.imageAlt}` : 'NUMU'}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font-family:${SERIF};font-size:20px;color:#1a1714;"></a></td></tr>\n`
     : ''
   const signOff = c.tileMail ? `Andy Cartier\nFounder & CEO, NUMU, Dubai\n${home}` : SIGN_OFF_TEXT
   const signature = c.signed === false ? '' : `<tr><td class="pad" align="left" style="padding:14px 28px 44px;">
@@ -79,10 +81,10 @@ export function visitorEmail(c: EmailContent): Pick<Email, 'text' | 'html'> {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${c.preview}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f1e8" style="background-color:#f5f1e8;"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
-${hero}<tr><td class="pad" align="left" style="padding:40px 28px 8px;">
-<h1 class="title" style="margin:0 0 22px;font-family:${SERIF};font-size:36px;line-height:41px;font-weight:normal;letter-spacing:-0.4px;color:#1a1714;">${c.title}</h1>
+${hero}<tr><td class="pad" align="left" style="padding:${c.figureFirst ? 28 : 40}px 28px 8px;">
+${c.figureFirst ? figure : ''}<h1 class="title" style="margin:0 0 22px;font-family:${SERIF};font-size:36px;line-height:41px;font-weight:normal;letter-spacing:-0.4px;color:#1a1714;">${c.title}</h1>
 ${c.paragraphs.map(p).join('\n')}
-${figure}${facts}${button}
+${c.figureFirst ? '' : figure}${facts}${button}
 ${(c.after ?? []).map(p).join('\n')}${c.appendix ? `${c.appendix.html}<div style="height:28px;line-height:28px;">&nbsp;</div>` : ''}
 </td></tr>
 ${signature}<tr><td class="pad" align="left" style="padding:0 28px 40px;">

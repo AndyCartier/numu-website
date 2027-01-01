@@ -1,3 +1,4 @@
+import { viewQuery, type LinkView } from './linkView'
 import { grids, shapes, changes, layers, ranges, type Recipe, type Slider } from './builder'
 import { packDrawing, sanitizeDrawing, unpackDrawing } from './drawing/share'
 import { clampBorderMm, clampJointMm, MOULD } from './limits'
@@ -353,8 +354,9 @@ export function decodeDesign(s: string): TileDesign | null {
   }
 }
 
-export function designLink(d: TileDesign, origin: string): string {
-  return `${origin.replace(/\/+$/, '')}/design-your-tile?d=${encodeDesign(d)}`
+/** `view` adds the wall, the fit, the room and its light (linkView.ts). Without it the link is the design alone. */
+export function designLink(d: TileDesign, origin: string, view?: LinkView): string {
+  return `${origin.replace(/\/+$/, '')}/design-your-tile?d=${encodeDesign(d)}${viewQuery(view)}`
 }
 
 /**

@@ -4,6 +4,7 @@ import { emailDomain } from '../leads'
 import type { FinishId, FinishMix, TileDesign } from './types'
 import { COPY, fill, specimenWords } from './copy'
 import { encodeDesign, studyCode } from './share'
+import { ROOM_PARAM, viewQuery, type LinkView } from './linkView'
 
 /**
  * The design pack: what "Email me my design" sends (packEmail.ts) and what the printable sheet shows. The sheet and
@@ -17,9 +18,6 @@ const FINISHES: FinishId[] = ['ivory', 'rust', 'dark']
 
 /** The roles offered in the light form. The API accepts these or nothing. */
 export const LEAD_ROLES: readonly string[] = L.roles
-
-/** A room or light id in a sheet link: the rooms index uses short lowercase ids. */
-export const ROOM_PARAM = /^[a-z][a-z0-9-]{0,23}$/
 
 /** The wall the counts describe. Width and height are the wall's clear area, in mm, when known. */
 export type PackWall = { cols: number; rows: number; counts: FinishMix; wallWidthMm?: number; wallHeightMm?: number }
@@ -60,12 +58,13 @@ export function packFacts(d: TileDesign, wall?: PackWall | null): [string, strin
   return rows
 }
 
-/** The printable sheet for a design. room and light pick the room render; both are checked again on the sheet. */
-export function sheetLink(d: TileDesign, origin: string, room?: { room?: string | null; light?: string | null }): string {
+/** The printable sheet for a design. room and light pick the room render; both are checked again on the sheet.
+ *  The wall and the fit are only carried along, for the sheet's own link back to the design. */
+export function sheetLink(d: TileDesign, origin: string, room?: { room?: string | null; light?: string | null } & Pick<LinkView, 'wallMm' | 'fit'>): string {
   const q = new URLSearchParams({ d: encodeDesign(d) })
   if (room?.room && ROOM_PARAM.test(room.room)) q.set('r', room.room)
   if (room?.light && ROOM_PARAM.test(room.light)) q.set('l', room.light)
-  return `${origin.replace(/\/+$/, '')}/design-your-tile/sheet?${q.toString()}`
+  return `${origin.replace(/\/+$/, '')}/design-your-tile/sheet?${q.toString()}${viewQuery({ wallMm: room?.wallMm, fit: room?.fit })}`
 }
 
 /**

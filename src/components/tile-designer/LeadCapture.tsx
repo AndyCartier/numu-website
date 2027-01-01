@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { COPY as ALL, fill } from '@/lib/tile-designer/copy'
 import { LEAD_CHANGES_BEFORE_OFFER, LEAD_CHANGE_GAP_MS, LEAD_FLAGS } from '@/lib/tile-designer/leadFlags'
 import { LEAD_ROLES, sheetLink, type PackWall } from '@/lib/tile-designer/leadPack'
+import type { LinkView } from '@/lib/tile-designer/linkView'
 import { designLink, encodeDesign } from '@/lib/tile-designer/share'
 import type { TileDesign } from '@/lib/tile-designer/types'
 import './lead.css'
@@ -60,10 +61,12 @@ type Props = {
   card: { key: string; code: string; name: string; values: string }
   /** The room on screen (or last seen) and its light, for the sheet's own room render. */
   room: { room: string | null; light: string | null }
+  /** What the link back to the design carries beside it. */
+  view: LinkView
   onToBrief?: () => void
 }
 
-export default function LeadCapture({ offer, variant, getPack, getCard, card, room, onToBrief }: Props) {
+export default function LeadCapture({ offer, variant, getPack, getCard, card, room, view, onToBrief }: Props) {
   const trackTile = useTileTracker()
   const id = useId()
   const [open, setOpen] = useState(variant === 'full')
@@ -137,7 +140,7 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
     try {
       const pack = await getPack()
       // No images: the server draws the tile from the design itself.
-      const payload = { email, name: get('name'), role: get('role'), website: get('website'), design: pack.design, wall: pack.wall, room: room.room, light: room.light }
+      const payload = { email, name: get('name'), role: get('role'), website: get('website'), design: pack.design, wall: pack.wall, room: room.room, light: room.light, view }
       const response = await fetch('/api/tile-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       if (response.ok) {
         const r = await response.json().catch(() => ({}))
@@ -149,7 +152,7 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
         const layout = variant === 'alt' && window.matchMedia('(min-width: 900px)').matches
           ? { roomHeight: offer.roomForm.current?.getBoundingClientRect().height, sendHeight: rect.height, top: rect.top }
           : undefined
-        offer.onSent({ layout, key: encodeDesign(pack.design), email, sent: r.sent === true, link: designLink(pack.design, origin), sheet: LEAD_FLAGS.designSheet ? sheetLink(pack.design, origin, room) : null })
+        offer.onSent({ layout, key: encodeDesign(pack.design), email, sent: r.sent === true, link: designLink(pack.design, origin, view), sheet: LEAD_FLAGS.designSheet ? sheetLink(pack.design, origin, { ...room, wallMm: view.wallMm, fit: view.fit }) : null })
         setStatus('idle')
         return
       }

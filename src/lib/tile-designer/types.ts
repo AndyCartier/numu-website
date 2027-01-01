@@ -6,6 +6,7 @@
  * Visitor-facing controls are normalised 0..1 and carry feel words, never numbers.
  */
 
+import type { LinkView } from './linkView'
 import type { Recipe } from './builder'
 import type { NewFamilyId } from './patterns/ids'
 
@@ -200,6 +201,8 @@ export type TileBriefPayload = {
   website?: string
   design: TileDesign
   designLink: string
+  /** The wall, fit, room and light for the link (linkView.ts). The server checks it. */
+  view?: LinkView
   mould: MouldReport
   /** Finish of each tile on the wall shown, "col,row" -> finish, plus counts. */
   finishMap: { cols: number; rows: number; cells: Record<string, FinishId>; counts: FinishMix }

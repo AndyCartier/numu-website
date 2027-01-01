@@ -270,3 +270,27 @@ test('the saved lead keeps the whole design link, and the pack states the entere
   assert.match(team.text, /Wall entered: 3 × 2\.4 m, \d+ whole tiles/)
   assert.match(team.text, /Wait for their reply/)
 })
+
+test('links in the lead and the emails open on the wall, room and light that were sent', async () => {
+  const view = { wallMm: [4200, 2650], fit: true, room: 'lobby', light: 'evening' }, tail = '&w=4200x2650&fit=1&r=lobby&l=evening'
+  let w = world()
+  await send(POST, { ...brief, view })
+  assert.ok(w.rows[0].notes.trimEnd().endsWith(tail))
+  for (const m of w.sent) assert.ok(m.text.includes(tail) && m.html.includes(tail.replaceAll('&', '&amp;')))
+  w = world()
+  await send(POST_PACK, { email: 'kai@studio.example', design, room: 'lobby', light: 'evening', view: { ...view, room: '"><b>' } })
+  assert.ok(w.sent[0].text.includes('&w=4200x2650&fit=1&l=evening'))
+  assert.match(w.sent[0].text, /\/sheet\?d=[^\s)]+&r=lobby&l=evening&w=4200x2650&fit=1/)
+  assert.ok(w.sent.every(m => !m.html.includes('<b>')))
+})
+
+test('the confirmation opens with the tile the visitor designed; the stock tile only stands in for it', async () => {
+  const w = world()
+  await send(POST, brief)
+  const { html } = w.sent[1]
+  const own = html.indexOf(`cid:${E.CID_TILE}`)
+  assert.ok(own > 0 && own < html.indexOf('<h1'))
+  assert.ok(html.includes('numu-email-header.jpg') && !html.includes('numu-email-tile.jpg'))
+  const stock = E.buildVisitorEmail({ ...brief, mayShow: false, designLink: 'https://x.example/', finishMap: { ...brief.finishMap, counts: { ivory: 1, rust: 1, dark: 0 } } }, false).html
+  assert.ok(stock.includes('numu-email-tile.jpg') && !stock.includes('cid:'))
+})

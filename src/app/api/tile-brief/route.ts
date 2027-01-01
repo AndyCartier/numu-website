@@ -8,6 +8,7 @@ import { enforceRateLimit, readJsonObject, requestErrorResponse } from '@/lib/re
 import { BRIEF_OPTIONS, designLink, sanitizeDesign } from '@/lib/tile-designer/share'
 import { CID_CARD, CID_ROOM, CID_TILE, briefNotes, buildNumuEmail, buildVisitorEmail, cardFileName, teamFileName, type CleanBrief } from '@/lib/tile-designer/briefEmail'
 import { DESIGN_TERMS_VERSION } from '@/lib/tile-designer/designTerms'
+import { knownView } from '@/lib/tile-designer/knownView'
 import { drawTile } from '@/lib/tile-designer/tilePicture'
 import type { FinishId, MouldReport } from '@/lib/tile-designer/types'
 
@@ -121,7 +122,7 @@ export async function POST(req: Request) {
   if (!tile || !room) return json({ error: 'The design images could not be read. Please try again.' }, 400)
   const photo = body.attachPhoto === true ? cleanImage(isRecord(body.images) ? body.images.photo : null) : null
 
-  const link = designLink(design, DEFAULT_SITE_URL)
+  const link = designLink(design, DEFAULT_SITE_URL, knownView(body.view))
   const brief: CleanBrief = {
     name, email, location,
     company: text(body.company, 120), phone: text(body.phone, 40),

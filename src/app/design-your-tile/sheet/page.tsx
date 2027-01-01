@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { COPY, fill } from '@/lib/tile-designer/copy'
 import { LEAD_FLAGS } from '@/lib/tile-designer/leadFlags'
-import { ROOM_PARAM } from '@/lib/tile-designer/leadPack'
+import { readView, ROOM_PARAM } from '@/lib/tile-designer/linkView'
 import { decodeDesign, designLink, studyCode } from '@/lib/tile-designer/share'
 import { buildAbsoluteUrl } from '@/lib/site'
 import SheetImages from '@/components/tile-designer/sheet/SheetImages'
@@ -40,7 +40,7 @@ export default async function DesignSheetPage({ searchParams }: { searchParams: 
     )
   }
 
-  const link = designLink(design, buildAbsoluteUrl('/').origin)
+  const link = designLink(design, buildAbsoluteUrl('/').origin, readView({ get: k => one(q[k]) ?? null }))
   return (
     <main className="tds-page" data-lightbox="off" aria-label={S.title}>
       <SheetImages key={JSON.stringify([encoded, room, light])} design={design} encoded={encoded} link={link}
