@@ -1,6 +1,6 @@
 import type { FinishId, TileDesign } from './types'
 import { getFamily } from './families'
-import { representativeFinish } from './arrangement'
+import { FINISH_ORDER, representativeFinish } from './arrangement'
 
 /**
  * Every visitor-facing string of the tile designer page shell, in one place so Arabic can follow later.
@@ -357,18 +357,22 @@ export function specimenWords(d: TileDesign): { name: string; values: string } {
 }
 
 /** The tones a wall uses, in a fixed order: "White", "White and Orange", "White, Orange and Brown". */
-function toneWords(w: TileDesign['wall']): string {
+export function specimenFinishes(w: TileDesign['wall']): FinishId[] {
   const used = new Set<FinishId>()
   if (w.arrangement === 'checker') w.checker.forEach(f => used.add(f))
   else if (w.arrangement === 'scatter') {
-    (Object.keys(w.mix) as FinishId[]).forEach(f => { if (w.mix[f] > 0) used.add(f) })
+    FINISH_ORDER.forEach(f => { if (w.mix[f] > 0) used.add(f) })
     // All set to none: the wall falls back to one tone, the same one the close-up shows.
     if (!used.size) used.add(representativeFinish(w))
   }
-  else if (w.arrangement === 'drift') (['ivory', 'rust', 'dark'] as FinishId[]).forEach(f => used.add(f))
+  else if (w.arrangement === 'drift') FINISH_ORDER.forEach(f => used.add(f))
   else used.add(w.finish)
   Object.values(w.overrides ?? {}).forEach(f => used.add(f))
-  const names = (['ivory', 'rust', 'dark'] as FinishId[]).filter(f => used.has(f)).map(f => COPY.finish.names[f])
+  return FINISH_ORDER.filter(f => used.has(f))
+}
+
+function toneWords(w: TileDesign['wall']): string {
+  const names = specimenFinishes(w).map(f => COPY.finish.names[f])
   if (!names.length) return COPY.finish.names[representativeFinish(w)]
   return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }

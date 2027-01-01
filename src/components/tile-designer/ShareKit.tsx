@@ -10,7 +10,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type * as T from 'three'
 import { COPY as ALL, fill } from '@/lib/tile-designer/copy'
-import type { FinishId, SizeSpec } from '@/lib/tile-designer/types'
+import type { FinishId, SizeSpec, WallSpec } from '@/lib/tile-designer/types'
+import { finishSample } from './finishSample'
 import { renderCloseUp } from './TileCloseUp'
 import { makePost, markFonts, postPictureSize, toJpegBlob, type PostShape } from './shareImages'
 import './share-kit.css'
@@ -21,7 +22,7 @@ type Still = { canvas: HTMLCanvasElement; focus: [number, number] }
 type StillSource = { still(long: number): Promise<Still | null> }
 
 type Props = {
-  closeUp: { geometry: T.BufferGeometry; size: SizeSpec; finish: FinishId; seed: number }
+  closeUp: { geometry: T.BufferGeometry; size: SizeSpec; wall: WallSpec; finish: FinishId; seed: number }
   /** The room on screen, or the Gallery wall standing in for it on Send; null while neither exists. */
   getRoom: () => StillSource | null
   roomName: string
@@ -86,12 +87,13 @@ export default function ShareKit({ closeUp, getRoom, roomName, getPhoto, photoId
     }
     try {
       await markFonts()
+      const sample = await finishSample(L.closeUp)
       // Close up: drawn at each shape, so the tile is framed for it rather than cut from a wider frame.
       for (const shape of SHAPES) {
         const [w, h] = postPictureSize(shape)
         const still = await renderCloseUp({ ...L.closeUp, pxW: w, pxH: h })
         if (mine !== run.current) return
-        await add(makePost(still, shape, label), COPY.kinds.closeUp, shape)
+        await add(makePost(still, shape, { ...label, sample }), COPY.kinds.closeUp, shape)
       }
       const room = await roomStill(L.getRoom)
       if (mine !== run.current) return

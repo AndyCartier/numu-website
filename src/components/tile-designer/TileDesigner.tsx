@@ -19,6 +19,7 @@ import { decodeDesign, designLink, encodeDesign, MAX_OVERRIDES, studyCode } from
 import { clearSaved, readSaved, serializeSaved, writeSaved, type SavedStep as Step } from '@/lib/tile-designer/saved'
 import ShareLink from './ShareLink'
 import PackLink from './sheet/PackLink'
+import { finishSample } from './finishSample'
 import LateCloseUp, { renderWallFlat } from './load/LateCloseUp'
 import type { SnapshotHandle } from './TileCloseUp'
 import type { PlateViewHandle } from './plate/PlateView'
@@ -533,8 +534,10 @@ export default function TileDesigner() {
         const one = layoutOne(tw, th)
         const fin = Object.fromEntries(one.cells.map(c => [`${c.col},${c.row}`, representativeFinish(dDesign.wall)])) as Record<string, FinishId>
         const long = 1600
-        const tile = await renderWallFlat({ geometry: geometry ?? (await loadTileSolid())(hf, dSize), layout: one, finishes: fin, seed: dDesign.shape.seed, pxW: Math.round(tw >= th ? long : long * tw / th), pxH: Math.round(th >= tw ? long : long * th / tw), background: SPECIMEN_WELL })
-        return getSpecimenCard({ tile, name: w.name, values: w.values, code, cacheKey: key, dir: document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr' })
+        const solid = geometry ?? (await loadTileSolid())(hf, dSize)
+        const tile = await renderWallFlat({ geometry: solid, layout: one, finishes: fin, seed: dDesign.shape.seed, pxW: Math.round(tw >= th ? long : long * tw / th), pxH: Math.round(th >= tw ? long : long * th / tw), background: SPECIMEN_WELL })
+        const sample = await finishSample({ geometry: solid, size: dSize, wall: dDesign.wall, seed: dDesign.shape.seed })
+        return getSpecimenCard({ tile, sample, name: w.name, values: w.values, code, cacheKey: key, dir: document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr' })
       })()
       const mine = p
       cardCache.current.set(key, mine)
@@ -833,7 +836,7 @@ export default function TileDesigner() {
                       backToPhoto={backToPhoto} room={roomSendState} shareLink={getShareLink}
                       wallMm={dimensions === PLAIN_WALL_MM ? undefined : dimensions} onSent={() => setSent(true)} />}
                     {ShareKit && showForms && geometry && (
-                      <ShareKit key={`${cardKey}|${photoId}|${requestedPlateUrl}`} closeUp={{ geometry, size: dSize, finish: tileFinish, seed: dShape.seed }}
+                      <ShareKit key={`${cardKey}|${photoId}|${requestedPlateUrl}`} closeUp={{ geometry, size: dSize, wall: dDesign.wall, finish: tileFinish, seed: dShape.seed }}
                         photoId={photoId} getPhoto={() => photoRef.current}
                         getRoom={() => (roomId && roomSendState !== 'failed' ? plateRef.current : galleryRef.current)}
                         roomName={roomName(roomId && roomSendState !== 'failed' ? roomId : 'gallery')}

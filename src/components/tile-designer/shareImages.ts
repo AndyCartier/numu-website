@@ -28,6 +28,7 @@ export function cropTo(src: HTMLCanvasElement, w: number, h: number, focus?: [nu
 }
 
 type PostOptions = {
+  sample?: HTMLCanvasElement
   name: string
   code: string
   values: string

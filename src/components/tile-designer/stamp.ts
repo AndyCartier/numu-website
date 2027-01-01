@@ -3,7 +3,7 @@ import { VISUALISATION_TAG } from '@/lib/tile-designer/types'
 import { drawMark, loadMark } from './watermark'
 
 /** The wall label's words for an exported image. With none given, the stamp still reads VISUALISATION STUDY. */
-export type StampOptions = { name?: string; values?: string; code?: string; dir?: 'ltr' | 'rtl'; maxSide?: number; quality?: number }
+export type StampOptions = { sample?: HTMLCanvasElement; name?: string; values?: string; code?: string; dir?: 'ltr' | 'rtl'; maxSide?: number; quality?: number }
 
 function cssFamily(variable: string, fallback: string) {
   if (typeof document === 'undefined') return fallback
@@ -43,7 +43,17 @@ export function drawWallLabel(canvas: HTMLCanvasElement, opts: StampOptions) {
   ctx.direction = 'ltr'
   ctx.textBaseline = 'alphabetic'
   const start = rtl ? 1032 : 48
-  const max = 840
+  let max = 840
+  const sample = opts.sample
+  if (sample?.width && sample.height) {
+    const scale = Math.min(180 / sample.width, 138 / sample.height)
+    const w = sample.width * scale, h = sample.height * scale
+    try {
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(sample, rtl ? 192 : 888 - w, (216 - h) / 2, w, h)
+      max -= w + 32
+    } catch { /* Keep the full label if the sample canvas is unavailable. */ }
+  }
   ctx.fillStyle = '#211d19'
   ctx.font = `400 56px ${display()}`
   if (opts.name) ctx.fillText(opts.name, start, 74, max)

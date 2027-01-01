@@ -12,6 +12,7 @@ import { drawMark, loadMark } from './watermark'
 export type SpecimenInput = {
   /** One tile seen straight on, cropped to the tile, ideally drawn on SPECIMEN_WELL. */
   tile: HTMLCanvasElement
+  sample?: HTMLCanvasElement
   /** "Fluted", "Fluted with Cell" (specimenWords in copy.ts). */
   name: string
   /** "White · 300 × 300 mm" (specimenWords in copy.ts). */

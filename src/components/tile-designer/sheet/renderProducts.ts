@@ -2,6 +2,7 @@ import { buildHeightfield } from '@/lib/tile-designer/heightfield'
 import { buildTileGeometry, tileBounds } from '@/lib/tile-designer/geometry'
 import { FINISH_ORDER, representativeFinish } from '@/lib/tile-designer/arrangement'
 import type { FinishId, TileDesign } from '@/lib/tile-designer/types'
+import { finishSample } from '../finishSample'
 import { renderCloseUp } from '../TileCloseUp'
 import { markFonts, stampCanvas } from '../stamp'
 import { specimenWords } from '@/lib/tile-designer/copy'
@@ -30,6 +31,7 @@ export async function renderProducts(design: TileDesign, signal: AbortSignal) {
       },
     })
     if (view === 'cover') return stampCanvas(canvas, {
+      sample: await finishSample({ geometry, size, wall, seed: shape.seed }),
       ...specimenWords(design), code: studyCode(design), maxSide: 2400, quality: 0.95,
     })
     drawMark(canvas, { inset: pixels * 0.025, width: pixels * (pixels < 1000 ? 0.11 : 0.085) })
