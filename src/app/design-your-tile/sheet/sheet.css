@@ -80,7 +80,7 @@
 .tds-photos { margin-block: 5mm; }
 .tds-photos img { aspect-ratio: 3 / 4; object-fit: cover; }
 .tds-room + dl { margin-block-start: 10mm; border-block-end: 1px solid var(--tds-rule); }
-.tds-note { font-size: 13px; }
+.tds-note { font-size: 14px; }
 .tds-room img { max-block-size: 164mm; object-fit: contain; }
 .tds-drawing { width: 100%; margin-block: auto; }
 .tds-sheet dl > div {

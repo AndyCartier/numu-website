@@ -78,7 +78,7 @@ export function PhotoScale({ width, height, limited, axis, apply, children, open
         <Dimension axis="width" mm={width} apply={mm => setSide('width', mm)} />
         <Dimension axis="height" mm={height} apply={mm => setSide('height', mm)} />
       </div>
-      <Options label="More size options" count={3} value={`${width} × ${height} mm`} open={open} onOpen={onOpen}>
+      <Options label="More size options" value={`${width} × ${height} mm`} open={open} onOpen={onOpen}>
         <div role="radiogroup" aria-label={words.width} className="td-chips td-chips-small td-pt-chips">
           {widths.map(mm => (
             <button key={mm} type="button" role="radio" aria-checked={width === mm} onClick={() => setSide('width', mm)}

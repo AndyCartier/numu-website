@@ -655,7 +655,7 @@ export default function TileDesigner() {
     }
   }
   const timeOfDay = roomVariants.length > 1 && (
-    <Options label={STAGE_COPY.time} count={roomVariants.length} value={(roomVariants.find(v => v.id === lightId) ?? roomVariants[0]).name}>
+    <Options label={STAGE_COPY.time} value={(roomVariants.find(v => v.id === lightId) ?? roomVariants[0]).name}>
       <Chips name={STAGE_COPY.time} value={lightId} onChange={setLightId}
         options={roomVariants.map(v => ({ value: v.id, label: v.name }))} />
     </Options>

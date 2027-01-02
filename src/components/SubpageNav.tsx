@@ -53,7 +53,7 @@ export function SubpageNav({ currentPath, tone = 'light' }: { currentPath: strin
         </div>
         <Link
           href="/#contact"
-          className={`font-sans uppercase tracking-[0.14em]${onTile ? '' : ' max-sm:hidden'}`}
+          className={`inline-flex min-h-11 items-center font-sans uppercase tracking-[0.14em]${onTile ? '' : ' max-sm:hidden'}`}
           style={{ fontSize: dark ? '0.75rem' : '0.8125rem', color: dark ? 'inherit' : 'var(--ink-secondary)', opacity: dark ? 0.72 : undefined, textDecoration: 'none' }}
         >
           Contact

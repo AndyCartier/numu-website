@@ -353,7 +353,7 @@ export default function TileBriefForm({ getDesignParts, getCard, card, photoId, 
       <BriefChoices name="wallSize" value={wallSize ?? wallOption(wallMm)} choose={setWallSize} />
       <BriefChoices name="timing" value={timing} choose={setTiming} />
 
-      <Options label="Project details" count={4} value={`${filled} filled`}>
+      <Options label="Project details" value={`${filled} filled`}>
       <div className="td-form-more" onChange={countDetails}>
         <label className="td-field">
           <span className="td-field-label">{COPY.projectType} {opt}</span>

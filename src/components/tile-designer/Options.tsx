@@ -8,7 +8,6 @@ export function roomy() {
 
 type OptionsProps = {
   label: string
-  count: number
   value: string
   children: ReactNode
   initial?: boolean
@@ -16,7 +15,7 @@ type OptionsProps = {
   onOpen?: (open: boolean) => void
 }
 
-export function Options({ label, count, value, children, initial, open, onOpen }: OptionsProps) {
+export function Options({ label, value, children, initial, open, onOpen }: OptionsProps) {
   const id = useId()
   const [expanded, setExpanded] = useState(() => initial ?? roomy())
   const shown = open ?? expanded
@@ -39,7 +38,7 @@ export function Options({ label, count, value, children, initial, open, onOpen }
   return (
     <div className="td-options">
       <button type="button" aria-expanded={shown} aria-controls={id} onClick={e => toggle(e.currentTarget)}>
-        <span>{label}, {count}</span>
+        <span>{label}</span>
         {!shown && <span className="td-current">{value}</span>}
         <span aria-hidden="true">{shown ? '−' : '+'}</span>
       </button>

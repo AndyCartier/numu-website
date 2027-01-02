@@ -28,7 +28,7 @@ export default function FinishControls({ wall, setWall, layout, dSize, finishes,
     <>
       <FinishPhotos className="td-finish-photos" value={representativeFinish(wall)}
         onChange={finish => setWall({ finish, arrangement: 'single' })} />
-      <Options label="Mix and place finishes" count={1 + Number(layout.cells.length > 0) + ({ single: 0, checker: 2, scatter: 4, drift: 1 })[wall.arrangement]}
+      <Options label="Mix and place finishes"
         value={COPY.finish.modes[wall.arrangement]} open={mixing} onOpen={setMixing}>
         <div className="td-adjust-body">
           <Chips name={COPY.finish.modeName} value={wall.arrangement} onChange={arrangement => setWall({ arrangement })}

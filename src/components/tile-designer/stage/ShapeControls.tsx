@@ -44,13 +44,13 @@ export function ShapeControls({ shape, size, setShape, setControl, frameTouched,
       <FamilyPicker value={fam.id} onChange={id => setShape(selectFamily(shape, id, frameTouched))} />
       {fam.id !== 'drawn' && fam.id !== 'custom' && <>
         {main?.input}
-        <Options label="More shape options" count={more.length + 1} value={main?.summary ?? fam.name}>
+        <Options label="More shape options" value={main?.summary ?? fam.name}>
           <Chips name={COPY.shape.presets} actions value={-1 as number}
             options={fam.presets.map((p, i) => ({ value: i, label: p.name }))}
             onChange={i => setShape({ controls: { ...shape.controls, [fam.id]: { ...defaultControls(fam.id), ...fam.presets[i].controls } } })} />
           <div className="td-shape-sliders">{more.map(s => s.input)}</div>
         </Options>
-        <Options label="Blend shapes" count={second ? 3 + extra.length : 1} value={second?.name ?? COPY.shape.none} initial={false}>
+        <Options label="Blend shapes" value={second?.name ?? COPY.shape.none} initial={false}>
           <div className="td-adjust-body">
             <Chips<FamilyId | 'none'> name={COPY.shape.blendWith} small value={shape.secondary ?? 'none'}
               options={[{ value: 'none' as const, label: COPY.shape.none }, ...PICKER_FAMILIES.filter(f => f.id !== shape.primary).map(f => ({ value: f.id, label: f.name }))]}

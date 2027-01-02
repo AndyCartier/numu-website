@@ -202,7 +202,7 @@ export default function LeadCapture({ offer, variant, getPack, getCard, card, ro
       <input tabIndex={-1} autoComplete="off" name="website" className="hidden" aria-hidden="true" />
       <button className="td-primary td-lead-send" aria-disabled={status === 'sending' ? true : undefined}
         aria-describedby={`${id}-consent`}>{status === 'sending' ? `${COPY.sending}…` : COPY.send}</button>
-      <p id={`${id}-consent`} className="td-note td-note-small">{COPY.consent} <a href="/privacy" target="_blank" rel="noopener">{COPY.privacy}</a></p>
+      <p id={`${id}-consent`} className="td-note td-note-small">{COPY.consent} <a className="numu-tap" href="/privacy" target="_blank" rel="noopener">{COPY.privacy}</a></p>
       <p aria-live="polite" className="td-sr">{status === 'sending' ? `${COPY.sending}…` : ''}</p>
       {status === 'error' && <div role="alert" className="td-alert"><p>{error}</p></div>}
     </form>

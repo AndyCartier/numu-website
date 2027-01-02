@@ -57,7 +57,7 @@ export default function FinishPhotos({ value, onChange, className }: Props) {
         ))}
       </div>
       <p id={`${group}-note`}>{copy.note}</p>
-      <Options label="Larger picture" count={1} value={FINISH_PHOTOS.find(f => f.id === value)!.name} initial={false}>
+      <Options label="Larger picture" value={FINISH_PHOTOS.find(f => f.id === value)!.name} initial={false}>
         <div className="td-finish-detail">
         <FinishImage id={value} large wait={wait} />
         </div>

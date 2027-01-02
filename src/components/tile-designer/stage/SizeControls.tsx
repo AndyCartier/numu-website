@@ -62,7 +62,7 @@ export default function SizeControls({ size, dimensions, jointMm, autoFit, chang
           onChange={e => change(size, dimensions, false, Math.round(e.currentTarget.valueAsNumber))} />
         <div className="td-slider-ends" aria-hidden="true"><span>{mm(SIZE.jointMinMm)}</span><span>{mm(SIZE.jointMaxMm)}</span></div>
       </div>
-      <Options label="Wall size and fit" count={fit.suggestedSizes.length ? 4 : 3} value={fill(words.wallSize, { w, h })}>
+      <Options label="Wall size and fit" value={fill(words.wallSize, { w, h })}>
         <div className="td-adjust-body td-form-pair">
           {dimension(words.wallWidth, 0, 12000)}
           {dimension(words.wallHeight, 1, 8000)}
