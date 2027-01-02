@@ -618,7 +618,7 @@ const FLAT_LOOK: Record<FinishId, { gain: number; warm: [number, number, number]
 const devFlat = () => (process.env.NODE_ENV === 'development' && typeof window !== 'undefined' ? (window as { __tdFlatLook?: Partial<Record<FinishId, { gain: number; warm: [number, number, number] }>> }).__tdFlatLook : undefined)
 
 /** Straight-on render of a wall of tiles, used for the tile image in the brief. */
-export async function renderWallFlat(input: { geometry: T.BufferGeometry; layout: WallLayout; finishes: Record<string, FinishId>; stages?: Record<string, number>; light: typeof CLOSE_UP_LIGHT; seed: number; pxW: number; pxH: number; background?: string }) {
+export async function renderWallFlat(input: { geometry: T.BufferGeometry; layout: WallLayout; finishes: Record<string, FinishId>; stages?: Record<string, number>; light: typeof CLOSE_UP_LIGHT; seed: number; pxW: number; pxH: number; background?: string; noShadow?: boolean }) {
   const tile = await getTileMaterial()
   flat ??= new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
   prepareRenderer(flat)
@@ -638,7 +638,7 @@ export async function renderWallFlat(input: { geometry: T.BufferGeometry; layout
     field = buildField(input.geometry, tile, input.layout, input.finishes, input.seed, 0, 0, input.stages)
     scene.add(field)
     // The background is the wall paint. Only cast shadows darken it.
-    if (input.layout.cells.length) {
+    if (input.layout.cells.length && !input.noShadow) {
       joint = new T.Mesh(new T.PlaneGeometry(W, H), new T.ShadowMaterial({ opacity: 0.46 }))
       joint.position.set(W / 2, H / 2, -0.0001)
       joint.receiveShadow = true

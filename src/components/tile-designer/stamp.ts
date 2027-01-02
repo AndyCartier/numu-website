@@ -42,9 +42,16 @@ export function drawWallLabel(canvas: HTMLCanvasElement, opts: StampOptions) {
   ctx.textAlign = rtl ? 'right' : 'left'
   ctx.direction = 'ltr'
   ctx.textBaseline = 'alphabetic'
-  const start = rtl ? 1032 : 48
-  let max = 840
   const sample = opts.sample
+  let max = 840
+  const start = rtl ? 1032 : 48
+  // Beside a finish sample there is less room: a long line is set smaller, never squeezed.
+  const line = (words: string, weight: number, size: number, family: string, y: number) => {
+    ctx.font = `${weight} ${size}px ${family}`
+    const wide = sample ? ctx.measureText(words).width : 0
+    if (wide > max) ctx.font = `${weight} ${Math.floor(size * max / wide)}px ${family}`
+    ctx.fillText(words, start, y, max)
+  }
   if (sample?.width && sample.height) {
     const scale = Math.min(180 / sample.width, 138 / sample.height)
     const w = sample.width * scale, h = sample.height * scale
@@ -55,15 +62,12 @@ export function drawWallLabel(canvas: HTMLCanvasElement, opts: StampOptions) {
     } catch { /* Keep the full label if the sample canvas is unavailable. */ }
   }
   ctx.fillStyle = '#211d19'
-  ctx.font = `400 56px ${display()}`
-  if (opts.name) ctx.fillText(opts.name, start, 74, max)
+  if (opts.name) line(opts.name, 400, 56, display(), 74)
   ctx.fillStyle = '#48423c'
-  ctx.font = `500 38px ${text()}`
-  if (opts.values) ctx.fillText(opts.values, start, 126, max)
+  if (opts.values) line(opts.values, 500, 38, text(), 126)
   ctx.fillStyle = '#595147'
-  ctx.font = `600 34px ${text()}`
   ctx.letterSpacing = '1.3px'
-  ctx.fillText([VISUALISATION_TAG, opts.code].filter(Boolean).join('   '), start, opts.name || opts.values ? 182 : 118, max)
+  line([VISUALISATION_TAG, opts.code].filter(Boolean).join('   '), 600, 34, text(), opts.name || opts.values ? 182 : 118)
   ctx.restore()
   drawMark(canvas, { inset: 48 * k, width: 108 * k, dir: opts.dir })
 }

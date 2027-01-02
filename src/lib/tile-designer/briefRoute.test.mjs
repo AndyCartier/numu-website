@@ -274,11 +274,12 @@ test('the saved lead keeps the whole design link, and the pack states the entere
 test('links in the lead and the emails open on the wall, room and light that were sent', async () => {
   const view = { wallMm: [4200, 2650], fit: true, room: 'lobby', light: 'evening' }, tail = '&w=4200x2650&fit=1&r=lobby&l=evening'
   let w = world()
-  await send(POST, { ...brief, view })
+  await send(POST, { ...brief, wallMm: view.wallMm, view: { ...view, wallMm: [900, 900] } })
   assert.ok(w.rows[0].notes.trimEnd().endsWith(tail))
   for (const m of w.sent) assert.ok(m.text.includes(tail) && m.html.includes(tail.replaceAll('&', '&amp;')))
   w = world()
-  await send(POST_PACK, { email: 'kai@studio.example', design, room: 'lobby', light: 'evening', view: { ...view, room: '"><b>' } })
+  await send(POST_PACK, { email: 'kai@studio.example', design, room: 'lobby', light: 'evening', view: { ...view, room: '"><b>' },
+    wall: { cols: 4, rows: 2, counts: { ivory: 8, rust: 0, dark: 0 }, wallWidthMm: 4200, wallHeightMm: 2650 } })
   assert.ok(w.sent[0].text.includes('&w=4200x2650&fit=1&l=evening'))
   assert.match(w.sent[0].text, /\/sheet\?d=[^\s)]+&r=lobby&l=evening&w=4200x2650&fit=1/)
   assert.ok(w.sent.every(m => !m.html.includes('<b>')))

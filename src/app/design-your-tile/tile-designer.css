@@ -822,6 +822,13 @@ body:has(.td-studio) { overflow-x: clip; }
   .td-chapter[data-chapter="size"] .td-group { gap: 6px; }
   .td-chapter[data-chapter="size"] .td-slider-ends { display: none; }
   .td-chapter:is([data-chapter="size"], [data-chapter="finish"]) .td-options > button { min-block-size: 44px; padding-block: 0; }
+  /* A rectangle has two sizes to set: side by side, they take the room of one. */
+  .td-chapter[data-chapter="size"]:has(.td-stepper + .td-stepper) .td-sub { display: none; }
+  .td-chapter[data-chapter="size"] .td-group:has(.td-stepper + .td-stepper) { display: grid; grid-template-columns: 1fr 1fr; }
+  .td-chapter[data-chapter="size"] .td-group:has(.td-stepper + .td-stepper) > :not(.td-stepper) { grid-column: 1 / -1; }
+  .td-stepper:has(+ .td-stepper), .td-stepper + .td-stepper { flex-direction: column; align-items: stretch; gap: 0; }
+  .td-stepper:has(+ .td-stepper) .td-stepper-ctl, .td-stepper + .td-stepper .td-stepper-ctl { justify-content: space-between; }
+  .td-chapter .td-stepper:has(+ .td-stepper) output, .td-chapter .td-stepper + .td-stepper output { min-inline-size: 60px; }
   /* Step 05 the same way: slightly lower photos leave room for "Mix and place finishes". */
   .td-finish-photos img { aspect-ratio: 4 / 3; object-fit: cover; }
 }

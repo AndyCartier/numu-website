@@ -65,3 +65,15 @@ test('the browser keeps the wall and the fit, and an older or odd entry still op
   assert.equal(parseSaved(serializeSaved(entry)).wallMm, undefined)
   assert.equal(parseSaved(serializeSaved({ ...entry, wallMm: [0, 9e9] })).wallMm, undefined)
 })
+
+test('a fitted wall keeps every row and column after a link', async () => {
+  const { fitWall, layoutWall } = await import('./layout.ts')
+  for (const width of [200, 300, 400]) for (let w = 1400; w < 4200; w += 131) {
+    const size = { outline: 'square', widthMm: width, heightMm: width }, fit = fitWall(size, w, 1600, 3, 'fit')
+    if (fit.none) continue
+    // As changeSize in TileDesigner.tsx rounds it.
+    const jointMm = Math.floor(fit.jointMm * 1000) / 1000
+    const back = decodeDesign(encodeDesign({ ...design, size, wall: { ...design.wall, jointMm } }))
+    assert.equal(layoutWall(size, w, 1600, back.wall.jointMm).cells.length, layoutWall(size, w, 1600, fit.jointMm).cells.length, `${width} on ${w}`)
+  }
+})

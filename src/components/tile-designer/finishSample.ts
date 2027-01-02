@@ -17,8 +17,10 @@ export async function finishSample({ geometry, size, wall, seed }: {
     const hex = size.outline === 'hexagon'
     const { widthMm: w, heightMm: h } = tileBounds(size)
     const gap = wall.jointMm
-    const width = w + (drift ? 3 : 1) * (size.widthMm + gap) * (hex ? Math.sqrt(3) / 2 : 1)
-    const height = h + ((drift ? 0 : 1) + (hex ? 0.5 : 0)) * (h + gap)
+    // A drift reads as four tiles in a row. Wide tiles are stacked instead: in a row they would be a thin strip.
+    const stacked = drift && !hex && w > h * 1.4
+    const width = w + (stacked ? 0 : drift ? 3 : 1) * (size.widthMm + gap) * (hex ? Math.sqrt(3) / 2 : 1)
+    const height = h + ((stacked ? 3 : drift ? 0 : 1) + (hex ? 0.5 : 0)) * (h + gap)
     const layout = layoutWall(size, width, height, gap)
     const finishes = assignFinishes(drift ? { ...wall, driftDirection: 'horizontal' } : wall, layout)
     const keys = layout.cells.map(c => cellKey(c.col, c.row))
@@ -33,11 +35,11 @@ export async function finishSample({ geometry, size, wall, seed }: {
     }
     if (drift) {
       const ordered = Object.values(finishes).sort((a, b) => tones.indexOf(a) - tones.indexOf(b))
-      keys.forEach((key, i) => { finishes[key] = ordered[i] })
+      keys.forEach((key, i) => { finishes[key] = ordered[stacked ? ordered.length - 1 - i : i] })
     }
 
     const scale = 480 / Math.max(width, height)
-    return await renderWallFlat({ geometry, layout, finishes, seed, pxW: width * scale, pxH: height * scale, background: LABEL_PAPER })
+    return await renderWallFlat({ geometry, layout, finishes, seed, noShadow: hex, pxW: width * scale, pxH: height * scale, background: LABEL_PAPER })
   } catch {
     // The main picture and caption can still be saved without the sample.
     return undefined

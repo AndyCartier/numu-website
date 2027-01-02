@@ -78,7 +78,7 @@ function startState(): Start {
   // The wall, fit, room and light a newer link carries (linkView.ts). They win over what this browser kept.
   const view: LinkView = shared ? readView(new URLSearchParams(window.location.search)) : {}
   const sees = viewQuery(view) !== '' && { wallMm: view.wallMm, fit: view.fit, light: view.light ?? DEFAULT_LIGHT, ...(view.room && { room: view.room }) }
-  const pristine = saved && saved.d === DEFAULT_CODE && saved.step === 'shape'
+  const pristine = saved && saved.d === DEFAULT_CODE && saved.step === 'shape' && !saved.wallMm && !saved.fit
   if (saved && !pristine && (!shared || saved.d === encodeDesign(shared))) {
     // A sent brief is not offered for sending again on its own: the visitor comes back to the rooms.
     const step: Step = saved.sent && saved.step === 'send' ? 'room' : saved.step
@@ -304,7 +304,8 @@ export default function TileDesigner() {
     ...selectFamily(shape, 'drawn', frameTouched), secondary: null, drawing,
   })
   const changeSize = (size: SizeSpec, dims: readonly [number, number], fit: boolean, gap: number) => {
-    const jointMm = fit ? fitWall(size, ...dims, gap, 'fit').jointMm : gap
+    // Rounded down to the three decimals a link keeps: rounded up, the reopened wall would be a hair too narrow for its last row.
+    const jointMm = fit ? Math.floor(fitWall(size, ...dims, gap, 'fit').jointMm * 1000) / 1000 : gap
     setDimensions(dims)
     setAutoFit(fit)
     setDesign(d => ({
@@ -426,7 +427,11 @@ export default function TileDesigner() {
   const reveal = useSendReveal(chapter === 'send', wallConfirmed, stageRef, jumpY)
 
   // What a link to this design carries beside it, so it opens on the same wall, room and light.
-  const linkView = useMemo(() => cleanView({ wallMm: dimensions, fit: autoFit, room: lastRoom, light: lightId }), [dimensions, autoFit, lastRoom, lightId])
+  const linkView = useMemo(() => {
+    const room = rooms.length && !rooms.some(r => r.id === lastRoom) ? null : lastRoom
+    const light = roomEntry?.variants && !roomEntry.variants.some(v => v.id === lightId) ? DEFAULT_LIGHT : lightId
+    return cleanView({ wallMm: dimensions, fit: autoFit, room, light })
+  }, [dimensions, autoFit, lastRoom, lightId, rooms, roomEntry])
 
   // The design, its step, its wall and its room are kept in this browser (never the photo), a beat after each change and
   // when the page is left. Nothing is kept until the visitor changes something; a fresh, untouched tile clears it.
@@ -438,17 +443,20 @@ export default function TileDesigner() {
     if (k.first === null) { k.first = now; return }
     if (!k.acted && now === k.first) return
     k.acted = true
-    if (encodeDesign(design) !== DEFAULT_CODE || step !== 'shape') {
+    const code = encodeDesign(design)
+    const linked = start.kind !== 'fresh' && new URLSearchParams(window.location.search).has('d')
+    // Someone else's design, only looked at: the link keeps it, and the visitor's own draft stays where it is.
+    if (start.kind === 'shared' && linked && code === encodeDesign(start.design)) { syncViewParams(linkView); return }
+    if (code !== DEFAULT_CODE || step !== 'shape' || linkView.wallMm || linkView.fit) {
       k.pending = serializeSaved(entry)
       window.clearTimeout(k.timer)
       k.timer = window.setTimeout(() => { if (k.pending) writeSaved(k.pending); k.pending = null }, 300)
     } else { window.clearTimeout(k.timer); k.pending = null; clearSaved() }
-    if (start.kind === 'shared' || start.kind === 'restored') {
-      const d = new URLSearchParams(window.location.search).get('d')
-      if (d && d !== encodeDesign(design)) dropShareParam()
-      else if (d) syncViewParams(linkView)
+    if (linked) {
+      if (code !== encodeDesign(start.design)) dropShareParam()
+      else syncViewParams(linkView)
     }
-  }, [design, step, visited, lastRoom, lightId, photoId, sent, start.kind, frameTouched, autoFit, linkView])
+  }, [design, step, visited, lastRoom, lightId, photoId, sent, start, frameTouched, autoFit, linkView])
   useEffect(() => {
     const flush = () => { const k = kept.current; window.clearTimeout(k.timer); if (k.pending) writeSaved(k.pending); k.pending = null }
     window.addEventListener('pagehide', flush)
@@ -551,7 +559,8 @@ export default function TileDesigner() {
         const fin = Object.fromEntries(one.cells.map(c => [`${c.col},${c.row}`, representativeFinish(dDesign.wall)])) as Record<string, FinishId>
         const long = 1600
         const solid = geometry ?? (await loadTileSolid())(hf, dSize)
-        const tile = await renderWallFlat({ geometry: solid, layout: one, finishes: fin, seed: dDesign.shape.seed, pxW: Math.round(tw >= th ? long : long * tw / th), pxH: Math.round(th >= tw ? long : long * th / tw), background: SPECIMEN_WELL })
+        const tile = await renderWallFlat({ geometry: solid, layout: one, finishes: fin, seed: dDesign.shape.seed, // A hexagon's shadow would be cut off at the picture's edge. A square fills the picture, so it shows none either.
+          noShadow: dSize.outline === 'hexagon', pxW: Math.round(tw >= th ? long : long * tw / th), pxH: Math.round(th >= tw ? long : long * th / tw), background: SPECIMEN_WELL })
         const sample = await finishSample({ geometry: solid, size: dSize, wall: dDesign.wall, seed: dDesign.shape.seed })
         return getSpecimenCard({ tile, sample, name: w.name, values: w.values, code, cacheKey: key, dir: document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr' })
       })()

@@ -9,6 +9,7 @@ import { BRIEF_OPTIONS, designLink, sanitizeDesign } from '@/lib/tile-designer/s
 import { CID_CARD, CID_ROOM, CID_TILE, briefNotes, buildNumuEmail, buildVisitorEmail, cardFileName, teamFileName, type CleanBrief } from '@/lib/tile-designer/briefEmail'
 import { DESIGN_TERMS_VERSION } from '@/lib/tile-designer/designTerms'
 import { knownView } from '@/lib/tile-designer/knownView'
+import { WALL_LIMIT_MM } from '@/lib/tile-designer/linkView'
 import { drawTile } from '@/lib/tile-designer/tilePicture'
 import type { FinishId, MouldReport } from '@/lib/tile-designer/types'
 
@@ -79,7 +80,7 @@ function cleanFinishMap(raw: unknown) {
 function cleanWallMm(raw: unknown): [number, number] | null {
   if (!Array.isArray(raw) || raw.length !== 2) return null
   const [w, h] = raw
-  return typeof w === 'number' && typeof h === 'number' && w >= 1 && h >= 1 && w <= 12_000 && h <= 8_000 ? [w, h] : null
+  return typeof w === 'number' && typeof h === 'number' && w >= 1 && h >= 1 && w <= WALL_LIMIT_MM[0] && h <= WALL_LIMIT_MM[1] ? [w, h] : null
 }
 
 // Returns the base64 body if the value is a plausible JPEG data URL under the size limit, else null.
@@ -122,7 +123,8 @@ export async function POST(req: Request) {
   if (!tile || !room) return json({ error: 'The design images could not be read. Please try again.' }, 400)
   const photo = body.attachPhoto === true ? cleanImage(isRecord(body.images) ? body.images.photo : null) : null
 
-  const link = designLink(design, DEFAULT_SITE_URL, knownView(body.view))
+  // The link opens on the wall the email states.
+  const link = designLink(design, DEFAULT_SITE_URL, knownView({ ...(isRecord(body.view) ? body.view : {}), wallMm: body.wallMm }))
   const brief: CleanBrief = {
     name, email, location,
     company: text(body.company, 120), phone: text(body.phone, 40),

@@ -9,6 +9,7 @@ import { designLink, sanitizeDesign } from '@/lib/tile-designer/share'
 import { CID_TILE } from '@/lib/tile-designer/briefEmail'
 import { buildPackEmail, buildPackTeamEmail } from '@/lib/tile-designer/packEmail'
 import { knownView } from '@/lib/tile-designer/knownView'
+import { WALL_LIMIT_MM } from '@/lib/tile-designer/linkView'
 import { drawTile } from '@/lib/tile-designer/tilePicture'
 import { LEAD_FLAGS } from '@/lib/tile-designer/leadFlags'
 import roomIndex from '../../../../public/tile-designer/rooms/index.json' with { type: 'json' }
@@ -26,7 +27,6 @@ export const runtime = 'nodejs'
 
 const MAX_BODY_BYTES = 64 * 1024
 const MAX_GRID = 80
-const MAX_WALL_MM = 20_000
 
 function allowedOrigin(req: Request) {
   const origin = req.headers.get('origin')
@@ -58,8 +58,8 @@ function cleanWall(raw: unknown): PackWall | null {
   const cap = cols * rows
   const counts = { ivory: count(raw.counts.ivory, cap), rust: count(raw.counts.rust, cap), dark: count(raw.counts.dark, cap) }
   if (counts.ivory + counts.rust + counts.dark > cap) return null
-  const w = count(raw.wallWidthMm, MAX_WALL_MM), h = count(raw.wallHeightMm, MAX_WALL_MM)
-  return { cols, rows, counts, ...(w >= 500 && h >= 500 ? { wallWidthMm: w, wallHeightMm: h } : {}) }
+  const w = count(raw.wallWidthMm, WALL_LIMIT_MM[0] + 1), h = count(raw.wallHeightMm, WALL_LIMIT_MM[1] + 1)
+  return { cols, rows, counts, ...(w >= 1 && h >= 1 && w <= WALL_LIMIT_MM[0] && h <= WALL_LIMIT_MM[1] ? { wallWidthMm: w, wallHeightMm: h } : {}) }
 }
 
 export async function POST(req: Request) {
@@ -82,7 +82,9 @@ export async function POST(req: Request) {
   if (!design) return json({ error: 'The design could not be read. Please reload the page and try again.' }, 400)
 
   const origin = DEFAULT_SITE_URL
-  const view = knownView(body.view)
+  const wall = cleanWall(body.wall)
+  // The link opens on the wall the email states.
+  const view = knownView({ ...(isRecord(body.view) ? body.view : {}), wallMm: [wall?.wallWidthMm, wall?.wallHeightMm] })
   const room = roomIndex.rooms.find(r => r.id === body.room)
   const light = room?.variants.find(v => v.id === body.light)
   const lead: CleanLead = {
@@ -92,7 +94,7 @@ export async function POST(req: Request) {
     design,
     designLink: designLink(design, origin, view),
     sheetLink: LEAD_FLAGS.designSheet ? sheetLink(design, origin, { room: room?.id, light: light?.id, wallMm: view.wallMm, fit: view.fit }) : null,
-    wall: cleanWall(body.wall),
+    wall,
   }
 
   // Save the lead in the NUMU pipeline first, the way the brief does. Best effort, never blocks the email.
